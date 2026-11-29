@@ -348,16 +348,10 @@ LT/RT, interaction rig, lighting and responsive interface.
         stroke: var(--stick-y);
       }
       .stick-dot {
-        position: absolute;
-        left: 50%;
-        top: 50%;
-        z-index: 2;
-        width: 8px;
-        height: 8px;
-        margin: -4px;
-        border: 1px solid #fff;
-        border-radius: 50%;
-        background: rgb(81, 97, 56);
+        fill: rgb(81, 97, 56);
+        stroke: #fff;
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
       }
       .stick-label {
         grid-column: 1;
@@ -23900,11 +23894,11 @@ void main() {
           e = Gt.sticks[i],
           n = e.value.querySelectorAll(".stick-number"),
           s = (r) => (Math.abs(r) < 0.0005 ? 0 : r).toFixed(3).replace(/0+$/, "").replace(/\.$/, ""),
-          a = 50 - (e.dot.offsetWidth / Math.max(1, e.dot.parentElement.clientWidth)) * 50,
+          a = 50 - parseFloat(e.dot.getAttribute("r")),
           r = 50 + t.x * a,
           o = 50 - t.y * a;
-        ((e.dot.style.left = `${r}%`),
-          (e.dot.style.top = `${o}%`),
+        (e.dot.setAttribute("cx", r),
+          e.dot.setAttribute("cy", o),
           e.xLine.setAttribute("x2", r),
           e.xLine.setAttribute("y1", o),
           e.xLine.setAttribute("y2", o),
@@ -24567,8 +24561,8 @@ void main() {
                 <svg class="stick-connections" viewBox="0 0 100 100" aria-hidden="true">
                   <line id="left-stick-x-line" class="stick-x-line" x1="50" y1="50" x2="50" y2="50" />
                   <line id="left-stick-y-line" class="stick-y-line" x1="50" y1="50" x2="50" y2="50" />
+                  <circle class="stick-dot" id="left-stick-dot" cx="50" cy="50" r="4" />
                 </svg>
-                <span class="stick-dot" id="left-stick-dot"></span>
               </div>
               <span class="stick-value mono" id="left-stick-value">
                 <span
@@ -24587,8 +24581,8 @@ void main() {
                 <svg class="stick-connections" viewBox="0 0 100 100" aria-hidden="true">
                   <line id="right-stick-x-line" class="stick-x-line" x1="50" y1="50" x2="50" y2="50" />
                   <line id="right-stick-y-line" class="stick-y-line" x1="50" y1="50" x2="50" y2="50" />
+                  <circle class="stick-dot" id="right-stick-dot" cx="50" cy="50" r="4" />
                 </svg>
-                <span class="stick-dot" id="right-stick-dot"></span>
               </div>
               <span class="stick-value mono" id="right-stick-value">
                 <span
