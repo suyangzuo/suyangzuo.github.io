@@ -308,7 +308,7 @@
     </p>
     <pre>
       <code class="lang-bash">
-        //flatpak 添加远程仓库 如果已经存在就算了 别名 URL地址
+        #flatpak 添加远程仓库 如果已经存在就算了 别名 URL地址
         flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
       </code>
     </pre>
@@ -320,13 +320,13 @@
     </p>
     <ul class="分区列表">
       <li class="分区列表项">
-        <span>上海交通大学</span>：<a class="超链接" href="https://mirror.sjtu.edu.cn/docs/flathub" target="_blank"
+        <span>上海交通大学</span>：<a class="超链接 等宽" href="https://mirror.sjtu.edu.cn/docs/flathub" target="_blank"
           >https://mirror.sjtu.edu.cn/flathub</a
         >
       </li>
       <li class="分区列表项">
         <span>中国科学技术大学</span>：<a
-          class="超链接"
+          class="超链接 等宽"
           href="https://mirrors.ustc.edu.cn/help/flathub.html"
           target="_blank"
           >https://mirrors.ustc.edu.cn/flathub</a
@@ -335,7 +335,7 @@
     </ul>
     <pre>
       <code class="lang-bash">
-        //sudo flatpak 修改远程仓库 别名 --url=URL地址
+        #sudo flatpak 修改远程仓库 别名 --url=URL地址
         sudo flatpak remote-modify flathub --url=https://mirrors.ustc.edu.cn/flathub
       </code>
     </pre>
@@ -343,7 +343,7 @@
     <h3 class="分区标题 分区3级标题">查看<span class="行内专业名词 等宽">Flathub</span>软件仓库</h3>
     <pre>
       <code class="lang-bash">
-        //查看远程仓库别名
+        #查看远程仓库别名
         flatpak remotes
       </code>
     </pre>
@@ -359,7 +359,7 @@
     </p>
     <pre>
       <code class="lang-bash">
-        //查看远程仓库详细信息
+        #查看远程仓库详细信息
         flatpak remotes -d
       </code>
     </pre>
@@ -373,7 +373,7 @@
     </p>
     <pre>
       <code class="lang-bash">
-        //flatpak 搜索 软件名称
+        #flatpak 搜索 软件名称
         flatpak search krita
       </code>
     </pre>
@@ -390,7 +390,7 @@
     <p class="分区普通文本">有了<span class="行内代码">ID</span>，就可以进行安装了。</p>
     <pre>
       <code class="lang-bash">
-        //flatpak 安装 仓库别名 软件ID
+        #flatpak 安装 仓库别名 软件ID
         flatpak install flathub org.kde.krita
       </code>
     </pre>
@@ -422,7 +422,7 @@
     </p>
     <pre>
       <code class="lang-bash">
-        //flatpak 远程-列表 --有更新
+        #flatpak 远程-列表 --有更新
         flatpak remote-ls --updates
       </code>
     </pre>
@@ -437,7 +437,7 @@
     </p>
     <pre>
       <code class="lang-bash">
-        //flatpak 更新
+        #flatpak 更新
         flatpak update
       </code>
     </pre>
@@ -450,7 +450,7 @@
     </p>
     <pre>
       <code class="lang-bash">
-        //flatpak 更新 软件ID 
+        #flatpak 更新 软件ID 
         flatpak update org.kde.krita
       </code>
     </pre>
@@ -461,7 +461,7 @@
     </p>
     <pre>
       <code class="lang-bash">
-        //flatpak 列表
+        #flatpak 列表
         flatpak list
       </code>
     </pre>
@@ -476,7 +476,7 @@
     </p>
     <pre>
       <code class="lang-bash">
-        //flatpak 卸载 软件ID
+        #flatpak 卸载 软件ID
         flatpak uninstall org.kde.krita
       </code>
     </pre>
@@ -519,7 +519,7 @@
     </p>
     <pre>
       <code class="lang-bash">
-        //snap 寻找 软件名称
+        #snap 寻找 软件名称
         snap find krita
       </code>
     </pre>
@@ -540,8 +540,8 @@
     <p class="分区普通文本">有了<span class="行内代码">软件名称</span>，就可以进行安装了。</p>
     <pre>
       <code class="lang-bash">
-        //snap 安装 软件名称
-        snap install krita //无论加不加 sudo，都会让你输入密码，只不过输入的界面不同
+        #snap 安装 软件名称
+        snap install krita #无论加不加 sudo，都会让你输入密码，只不过输入的界面不同
       </code>
     </pre>
     <figure class="截图容器">
@@ -554,7 +554,7 @@
     </p>
     <pre>
       <code class="lang-bash">
-        //snap 列表
+        #snap 列表
         snap list
       </code>
     </pre>
@@ -569,7 +569,7 @@
     </p>
     <pre>
       <code class="lang-bash">
-        //snap 刷新 --列表
+        #snap 刷新 --列表
         snap refresh --list
       </code>
     </pre>
@@ -584,7 +584,7 @@
     </p>
     <pre>
       <code class="lang-bash">
-        //snap 刷新
+        #snap 刷新
         snap refresh
       </code>
     </pre>
@@ -596,7 +596,7 @@
     </p>
     <pre>
       <code class="lang-bash">
-        //snap 刷新 软件包名称
+        #snap 刷新 软件包名称
         snap refresh krita
       </code>
     </pre>
@@ -610,7 +610,7 @@
     </p>
     <pre>
       <code class="lang-bash">
-        //snap 移除 软件名称
+        #snap 移除 软件名称
         snap remove krita
       </code>
     </pre>

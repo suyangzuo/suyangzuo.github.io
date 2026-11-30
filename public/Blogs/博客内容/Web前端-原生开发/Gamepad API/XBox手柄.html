@@ -24046,11 +24046,13 @@ void main() {
       }
       function Qc(i) {
         const t = le.domElement.getBoundingClientRect();
-        return (
-          Jc.set(((i.clientX - t.left) / t.width) * 2 - 1, -((i.clientY - t.top) / t.height) * 2 + 1),
-          Kc.setFromCamera(Jc, ve),
-          Kc.intersectObjects(Yl, !1).find((e) => e.object.visible)
-        );
+        (Jc.set(((i.clientX - t.left) / t.width) * 2 - 1, -((i.clientY - t.top) / t.height) * 2 + 1),
+          Kc.setFromCamera(Jc, ve));
+        const e = Kc.intersectObject($o, !0).find((i) => {
+          for (let t = i.object; t; t = t.parent) if (!t.visible) return !1;
+          return !0;
+        });
+        return e?.object.userData.controlId ? e : null;
       }
       function tl(i) {
         if (!i) return null;
@@ -24127,7 +24129,7 @@ void main() {
             }
             if (e.pointerType !== "mouse") return;
             const n = tl(Qc(e));
-            ((i.style.cursor = n ? (n.type === "stick" ? "grab" : "pointer") : "grab"),
+            ((i.style.cursor = n ? (n.type === "stick" ? 'url("/Images/Common/鼠标-移动抓手.cur"), grab' : 'url("/Images/Common/鼠标-指向.cur"), pointer') : 'url("/Images/Common/鼠标-移动抓手.cur"), grab'),
               Qs(
                 e,
                 n
@@ -24279,7 +24281,7 @@ void main() {
               frontTop: (c) => {
                 const h = Jo.get(c);
                 if (!h) return null;
-                if (!h.frontTopWorld) {
+                if (!h.frontTopLocal) {
                   h.group.updateWorldMatrix(!0, !0);
                   const d = ve.clone(),
                     v = Math.max(0.55, Gt.host.clientWidth / Math.max(1, Gt.host.clientHeight)),
@@ -24300,11 +24302,12 @@ void main() {
                         g.copy(p).project(d),
                         g.y > b && ((b = g.y), (w = p.clone())));
                   }),
-                    (h.frontTopWorld = w));
+                    (h.frontTopLocal = w ? h.group.worldToLocal(w) : null));
                 }
-                if (!h.frontTopWorld) return null;
+                if (!h.frontTopLocal) return null;
+                h.group.updateWorldMatrix(!0, !0);
                 const d = le.domElement.getBoundingClientRect(),
-                  v = h.frontTopWorld.clone().project(ve);
+                  v = h.frontTopLocal.clone().applyMatrix4(h.group.matrixWorld).project(ve);
                 return { x: d.left + ((v.x + 1) * d.width) / 2, y: d.top + ((1 - v.y) * d.height) / 2 };
               },
               project: (c) => {
@@ -24492,7 +24495,7 @@ void main() {
       }
       .gamepad-hover-line {
         fill: none;
-        stroke: #9be564;
+        stroke: #fff;
         stroke-width: 1.25;
         stroke-linecap: round;
         stroke-linejoin: round;
@@ -24501,7 +24504,7 @@ void main() {
       }
       .gamepad-hover-origin {
         fill: #111410;
-        stroke: #9be564;
+        stroke: #fff;
         stroke-width: 1.5;
         vector-effect: non-scaling-stroke;
       }
