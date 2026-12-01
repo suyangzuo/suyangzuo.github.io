@@ -161,13 +161,14 @@ class 手柄控制器 {
 
     this.手柄.buttons.forEach((按键, 索引) => {
       const 按键已按下 = 按键.pressed;
+      const 按键名称 = this.按键映射[索引]?.名称 ?? `按键 ${索引}`;
 
       if (!this.手柄按键上次状态[索引] && 按键已按下) {
-        console.log(`${this.按键映射[索引].名称}：按下`);
+        console.log(`${按键名称}：按下`);
       }
 
       if (this.手柄按键上次状态[索引] && !按键已按下) {
-        console.log(`${this.按键映射[索引].名称}：松开`);
+        console.log(`${按键名称}：松开`);
       }
 
       this.手柄按键上次状态[索引] = 按键已按下;
