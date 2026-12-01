@@ -105,7 +105,7 @@ LT/RT, interaction rig, lighting and responsive interface.
       .icon-btn:hover {
         background: var(--surface);
         color: var(--text);
-        border-color: var(--border);
+        border-color: rgb(61, 67, 58);
       }
       .icon-btn:active {
         transform: scale(0.96);
@@ -361,6 +361,9 @@ LT/RT, interaction rig, lighting and responsive interface.
         font: 12px var(--font-mono);
         letter-spacing: 0.08em;
       }
+      .stick-direction {
+        color: #abc;
+      }
       .stick-value {
         display: flex;
         grid-column: 2;
@@ -381,12 +384,15 @@ LT/RT, interaction rig, lighting and responsive interface.
       }
       .stick-separator {
         margin-right: 3px;
-        color: var(--muted);
+        color: #777;
       }
       .stick-number {
         display: inline-block;
         width: 6ch;
         color: var(--text);
+      }
+      .stick-negative-sign {
+        color: #aaa;
       }
 
       .toast {
@@ -23842,6 +23848,68 @@ void main() {
               g([W], H, "dpadKey"));
           });
         }
+        function B() {
+          const w = _(0, 1.425, 0.008);
+          ue(new rs(0.38, 0.18, 0.02, 4, 0.08), h, w, [0, 0, -0.017]);
+          const R = new vs();
+          (R.moveTo(-0.1, -0.11),
+            R.lineTo(0.1, -0.11),
+            R.absarc(0.1, 0, 0.11, -Math.PI / 2, Math.PI / 2, !1),
+            R.lineTo(-0.1, 0.11),
+            R.absarc(-0.1, 0, 0.11, Math.PI / 2, Math.PI * 1.5, !1));
+          const D = new vs();
+          (D.moveTo(-0.1, -0.08),
+            D.lineTo(0.1, -0.08),
+            D.absarc(0.1, 0, 0.08, -Math.PI / 2, Math.PI / 2, !1),
+            D.lineTo(-0.1, 0.08),
+            D.absarc(-0.1, 0, 0.08, Math.PI / 2, Math.PI * 1.5, !1),
+            R.holes.push(D));
+          const M = new gr(R, {
+            depth: 0.045,
+            steps: 1,
+            bevelEnabled: !0,
+            bevelThickness: 0.008,
+            bevelSize: 0.006,
+            bevelSegments: 3,
+            curveSegments: 20,
+          }).translate(0, 0, -0.0225);
+          ue(M, l, w, [0, 0, 0.005]);
+          const P = new De();
+          P.position.set(-0.1, 0, 0.02);
+          const O = new Ws({
+            color: 0xe8ece7,
+            roughness: 0.38,
+            metalness: 0.02,
+            specularIntensity: 0.35,
+            clearcoat: 0.1,
+            clearcoatRoughness: 0.4,
+          });
+          const S = new ns({
+            map: Yc("OFF", "#ef4548", 120),
+            transparent: !0,
+            depthTest: !0,
+            depthWrite: !1,
+            alphaTest: 0.02,
+          });
+          S.userData.offMap = S.map;
+          S.userData.onMap = Yc("ON", "#289f2a", 120);
+          const H = ue(new ii(0.16, 0.16), S, P, [0, 0, 0.069]);
+          ((H.castShadow = !1),
+            (H.receiveShadow = !1),
+            w.add(P),
+            ue(Ln(0.11, 0.08, 0.055, 64), O, P, [0, 0, 0.015]),
+            ue(
+              new va(0.11, 48, 16, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2).scale(1, 1, 0.22),
+              O,
+              P,
+              [0, 0, 0.043],
+            ),
+            w.traverse((W) => {
+              W.isMesh && ((W.userData.controlId = "power"), t.push(W));
+            }));
+          return { knob: P, labelMaterial: S };
+        }
+        const V = B();
         return (
           m("l3", -1.655, 0.99),
           m("r3", 0.825, 0.04),
@@ -23872,7 +23940,7 @@ void main() {
             );
             ((D.castShadow = !1), (D.receiveShadow = !1), (D.rotation.y = Math.PI), g([v], R, "trigger"));
           }),
-          { asset: e, controller: n }
+          { asset: e, controller: n, powerKnob: V.knob, powerLabelMaterial: V.labelMaterial }
         );
       }
       const ce = (i) => document.getElementById(i),
@@ -23881,6 +23949,7 @@ void main() {
           loading: ce("loading"),
           loadingMessage: ce("loading-message"),
           tip: ce("control-tip"),
+          connectionCode: ce("gamepad-connection-code"),
           toast: ce("toast"),
           sticks: {
             left: {
@@ -23912,6 +23981,7 @@ void main() {
           dpadRight: { name: "十字键 · 右", glyph: "→", detail: "D-pad Right" },
           view: { name: "视图键", glyph: "▣", detail: "View Button" },
           menu: { name: "菜单键", glyph: "≡", detail: "Menu Button" },
+          power: { name: "电源键", glyph: "⏻", detail: "左右滑动 / 点击切换" },
           l3: { name: "左摇杆按下", glyph: "L3", detail: "Left Stick Click" },
           r3: { name: "右摇杆按下", glyph: "R3", detail: "Right Stick Click" },
         },
@@ -23928,10 +23998,19 @@ void main() {
         fe,
         $i,
         $o,
+        $powerKnob,
+        $powerLabel,
         jo = 0,
         me = null,
         qc,
-        Un = !1;
+        Un = !1,
+        powerOn = !1,
+        powerTimer,
+        powerAnimation = null,
+        powerAnimationDuration = 350,
+        powerDisplayDuration = 3000,
+        resetViewAnimation = null,
+        defaultView = null;
       const Zc = new Mf(),
         Kc = new yf(),
         Jc = new Q(),
@@ -23958,6 +24037,17 @@ void main() {
           e = Gt.sticks[i],
           n = e.value.querySelectorAll(".stick-number"),
           s = (r) => (Math.abs(r) < 0.0005 ? 0 : r).toFixed(3).replace(/0+$/, "").replace(/\.$/, ""),
+          u = (r, o) => {
+            const a = s(r);
+            if (!a.startsWith("-")) {
+              o.textContent = a;
+              return;
+            }
+            const l = document.createElement("span");
+            ((l.className = "stick-negative-sign"),
+              (l.textContent = "-"),
+              o.replaceChildren(l, document.createTextNode(a.slice(1))));
+          },
           a = 50 - parseFloat(e.dot.getAttribute("r")),
           r = 50 + t.x * a,
           o = 50 - t.y * a;
@@ -23969,8 +24059,8 @@ void main() {
           e.yLine.setAttribute("x1", r),
           e.yLine.setAttribute("x2", r),
           e.yLine.setAttribute("y2", o),
-          (n[0].textContent = s(t.x)),
-          (n[1].textContent = s(-t.y)));
+          u(t.x, n[0]),
+          u(-t.y, n[1]));
       }
       function Zl(i, t, e, n = "3d") {
         const s = En[i];
@@ -24039,6 +24129,35 @@ void main() {
         const t = matchMedia("(prefers-reduced-motion: reduce)").matches,
           e = t ? 1 : Math.min(1, i * 18),
           n = t ? 1 : Math.min(1, i * 32);
+        if (resetViewAnimation) {
+          const animation = resetViewAnimation,
+            progress = Math.min(1, (performance.now() - animation.startedAt) / 500),
+            eased = 1 - Math.pow(1 - progress, 3);
+          animation.rotation.identity().slerp(animation.rotationDelta, eased);
+          ve.position.copy(animation.fromOffset).applyQuaternion(animation.rotation);
+          ve.position
+            .setLength(Xe.lerp(animation.fromRadius, animation.toRadius, eased))
+            .add(fe.target);
+          ve.quaternion.slerpQuaternions(animation.fromQuaternion, animation.toQuaternion, eased);
+          ve.up.copy(animation.fromUp).applyQuaternion(animation.rotation).normalize();
+          if (progress === 1) {
+            ve.position.copy(animation.toPosition);
+            ve.quaternion.copy(animation.toQuaternion);
+            ve.up.copy(animation.toUp);
+            resetViewAnimation = null;
+            fe.enabled = !0;
+            fe.update();
+          }
+        }
+        if ($powerKnob) {
+          const target = me?.type === "power" ? -0.1 + me.powerValue * 0.2 : powerOn ? 0.1 : -0.1,
+            distance = target - $powerKnob.position.x,
+            step = 1.5 * i;
+          $powerKnob.position.x =
+            me?.type === "power" || t || Math.abs(distance) <= step
+              ? target
+              : $powerKnob.position.x + Math.sign(distance) * step;
+        }
         (rr.left.lerp(En.left, n),
           rr.right.lerp(En.right, n),
           ba.forEach((s) => {
@@ -24098,15 +24217,43 @@ void main() {
       }
       function Kl(i = !0) {
         if (!ve || !fe) return;
+        if (i) {
+          const fromOffset = ve.position.clone().sub(fe.target),
+            fromQuaternion = ve.quaternion.clone(),
+            { position: toPosition, quaternion: toQuaternion, up: toUp } = defaultView;
+          fe.target.set(0, 0, 0);
+          Un = !1;
+          resetViewAnimation = {
+            startedAt: performance.now(),
+            fromOffset,
+            fromRadius: fromOffset.length(),
+            toRadius: toPosition.length(),
+            fromQuaternion,
+            toQuaternion,
+            toPosition,
+            toUp,
+            rotationDelta: toQuaternion.clone().multiply(fromQuaternion.clone().invert()),
+            rotation: new zi(),
+            fromUp: ve.up.clone(),
+          };
+          fe.enabled = !1;
+          return;
+        }
         const t = Math.max(0.55, Gt.host.clientWidth / Math.max(1, Gt.host.clientHeight)),
           e = t < 0.75 ? 16.5 : t < 1 ? 14.5 : t < 1.25 ? 11.8 : 10.4;
-        (ve.position.set(0, e * 0.94, e * 0.34),
-          ve.up.set(0, 1, 0),
-          fe.target.set(0, 0, 0),
-          (Un = !1),
-          ve.lookAt(fe.target),
-          fe.update(),
-          i && dr("已恢复参考图正面视角"));
+        resetViewAnimation = null;
+        fe.enabled = !0;
+        ve.position.set(0, e * 0.94, e * 0.34);
+        ve.up.set(0, 1, 0);
+        fe.target.set(0, 0, 0);
+        Un = !1;
+        ve.lookAt(fe.target);
+        fe.update();
+        defaultView = {
+          position: ve.position.clone(),
+          quaternion: ve.quaternion.clone(),
+          up: ve.up.clone(),
+        };
       }
       function Qc(i) {
         const t = le.domElement.getBoundingClientRect();
@@ -24132,28 +24279,86 @@ void main() {
           ? { id: "l3", type: "stick", side: "left" }
           : t === "gamepad_stick_right"
             ? { id: "r3", type: "stick", side: "right" }
-            : t === "lt" || t === "rt"
-              ? { id: t, type: "trigger" }
-              : vr[t]
-                ? { id: t, type: "button" }
-                : null;
+            : t === "power"
+              ? { id: "power", type: "power" }
+              : t === "lt" || t === "rt"
+                ? { id: t, type: "trigger" }
+                : vr[t]
+                  ? { id: t, type: "button" }
+                  : null;
       }
       function Qs(i, t) {
+        if (!t) {
+          Gt.tip.style.display = "none";
+          return;
+        }
         const e = ce("stage").getBoundingClientRect();
         ((Gt.tip.style.left = `${i.clientX - e.left}px`),
           (Gt.tip.style.top = `${i.clientY - e.top}px`),
           (Gt.tip.textContent = t),
-          (Gt.tip.style.display = t ? "block" : "none"));
+          (Gt.tip.style.display = "block"));
+      }
+      function setPower(on) {
+        if (powerOn === on) return;
+        powerOn = on;
+        if ($powerLabel) $powerLabel.map = on ? $powerLabel.userData.onMap : $powerLabel.userData.offMap;
+        window.dispatchEvent(new Event(on ? "gamepadconnected" : "gamepaddisconnected"));
+        showPowerCode(on);
+      }
+      function showPowerCode(on) {
+        clearTimeout(powerTimer);
+        powerAnimation?.cancel();
+        const code = Gt.connectionCode,
+          hiddenFrame = { transform: "translate(-50%, 8px) scale(0.96)", opacity: 0 },
+          visibleFrame = { transform: "translate(-50%, 0) scale(1)", opacity: 1 };
+        code.hidden = !0;
+        code.replaceChildren(
+          ...[
+            ["Window", "api-object"],
+            [".", "api-punctuation"],
+            [on ? "ongamepadconnected" : "ongamepaddisconnected", "api-property"],
+          ].map(([text, className]) => {
+            const span = document.createElement("span");
+            span.className = className;
+            span.textContent = text;
+            return span;
+          }),
+        );
+        code.hidden = !1;
+        powerAnimation = code.animate([hiddenFrame, visibleFrame], {
+          duration: powerAnimationDuration,
+          easing: "ease-out",
+          fill: "forwards",
+        });
+        powerTimer = setTimeout(() => {
+          powerAnimation?.cancel();
+          const animation = code.animate([visibleFrame, hiddenFrame], {
+            duration: powerAnimationDuration,
+            easing: "ease-out",
+            fill: "forwards",
+          });
+          powerAnimation = animation;
+          animation.onfinish = () => {
+            if (powerAnimation !== animation) return;
+            code.hidden = !0;
+            powerAnimation = null;
+            animation.cancel();
+          };
+        }, powerDisplayDuration - powerAnimationDuration);
       }
       function F0() {
         const i = le.domElement;
         ((i.tabIndex = 0),
           i.setAttribute("role", "img"),
-          i.setAttribute("aria-label", "按参考图重建的 Xbox 手柄 3D 模型。拖动旋转，滚轮缩放，点击按键，拖动双摇杆。"),
+          i.setAttribute("aria-label", "按参考图重建的 Xbox 手柄 3D 模型。拖动旋转，滚轮缩放，点击按键，拖动双摇杆，滑动或点击电源键。"),
           i.addEventListener("contextmenu", (e) => e.preventDefault()),
           i.addEventListener(
             "pointerdown",
             (e) => {
+              if (e.button === 0 && e.pointerType === "mouse" && resetViewAnimation) {
+                resetViewAnimation = null;
+                fe.enabled = !0;
+              }
               if (e.button !== 0 && e.pointerType === "mouse") return;
               const n = tl(Qc(e));
               if (!n) {
@@ -24170,10 +24375,11 @@ void main() {
                   pointerId: e.pointerId,
                   startX: e.clientX,
                   startY: e.clientY,
-                  startValue: 1,
+                  startValue: n.type === "power" ? (powerOn ? 1 : 0) : 1,
+                  powerValue: powerOn ? 1 : 0,
                   stickRange: e.pointerType === "touch" ? 40 : 34,
                 }),
-                Oe(n.id, !0, `model-${e.pointerId}`),
+                n.type !== "power" && Oe(n.id, !0, `model-${e.pointerId}`),
                 Qs(e, ""));
             },
             { capture: !0 },
@@ -24186,13 +24392,17 @@ void main() {
                   s = e.clientY - me.startY;
                 (!me.moved && (n !== 0 || s !== 0) && ((me.moved = !0), Oe(me.id, !1, `model-${e.pointerId}`)),
                   Zl(me.side, n / me.stickRange, -s / me.stickRange));
-              } else
-                me.type === "trigger" &&
-                  Oe(me.id, !0, `model-${e.pointerId}`, Xe.clamp(me.startValue + (me.startY - e.clientY) / 120, 0, 1));
+              } else if (me.type === "trigger")
+                Oe(me.id, !0, `model-${e.pointerId}`, Xe.clamp(me.startValue + (me.startY - e.clientY) / 120, 0, 1));
+              else if (me.type === "power") {
+                const n = e.clientX - me.startX;
+                (!me.moved && n !== 0 && (me.moved = !0),
+                  (me.powerValue = Xe.clamp(me.startValue + n / 48, 0, 1)));
+              }
               return;
             }
             if (e.pointerType !== "mouse") return;
-            const n = tl(Qc(e));
+            const n = fe._pointers.length ? null : tl(Qc(e));
             ((i.style.cursor = n ? (n.type === "stick" ? 'url("/Images/Common/鼠标-移动抓手.cur"), grab' : 'url("/Images/Common/鼠标-指向.cur"), pointer') : 'url("/Images/Common/鼠标-移动抓手.cur"), grab'),
               Qs(
                 e,
@@ -24203,12 +24413,13 @@ void main() {
               window.__GAMEPAD_HOVER__?.(n ? n.id : null, e));
           }));
         const t = (e) => {
-          !me ||
-            me.pointerId !== e.pointerId ||
-            (e.preventDefault(),
+          if (!me || me.pointerId !== e.pointerId) return;
+          (e.preventDefault(),
             e.stopImmediatePropagation(),
             me.type === "stick" && (En[me.side].set(0, 0), xs(me.side)),
-            Oe(me.id, !1, `model-${e.pointerId}`),
+            me.type === "power"
+              ? e.type !== "pointercancel" && setPower(me.moved ? me.powerValue >= 0.5 : !powerOn)
+              : Oe(me.id, !1, `model-${e.pointerId}`),
             (me = null),
             (fe.enabled = !0));
         };
@@ -24258,7 +24469,10 @@ void main() {
             or(),
             Kl(!1),
             le.render(Ve, ve),
-            ($o = D0({ registerVisual: N0, interactiveMeshes: Yl }).asset),
+            ($powerKnob = D0({ registerVisual: N0, interactiveMeshes: Yl })),
+            ($o = $powerKnob.asset),
+            ($powerLabel = $powerKnob.powerLabelMaterial),
+            ($powerKnob = $powerKnob.powerKnob),
             ($i = new De()),
             ($i.name = "controller_placement"),
             $i.add($o),
@@ -24417,6 +24631,22 @@ void main() {
     </script>
 
     <style>
+      #gamepad-connection-code {
+        position: absolute;
+        left: 50%;
+        bottom: max(24px, calc(env(safe-area-inset-bottom) + 16px));
+        z-index: 5;
+        transform: translate(-50%, 8px) scale(0.96);
+        opacity: 0;
+        padding: 7px 11px;
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        background: oklch(0.145 0.012 135 / 0.96);
+        box-shadow: 0 6px 20px oklch(0.05 0.01 135 / 0.38);
+        font: 14px/1.5 var(--font-mono);
+        white-space: nowrap;
+        pointer-events: none;
+      }
       .gamepad-api-status {
         position: fixed;
         z-index: 30;
@@ -24510,7 +24740,10 @@ void main() {
         color: #c084fc;
       }
       .api-number {
-        color: #a3e635;
+        color: #fff;
+      }
+      .api-negative-sign {
+        color: #aaa;
       }
       .api-punctuation {
         color: #94a3b8;
@@ -24600,7 +24833,7 @@ void main() {
   <body>
     <main class="workspace">
       <section class="stage-wrap" id="stage" aria-label="可交互 Xbox 手柄三维模型">
-        <div id="webgl-host"></div>
+        <div id="webgl-host"><code id="gamepad-connection-code" hidden></code></div>
         <div class="stage-meta">
           <div class="stage-title">Xbox 无线手柄</div>
         </div>
@@ -24623,7 +24856,7 @@ void main() {
         <section class="analog-section" aria-label="左右摇杆监视器">
           <div class="analog-row">
             <div class="stick-module">
-              <div class="stick-label">左摇杆</div>
+              <div class="stick-label"><span class="stick-direction">左</span>摇杆</div>
               <div class="stick-pad">
                 <svg class="stick-connections" viewBox="0 0 100 100" aria-hidden="true">
                   <line id="left-stick-x-line" class="stick-x-line" x1="50" y1="50" x2="50" y2="50" />
@@ -24643,7 +24876,7 @@ void main() {
               </span>
             </div>
             <div class="stick-module">
-              <div class="stick-label">右摇杆</div>
+              <div class="stick-label"><span class="stick-direction">右</span>摇杆</div>
               <div class="stick-pad">
                 <svg class="stick-connections" viewBox="0 0 100 100" aria-hidden="true">
                   <line id="right-stick-x-line" class="stick-x-line" x1="50" y1="50" x2="50" y2="50" />
@@ -24739,7 +24972,12 @@ void main() {
             }
           });
           token(line, " = ", "api-operator");
-          token(line, value, valueClass);
+          if (valueClass === "api-number" && value.startsWith("-")) {
+            token(line, "-", "api-negative-sign");
+            token(line, value.slice(1), valueClass);
+          } else {
+            token(line, value, valueClass);
+          }
           token(line, ";", "api-punctuation");
           return line;
         }
