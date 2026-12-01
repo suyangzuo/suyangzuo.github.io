@@ -23338,17 +23338,25 @@ void main() {
         }
         return o;
       }
-      const Jn = T0(E0.map(([i, t]) => new Q(i, t))),
-        Dn = Jn.map((i, t) => {
-          const e = Jn[(t + Jn.length - 1) % Jn.length],
-            n = Jn[(t + 1) % Jn.length],
-            s = i.clone().sub(e).normalize(),
-            r = n.clone().sub(i).normalize(),
-            o = new Q(s.y, -s.x).add(new Q(r.y, -r.x)).normalize(),
-            a = Xe.smoothstep(-i.y, 0.95, 1.9),
-            l = Xe.smoothstep(Math.abs(i.x), 1.5, 2.5);
-          return { x: i.x, y: i.y, nx: o.x, ny: o.y, radius: 0.03 + 0.12 * a * l };
+      const Jn = T0(E0.map(([i, t]) => new Q(i, t)));
+      for (let i = 0; i < 12; i++) {
+        const t = Jn.map((e, n) => {
+          const s = Jn[(n + Jn.length - 1) % Jn.length],
+            r = Jn[(n + 1) % Jn.length];
+          return new Q(s.x * 0.25 + e.x * 0.5 + r.x * 0.25, s.y * 0.25 + e.y * 0.5 + r.y * 0.25);
         });
+        Jn.splice(0, Jn.length, ...t);
+      }
+      const Dn = Jn.map((i, t) => {
+        const e = Jn[(t + Jn.length - 1) % Jn.length],
+          n = Jn[(t + 1) % Jn.length],
+          s = i.clone().sub(e).normalize(),
+          r = n.clone().sub(i).normalize(),
+          o = new Q(s.y, -s.x).add(new Q(r.y, -r.x)).normalize(),
+          a = Xe.smoothstep(-i.y, 0.85, 1.85),
+          l = Xe.smoothstep(Math.abs(i.x), 1.35, 2.35);
+        return { x: i.x, y: i.y, nx: o.x, ny: o.y, radius: 0.04 + 0.26 * a * l };
+      });
       function b0(i) {
         return () => {
           ((i |= 0), (i = (i + 1831565813) | 0));
@@ -23365,6 +23373,59 @@ void main() {
         }
         const n = new El(t, 128, 128, $e);
         return ((n.wrapS = n.wrapT = ar), n.repeat.set(8, 6), (n.needsUpdate = !0), n);
+      }
+      function Q0(i) {
+        return (
+          (i.onBeforeCompile = (t) => {
+            ((t.vertexShader = t.vertexShader
+              .replace(
+                "#include <common>",
+                "#include <common>\nvarying vec3 vShellPosition;\nvarying vec3 vShellNormal;",
+              )
+              .replace(
+                "#include <begin_vertex>",
+                "#include <begin_vertex>\nvShellPosition = position;\nvShellNormal = normal;",
+              )),
+              (t.fragmentShader = t.fragmentShader
+                .replace(
+                  "#include <common>",
+                  "#include <common>\nvarying vec3 vShellPosition;\nvarying vec3 vShellNormal;",
+                )
+                .replace(
+                  "#include <bumpmap_pars_fragment>",
+                  `#ifdef USE_BUMPMAP
+  uniform sampler2D bumpMap;
+  uniform float bumpScale;
+  float sampleShellBump(vec3 p, vec3 weights) {
+    vec3 q = p * 1.3;
+    return weights.x * texture2D(bumpMap, q.yz).x
+      + weights.y * texture2D(bumpMap, q.xz).x
+      + weights.z * texture2D(bumpMap, q.xy).x;
+  }
+  vec2 dHdxy_fwd() {
+    vec3 weights = pow(abs(normalize(vShellNormal)), vec3(8.0));
+    weights /= max(weights.x + weights.y + weights.z, 0.0001);
+    float Hll = bumpScale * sampleShellBump(vShellPosition, weights);
+    float dBx = bumpScale * sampleShellBump(vShellPosition + dFdx(vShellPosition), weights) - Hll;
+    float dBy = bumpScale * sampleShellBump(vShellPosition + dFdy(vShellPosition), weights) - Hll;
+    return vec2(dBx, dBy);
+  }
+  vec3 perturbNormalArb(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float faceDirection) {
+    vec3 vSigmaX = normalize(dFdx(surf_pos.xyz));
+    vec3 vSigmaY = normalize(dFdy(surf_pos.xyz));
+    vec3 vN = surf_norm;
+    vec3 R1 = cross(vSigmaY, vN);
+    vec3 R2 = cross(vN, vSigmaX);
+    float fDet = dot(vSigmaX, R1) * faceDirection;
+    vec3 vGrad = sign(fDet) * (dHdxy.x * R1 + dHdxy.y * R2);
+    return normalize(abs(fDet) * surf_norm - vGrad);
+  }
+#endif`,
+                )));
+          }),
+          (i.customProgramCacheKey = () => "xbox-shell-triplanar-v1"),
+          i
+        );
       }
       function w0(i, t) {
         const e = 0.12 * Math.exp(-(i * i) / 10),
@@ -23451,44 +23512,58 @@ void main() {
         const t = [],
           e = [],
           n = [],
-          s = [],
-          r = Dn.length,
-          o = 64,
-          a = (h, u) => {
-            const { x: d, y: p, nx: g, ny: _, radius: m } = Dn[(h + r) % r],
+          s = Dn.length,
+          r = 96,
+          o = (h, u) => {
+            const { x: d, y: p, nx: g, ny: _, radius: m } = Dn[(h + s) % s],
               f = yn(d, p),
               T = fr(d, p),
               E = m * Math.sin(u);
             return new ln(d + g * E, p + _ * E, (f + T) * 0.5 + (f - T) * 0.5 * Math.cos(u));
           };
-        for (let h = 0; h <= o; h++) {
-          const u = (h / o) * Math.PI;
-          for (let d = 0; d < r; d++) {
-            const { nx: p, ny: g, radius: _ } = Dn[d],
-              m = yn(Dn[d].x, Dn[d].y),
-              f = fr(Dn[d].x, Dn[d].y),
-              T = a(d, u),
-              E = a(d + 1, u).sub(a(d - 1, u)),
-              A = new ln(p * _ * Math.cos(u), g * _ * Math.cos(u), -(m - f) * 0.5 * Math.sin(u)).cross(E).normalize();
-            (t.push(T.x, T.y, T.z), e.push(A.x, A.y, A.z), n.push(d / r, h / o));
+        for (let h = 0; h <= r; h++) {
+          const u = (h / r) * Math.PI;
+          for (let d = 0; d < s; d++) {
+            const p = o(d, u);
+            (t.push(p.x, p.y, p.z), e.push(d / s, h / r));
           }
         }
-        for (let h = 0; h < o; h++)
-          for (let u = 0; u < r; u++) {
-            const d = (u + 1) % r,
-              p = h * r + u,
-              g = h * r + d,
-              _ = (h + 1) * r + d,
-              m = (h + 1) * r + u;
-            s.push(p, _, g, p, m, _);
+        for (let h = 0; h < r; h++)
+          for (let u = 0; u < s; u++) {
+            const d = (u + 1) % s,
+              p = h * s + u,
+              g = h * s + d,
+              _ = (h + 1) * s + d,
+              m = (h + 1) * s + u;
+            n.push(p, _, g, p, m, _);
           }
-        const l = new Re();
-        (l.setAttribute("position", new jt(t, 3)),
-          l.setAttribute("normal", new jt(e, 3)),
-          l.setAttribute("uv", new jt(n, 2)),
-          l.setIndex(s));
-        const c = new xe(l, i);
-        return ((c.castShadow = !0), (c.receiveShadow = !0), c);
+        const a = new Re();
+        (a.setAttribute("position", new jt(t, 3)),
+          a.setAttribute("uv", new jt(e, 2)),
+          a.setIndex(n),
+          a.computeVertexNormals());
+        const l = a.getAttribute("normal"),
+          c = new ln();
+        for (let h = 0; h <= r; h++) {
+          const u = 1 - Xe.smoothstep(h, 0, 10),
+            d = Xe.smoothstep(h, r - 10, r);
+          if (u === 0 && d === 0) continue;
+          for (let p = 0; p < s; p++) {
+            const { x: g, y: _ } = Dn[p],
+              m = 0.012,
+              f = (fr(g + m, _) - fr(g - m, _)) / (2 * m),
+              T = (fr(g, _ + m) - fr(g, _ - m)) / (2 * m),
+              E = new ln(f, T, -1).normalize(),
+              A = h * s + p;
+            (c.fromBufferAttribute(l, A),
+              u > 0 && c.lerp(R0(g, _), u),
+              d > 0 && c.lerp(E, d),
+              c.normalize(),
+              l.setXYZ(A, c.x, c.y, c.z));
+          }
+        }
+        const h = new xe(a, i);
+        return ((h.castShadow = !0), (h.receiveShadow = !0), h);
       }
       function Ln(i, t, e, n = 64) {
         return new da(i, t, e, n).rotateX(Math.PI / 2);
@@ -23596,31 +23671,20 @@ void main() {
         const n = new De();
         ((n.name = "gamepad_controller"), e.add(n));
         const s = A0(),
-          r = new Ws({
-            color: 1579801,
-            roughness: 0.58,
-            metalness: 0.015,
-            specularIntensity: 0.34,
-            clearcoat: 0.06,
-            clearcoatRoughness: 0.46,
-            bumpMap: s,
-            bumpScale: 0.0045,
-            envMapIntensity: 0.5,
-            dithering: !0,
-          }),
-          o = r.clone();
-        (o.color.set(1382165),
-          (o.roughness = 0.64),
-          (o.dithering = !0),
-          (o.bumpMap = null),
-          (o.bumpScale = 0),
-          new Ws({
-            color: 790029,
-            roughness: 0.31,
-            specularIntensity: 0.45,
-            clearcoat: 0.25,
-            clearcoatRoughness: 0.25,
-          }));
+          r = Q0(
+            new Ws({
+              color: 1579801,
+              roughness: 0.58,
+              metalness: 0.015,
+              specularIntensity: 0.34,
+              clearcoat: 0.06,
+              clearcoatRoughness: 0.46,
+              bumpMap: s,
+              bumpScale: 0.0045,
+              envMapIntensity: 0.5,
+              dithering: !0,
+            }),
+          );
         const a = new Ws({
             color: 790029,
             roughness: 0.6,
@@ -23632,7 +23696,7 @@ void main() {
           l = new ni({ color: 1842973, roughness: 0.55, metalness: 0.02, dithering: !0 }),
           c = new ni({ color: 1053200, roughness: 0.88, bumpMap: s, bumpScale: 0.018 }),
           h = new ni({ color: 461064, roughness: 0.8 });
-        n.add(Wc(!1, r), Wc(!0, o), P0(o));
+        n.add(Wc(!1, r), Wc(!0, r), P0(r));
         const u = Dn.map(({ x: v, y: A, nx: w, ny: R, radius: D }) => new ln(v + w * D, A + R * D, -0.47)),
           d = new Rl(u, !0, "centripetal", 0.3);
         ue(new xa(d, 600, 0.012, 5, !0), h, n);
