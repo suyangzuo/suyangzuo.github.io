@@ -22534,21 +22534,14 @@ void main() {
         }
         _panCamera() {
           if ((Pn.copy(this._panEnd).sub(this._panStart), Pn.lengthSq())) {
-            if (this.object.isOrthographicCamera) {
-              const t = (this.object.right - this.object.left) / this.object.zoom / this.domElement.clientWidth,
-                e = (this.object.top - this.object.bottom) / this.object.zoom / this.domElement.clientWidth;
-              ((Pn.x *= t), (Pn.y *= e));
-            }
-            (Pn.multiplyScalar(this._eye.length() * this.panSpeed),
-              Js.copy(this._eye).cross(this.object.up).setLength(Pn.x),
-              Js.add(a0.copy(this.object.up).setLength(Pn.y)),
-              this.object.position.add(Js),
-              this.target.add(Js),
-              this.staticMoving
-                ? this._panStart.copy(this._panEnd)
-                : this._panStart.add(
-                    Pn.subVectors(this._panEnd, this._panStart).multiplyScalar(this.dynamicDampingFactor),
-                  ));
+            const t = Pn.x * this.domElement.clientWidth,
+              e = Pn.y * this.domElement.clientHeight;
+            ((cameraViewOffsetX -= t), (cameraViewOffsetY -= e), updateCameraViewOffset());
+            this.staticMoving
+              ? this._panStart.copy(this._panEnd)
+              : this._panStart.add(
+                  Pn.subVectors(this._panEnd, this._panStart).multiplyScalar(this.dynamicDampingFactor),
+                );
           }
         }
         _rotateCamera() {
@@ -24011,6 +24004,8 @@ void main() {
         powerDisplayDuration = 3000,
         resetViewAnimation = null,
         defaultView = null;
+      let cameraViewOffsetX = 0,
+        cameraViewOffsetY = 0;
       const Zc = new Mf(),
         Kc = new yf(),
         Jc = new Q(),
@@ -24134,13 +24129,18 @@ void main() {
             progress = Math.min(1, (performance.now() - animation.startedAt) / 500),
             eased = 1 - Math.pow(1 - progress, 3);
           animation.rotation.identity().slerp(animation.rotationDelta, eased);
+          fe.target.lerpVectors(animation.fromTarget, animation.toTarget, eased);
           ve.position.copy(animation.fromOffset).applyQuaternion(animation.rotation);
           ve.position
             .setLength(Xe.lerp(animation.fromRadius, animation.toRadius, eased))
             .add(fe.target);
           ve.quaternion.slerpQuaternions(animation.fromQuaternion, animation.toQuaternion, eased);
           ve.up.copy(animation.fromUp).applyQuaternion(animation.rotation).normalize();
+          cameraViewOffsetX = Xe.lerp(animation.fromViewOffsetX, animation.toViewOffsetX, eased);
+          cameraViewOffsetY = Xe.lerp(animation.fromViewOffsetY, animation.toViewOffsetY, eased);
+          updateCameraViewOffset();
           if (progress === 1) {
+            fe.target.copy(animation.toTarget);
             ve.position.copy(animation.toPosition);
             ve.quaternion.copy(animation.toQuaternion);
             ve.up.copy(animation.toUp);
@@ -24205,29 +24205,43 @@ void main() {
             });
           }));
       }
+      function updateCameraViewOffset() {
+        const i = Math.max(1, Gt.host.clientWidth),
+          t = Math.max(1, Gt.host.clientHeight);
+        (ve.setViewOffset(i, t, cameraViewOffsetX, cameraViewOffsetY - Math.round(t * 0.035), i, t),
+          ve.updateProjectionMatrix());
+      }
       function or() {
         if (!le || !ve) return;
         const i = Math.max(1, Gt.host.clientWidth),
           t = Math.max(1, Gt.host.clientHeight);
-        ((ve.aspect = i / t),
-          ve.setViewOffset(i, t, 0, -Math.round(t * 0.035), i, t),
-          ve.updateProjectionMatrix(),
-          le.setSize(i, t, !1),
-          fe?.handleResize && fe.handleResize());
+        ((ve.aspect = i / t), updateCameraViewOffset(), le.setSize(i, t, !1), fe?.handleResize && fe.handleResize());
       }
       function Kl(i = !0) {
         if (!ve || !fe) return;
         if (i) {
           const fromOffset = ve.position.clone().sub(fe.target),
             fromQuaternion = ve.quaternion.clone(),
-            { position: toPosition, quaternion: toQuaternion, up: toUp } = defaultView;
-          fe.target.set(0, 0, 0);
+            {
+              position: toPosition,
+              quaternion: toQuaternion,
+              up: toUp,
+              target: toTarget,
+              viewOffsetX: toViewOffsetX,
+              viewOffsetY: toViewOffsetY,
+            } = defaultView;
           Un = !1;
           resetViewAnimation = {
             startedAt: performance.now(),
+            fromTarget: fe.target.clone(),
+            toTarget,
+            fromViewOffsetX: cameraViewOffsetX,
+            fromViewOffsetY: cameraViewOffsetY,
+            toViewOffsetX,
+            toViewOffsetY,
             fromOffset,
             fromRadius: fromOffset.length(),
-            toRadius: toPosition.length(),
+            toRadius: toPosition.clone().sub(toTarget).length(),
             fromQuaternion,
             toQuaternion,
             toPosition,
@@ -24246,13 +24260,19 @@ void main() {
         ve.position.set(0, e * 0.94, e * 0.34);
         ve.up.set(0, 1, 0);
         fe.target.set(0, 0, 0);
+        cameraViewOffsetX = 0;
+        cameraViewOffsetY = 0;
         Un = !1;
         ve.lookAt(fe.target);
+        updateCameraViewOffset();
         fe.update();
         defaultView = {
           position: ve.position.clone(),
           quaternion: ve.quaternion.clone(),
           up: ve.up.clone(),
+          target: fe.target.clone(),
+          viewOffsetX: cameraViewOffsetX,
+          viewOffsetY: cameraViewOffsetY,
         };
       }
       function Qc(i) {
@@ -24348,6 +24368,30 @@ void main() {
       }
       function F0() {
         const i = le.domElement;
+        let activeViewPointer = null;
+        function switchViewOperation(usePan) {
+          if (!activeViewPointer || me || !fe.enabled) return;
+          const nextState = usePan ? $t.PAN : $t.ROTATE;
+          if (fe.state === nextState) return;
+          const { pageX, pageY } = activeViewPointer;
+          if (usePan) {
+            fe._movePrev.copy(fe._moveCurr);
+            fe._panStart.copy(fe._getMouseOnScreen(pageX, pageY));
+            fe._panEnd.copy(fe._panStart);
+          } else {
+            fe._panEnd.copy(fe._panStart);
+            fe._moveCurr.copy(fe._getMouseOnCircle(pageX, pageY));
+            fe._movePrev.copy(fe._moveCurr);
+          }
+          fe.state = nextState;
+        }
+        function onShiftKeyChange(event) {
+          if (event.key !== "Shift" || event.repeat) return;
+          switchViewOperation(event.type === "keydown");
+        }
+        function finishViewPointer(event) {
+          if (event.type === "blur" || event.pointerId === activeViewPointer?.pointerId) activeViewPointer = null;
+        }
         ((i.tabIndex = 0),
           i.setAttribute("role", "img"),
           i.setAttribute("aria-label", "按参考图重建的 Xbox 手柄 3D 模型。拖动旋转，滚轮缩放，点击按键，拖动双摇杆，滑动或点击电源键。"),
@@ -24358,6 +24402,10 @@ void main() {
               if (e.button === 0 && e.pointerType === "mouse" && resetViewAnimation) {
                 resetViewAnimation = null;
                 fe.enabled = !0;
+              }
+              if (e.button === 0 && e.pointerType === "mouse" && e.shiftKey) {
+                Qs(e, "");
+                return;
               }
               if (e.button !== 0 && e.pointerType === "mouse") return;
               const n = tl(Qc(e));
@@ -24384,6 +24432,29 @@ void main() {
             },
             { capture: !0 },
           ),
+          i.addEventListener(
+            "pointerdown",
+            (event) => {
+              if (event.button !== 0 || event.pointerType !== "mouse") return;
+              fe.mouseButtons.LEFT = event.shiftKey ? Pi.PAN : Pi.ROTATE;
+              activeViewPointer =
+                me || !fe.enabled
+                  ? null
+                  : { pointerId: event.pointerId, pageX: event.pageX, pageY: event.pageY };
+            },
+            { capture: !0 },
+          ),
+          window.addEventListener("pointermove", (event) => {
+            if (event.pointerId !== activeViewPointer?.pointerId) return;
+            activeViewPointer.pageX = event.pageX;
+            activeViewPointer.pageY = event.pageY;
+            switchViewOperation(event.shiftKey);
+          }),
+          window.addEventListener("pointerup", finishViewPointer),
+          window.addEventListener("pointercancel", finishViewPointer),
+          window.addEventListener("blur", finishViewPointer),
+          window.addEventListener("keydown", onShiftKeyChange),
+          window.addEventListener("keyup", onShiftKeyChange),
           i.addEventListener("pointermove", (e) => {
             if (me && me.pointerId === e.pointerId) {
               e.preventDefault();
@@ -24449,7 +24520,7 @@ void main() {
             (fe = new Gc(ve, le.domElement)),
             (fe.rotateSpeed = 2),
             (fe.zoomSpeed = 1.1),
-            (fe.noPan = !0),
+            (fe.noPan = !1),
             (fe.staticMoving = !0),
             (fe.minDistance = 5),
             (fe.maxDistance = 24));
@@ -24685,6 +24756,7 @@ void main() {
         gap: 7px;
         flex: none;
         color: oklch(0.76 0.11 132);
+        text-transform: none;
       }
       .gamepad-api-source::before {
         content: "";

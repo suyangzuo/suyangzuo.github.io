@@ -577,7 +577,11 @@
     </style>
   </head>
   <body>
-    <div id="controls-note">🖱️ 左键旋转 · 右键平移 · 滚轮缩放</div>
+    <div id="controls-note">
+      🖱️ 左键旋转 · 右键<span style="margin: 0 4px; color: #777">/</span>Shift<span style="margin: 0 2px; color: #9bd"
+        >+</span
+      >左键<span style="margin-left: 2px; color: silver">：</span>平移 · 滚轮缩放
+    </div>
     <div class="spacing-control">
       <label for="spacing-input">间隔距离</label>
       <div class="spacing-input-wrap">
@@ -788,7 +792,7 @@
       controls.minDistance = 5;
       controls.maxDistance = 30;
 
-      // 右键平移只改变视口偏移，旋转目标始终保持在坐标轴原点。
+      // 右键或 Shift + 左键平移只改变视口偏移，旋转目标始终保持在坐标轴原点。
       const initialViewCamera = camera.clone();
       initialViewCamera.position.set(8, 6, 12);
       initialViewCamera.lookAt(0, 3, 0);
@@ -797,6 +801,7 @@
       let cameraViewOffsetX = (initialAxisOrigin.x * window.innerWidth) / 2 + 35;
       let cameraViewOffsetY = (initialAxisOrigin.y * window.innerHeight) / 1.25;
       let cameraPan = null;
+      let activeLeftPointer = null;
 
       function updateCameraViewOffset() {
         const width = window.innerWidth;
@@ -806,23 +811,97 @@
 
       updateCameraViewOffset();
 
+      function startCameraPan(pointer) {
+        cameraPan = {
+          pointerId: pointer.pointerId,
+          button: pointer.button,
+          startX: pointer.clientX,
+          startY: pointer.clientY,
+          offsetX: cameraViewOffsetX,
+          offsetY: cameraViewOffsetY,
+        };
+        renderer.domElement.setPointerCapture(pointer.pointerId);
+      }
+
+      function stopCameraPan() {
+        if (!cameraPan) return;
+        try {
+          renderer.domElement.releasePointerCapture(cameraPan.pointerId);
+        } catch (_) {}
+        cameraPan = null;
+      }
+
+      function switchViewRotationToPan() {
+        if (!activeLeftPointer || cameraPan || !controls.enabled) return;
+        const pointer = { ...activeLeftPointer };
+        renderer.domElement.ownerDocument.dispatchEvent(
+          new PointerEvent("pointerup", {
+            pointerId: pointer.pointerId,
+            pointerType: "mouse",
+            button: 0,
+            buttons: 0,
+            clientX: pointer.clientX,
+            clientY: pointer.clientY,
+          }),
+        );
+        startCameraPan(pointer);
+      }
+
+      function switchViewPanToRotation() {
+        if (!activeLeftPointer || cameraPan?.button !== 0 || !controls.enabled) return;
+        const pointer = { ...activeLeftPointer };
+        stopCameraPan();
+        const restartEvent = new PointerEvent("pointerdown", {
+          pointerId: pointer.pointerId,
+          pointerType: "mouse",
+          button: 0,
+          buttons: 1,
+          clientX: pointer.clientX,
+          clientY: pointer.clientY,
+          cancelable: true,
+        });
+        restartEvent.isViewRotationRestart = true;
+        renderer.domElement.dispatchEvent(restartEvent);
+      }
+
+      function onShiftKeyChange(event) {
+        if (event.key !== "Shift" || event.repeat || !activeLeftPointer || !controls.enabled) return;
+        if (event.type === "keydown") switchViewRotationToPan();
+        else switchViewPanToRotation();
+      }
+
       renderer.domElement.addEventListener(
         "pointerdown",
         (event) => {
-          if (event.button !== 2 || !controls.enabled) return;
-          cameraPan = {
-            pointerId: event.pointerId,
-            startX: event.clientX,
-            startY: event.clientY,
-            offsetX: cameraViewOffsetX,
-            offsetY: cameraViewOffsetY,
-          };
-          renderer.domElement.setPointerCapture(event.pointerId);
+          if (event.button === 0 && controls.enabled && !event.isViewRotationRestart) {
+            activeLeftPointer = {
+              pointerId: event.pointerId,
+              button: event.button,
+              clientX: event.clientX,
+              clientY: event.clientY,
+            };
+          }
+          const isRightButton = event.button === 2;
+          const isShiftLeftButton = event.button === 0 && event.shiftKey;
+          if ((!isRightButton && !isShiftLeftButton) || !controls.enabled) return;
+          if (isShiftLeftButton) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+          }
+          startCameraPan(event);
         },
         { capture: true },
       );
 
       window.addEventListener("pointermove", (event) => {
+        if (activeLeftPointer?.pointerId === event.pointerId) {
+          activeLeftPointer.clientX = event.clientX;
+          activeLeftPointer.clientY = event.clientY;
+          if (controls.enabled) {
+            if (event.shiftKey) switchViewRotationToPan();
+            else if (cameraPan?.button === 0) switchViewPanToRotation();
+          }
+        }
         if (!cameraPan || event.pointerId !== cameraPan.pointerId) return;
         cameraViewOffsetX = cameraPan.offsetX - (event.clientX - cameraPan.startX);
         cameraViewOffsetY = cameraPan.offsetY - (event.clientY - cameraPan.startY);
@@ -830,17 +909,29 @@
       });
 
       function finishCameraPan(event) {
-        if (!cameraPan || (event.type === "pointerup" && event.button !== 2)) return;
+        if (!cameraPan || (event.type === "pointerup" && event.button !== cameraPan.button)) return;
         if (event.type !== "blur" && event.pointerId !== cameraPan.pointerId) return;
-        try {
-          renderer.domElement.releasePointerCapture(cameraPan.pointerId);
-        } catch (_) {}
-        cameraPan = null;
+        stopCameraPan();
+      }
+
+      function finishActiveLeftPointer(event) {
+        if (!activeLeftPointer) return;
+        if (event.type === "blur") {
+          activeLeftPointer = null;
+          return;
+        }
+        if (event.pointerId !== activeLeftPointer.pointerId) return;
+        if (event.type === "pointercancel" || event.button === 0) activeLeftPointer = null;
       }
 
       window.addEventListener("pointerup", finishCameraPan);
       window.addEventListener("pointercancel", finishCameraPan);
       window.addEventListener("blur", finishCameraPan);
+      window.addEventListener("pointerup", finishActiveLeftPointer);
+      window.addEventListener("pointercancel", finishActiveLeftPointer);
+      window.addEventListener("blur", finishActiveLeftPointer);
+      window.addEventListener("keydown", onShiftKeyChange);
+      window.addEventListener("keyup", onShiftKeyChange);
 
       // --- 灯光 ---
       const ambientLight = new THREE.AmbientLight(0x404060);
@@ -893,10 +984,11 @@
         const material = new THREE.SpriteMaterial({
           map: texture,
           transparent: true,
-          depthTest: true,
+          depthTest: false,
           depthWrite: false,
         });
         const label = new THREE.Sprite(material);
+        label.renderOrder = 10;
         label.scale.set(0.72, 0.72, 1);
         return label;
       }
@@ -1976,7 +2068,7 @@
       }
 
       function onPointerDown(event) {
-        if (event.button !== 0) return;
+        if (event.button !== 0 || event.isViewRotationRestart) return;
         const hit = getPlaneUnderMouse(event);
         if (!hit) return;
 
