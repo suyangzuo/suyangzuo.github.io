@@ -1,5 +1,5 @@
 figure[data-desc*="手柄"] {
-  height: max(700px, 75vh);
+  height: min(900px, 85vh);
 }
 
 figure[data-desc*="手柄"]:has(iframe) {
@@ -10,4 +10,151 @@ figure[data-desc*="手柄"] > iframe {
   width: 100%;
   height: 100%;
   border: none;
+}
+
+figure[data-desc="游戏手柄"] {
+  color-scheme: dark;
+}
+
+figure[data-desc="游戏手柄"] > .截图信息包装器 {
+  width: 100%;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-top: 1px solid #2b3342;
+  background: #11151d;
+}
+
+.手柄型号选择器 {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 11px;
+  user-select: none;
+}
+
+.手柄型号选项 {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 14px;
+  border: 1px solid #fff2;
+  background: #171d28;
+  color: #727e8c;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.手柄型号选项:nth-child(1){
+  border-radius: 7px 0 0 7px;
+}
+
+.手柄型号选项:nth-child(2){
+  border-radius: 0 7px 7px 0;
+}
+
+.手柄型号选项:hover {
+  color: #93a2aa;
+  border: 1px solid #fff4;
+}
+
+.手柄型号选项:has(input:checked) {
+  border-color: #6088c4;
+  background: #263751;
+  color: #f4f8ff;
+  box-shadow: 0 2px 8px #0005;
+}
+
+.手柄型号选项:has(input:focus-visible) {
+  outline: 2px solid #9bc0ff;
+  outline-offset: 2px;
+}
+
+.手柄型号选项 input {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.手柄型号名称 {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  font: 14px/1.2 "Google Sans Code", "JetBrains Mono", Consolas, sans-serif;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.手柄型号选项:has(input:disabled),
+.手柄型号选项:has(input:disabled):hover {
+  border-color: #fff1;
+  background: #131922;
+  color: #596575;
+  box-shadow: none;
+  cursor: wait;
+}
+
+.手柄型号选项:has(input:checked:disabled),
+.手柄型号选项:has(input:checked:disabled):hover {
+  border-color: #4b6484;
+  background: #1d2a3c;
+  color: #91a5bd;
+}
+
+.手柄型号选项 input:disabled {
+  cursor: wait;
+}
+
+.手柄载入状态 {
+  position: absolute;
+  left: calc(100% + 12px);
+  top: 50%;
+  display: none;
+  align-items: center;
+  gap: 7px;
+  transform: translateY(-50%);
+  color: #a9b7c8;
+  font: 12px/1.2 "Google Sans Code", "JetBrains Mono", Consolas, "Noto Sans SC", sans-serif;
+  white-space: nowrap;
+}
+
+.手柄型号选择器[aria-busy="true"] .手柄载入状态 {
+  display: inline-flex;
+}
+
+.手柄载入状态::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border: 2px solid #a9b7c455;
+  border-top-color: #d7e5f5;
+  border-radius: 50%;
+  animation: 手柄载入旋转 0.7s linear infinite;
+}
+
+@keyframes 手柄载入旋转 {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .手柄型号选项 {
+    transition: none;
+  }
+
+  .手柄载入状态::before {
+    animation: none;
+  }
 }

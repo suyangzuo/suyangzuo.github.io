@@ -1120,7 +1120,10 @@ function 更新图像序号() {
     包装.className = "截图信息包装器";
     包装.append(截图序号);
     const dataDesc = container.getAttribute("data-desc");
-    if (dataDesc != null && dataDesc.trim() !== "") {
+    const 自定义内容 = container.querySelector(":scope > .截图自定义内容");
+    if (自定义内容) {
+      包装.append(自定义内容);
+    } else if (dataDesc != null && dataDesc.trim() !== "") {
       const 截图描述 = document.createElement("span");
       截图描述.className = "截图描述";
       截图描述.innerHTML = dataDesc.trim().replace(/(和|与)/g, '<span class="次要" style="margin: 0 4px">$&</span>');
