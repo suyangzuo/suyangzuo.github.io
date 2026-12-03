@@ -23608,87 +23608,30 @@ void main() {
           curveSegments: 32,
         }).translate(0, 0, -n / 2 + 0.01);
       }
-      function H0(i, t, e) {
-        const n = i.attributes.position;
-        for (let s = 0; s < n.count; s++) {
-          const r = n.getX(s) / (t * 0.5),
-            o = n.getZ(s) / (e * 0.5);
-          n.setY(s, n.getY(s) - 0.06 * r * r - 0.06 * o * o);
-        }
-        return (i.computeVertexNormals(), i);
-      }
       function ue(i, t, e, n = [0, 0, 0]) {
         const s = new xe(i, t);
         return (s.position.set(...n), (s.castShadow = !0), (s.receiveShadow = !0), e.add(s), s);
       }
-      function Xc(i, t, e, n, s) {
-        const r = s === "trigger",
-          o = s === "bumper",
-          a = o
-            ? [
-                [0, -0.2],
-                [0.2, 0.04],
-                [0.48, 0.25],
-                [0.75, 0.33],
-                [1, 0.24],
-              ]
-            : r
-              ? [
-                  [0, -0.18],
-                  [0.16, 0.06],
-                  [0.4, 0.27],
-                  [0.56, 0.37],
-                  [0.68, 0.425],
-                  [0.79, 0.42],
-                  [0.88, 0.3],
-                  [0.95, 0.05],
-                  [1, -0.08],
-                ]
-              : [
-                  [0, -0.18],
-                  [0.16, 0.08],
-                  [0.42, 0.35],
-                  [0.68, 0.47],
-                  [0.8, 0.45],
-                  [0.9, 0.3],
-                  [1, 0.02],
-                ],
-          l = r ? 0.18 : o ? 0.15 : 0.2,
-          c = (f) => n * (i * 0.5 - i * f),
-          h = (f) => -l * Math.pow(1 - f, 1.5),
-          u = (f) => -t * 0.5 + (r ? 0.055 : 0.025) * Math.sin(Math.PI * f) + h(f),
-          d = a.map(([f, T]) => new Q(c(f), T * t + h(f))),
-          p = new vs();
-        if ((p.moveTo(c(0), u(0)), p.lineTo(d[0].x, d[0].y), r)) {
-          const f = d[d.length - 1];
-          (p.splineThru(d.slice(1, -1)), p.quadraticCurveTo(f.x, f.y, f.x, f.y - 0.12));
-        } else p.splineThru(d.slice(1));
-        p.lineTo(c(1), u(1));
-        for (let f = 1; f <= 32; f++) {
-          const T = 1 - f / 32;
-          p.lineTo(c(T), u(T));
-        }
-        p.closePath();
-        const g = r ? 0.035 : o ? 0.022 : 0.03;
-        let _ = new gr(p, {
-          depth: e - g * 2,
+      function Xc(i, t, e) {
+        const n = i / 2,
+          s = t / 2,
+          r = new vs();
+        (r.moveTo(-n + 0.04, -s),
+          r.lineTo(n - 0.04, -s),
+          r.quadraticCurveTo(n, -s, n, -s * 0.35),
+          r.quadraticCurveTo(n, s * 0.1, n * 0.86, s * 0.34),
+          r.bezierCurveTo(n * 0.48, s * 1.08, -n * 0.48, s * 1.08, -n * 0.86, s * 0.34),
+          r.quadraticCurveTo(-n, s * 0.1, -n, -s * 0.35),
+          r.quadraticCurveTo(-n, -s, -n + 0.04, -s));
+        return new gr(r, {
+          depth: e - 0.04,
           steps: 1,
           bevelEnabled: !0,
-          bevelThickness: g,
-          bevelSize: g,
-          bevelSegments: 10,
+          bevelThickness: 0.02,
+          bevelSize: 0.02,
+          bevelSegments: 5,
           curveSegments: 40,
-        }).translate(0, 0, -e * 0.5 + g);
-        const m = _.attributes.position;
-        for (let f = 0; f < m.count; f++) {
-          const T = m.getY(f),
-            E = m.getZ(f),
-            v = Xe.clamp(E / (e * 0.5), -1, 1),
-            A = Xe.smoothstep(T, -t * 0.1, t * 0.48),
-            w = r ? 0.035 : o ? 0.018 : 0.028;
-          m.setY(f, T + A * w * (1 - v * v));
-        }
-        return (_.deleteAttribute("normal"), _.deleteAttribute("uv"), (_ = Xl(_, 1e-4)), _.computeVertexNormals(), _);
+        }).translate(0, 0, -e / 2 + 0.02);
       }
       function Yc(i, t, e = 168) {
         const n = document.createElement("canvas");
@@ -23792,7 +23735,7 @@ void main() {
         const s = A0(),
           r = Q0(
             new Ws({
-              color: 0xbcc5d2,
+              color: 0xa8b2c0,
               roughness: 0.38,
               metalness: 0.01,
               specularIntensity: 0.56,
@@ -23816,7 +23759,8 @@ void main() {
           l = new ni({ color: 0x272a33, roughness: 0.52, metalness: 0.03, dithering: !0 }),
           c = new ni({ color: 0x778598, roughness: 0.78, bumpMap: s, bumpScale: 0.012 }),
           h = new ni({ color: 0x11131a, roughness: 0.76 }),
-          triggerMat = new ni({ color: 0x171a20, roughness: 0.62, bumpMap: s, bumpScale: 0.006 });
+          shoulderMat = new ni({ color: 0x171a20, roughness: 0.62, bumpMap: s, bumpScale: 0.006 }),
+          triggerMat = new ni({ color: 0x526173, roughness: 0.56, bumpMap: s, bumpScale: 0.006 });
         n.add(Wc(!1, r), Wc(!0, r), P0(r));
         const seam = new ni({ color: 0x667181, roughness: 0.78 });
         [-1, 1].forEach((v) => {
@@ -24052,37 +23996,37 @@ void main() {
           ["lb", "rb"].forEach((v, A) => {
             const w = A === 0 ? -1 : 1,
               R = new De();
-            (R.position.set(w * 1.72, 2.21, 0.27),
+            (R.position.set(w * 1.52, 2.21, 0.27),
               (R.rotation.x = 0.1),
               n.add(R),
-              ue(H0(J0(0.7, 0.48, 0.46, 0.3, 0.04, 0.14).rotateX(-Math.PI / 2), 0.7, 0.46), triggerMat, R));
+              ue(Xc(0.9, 0.32, 0.46), shoulderMat, R));
             const D = ue(
               new ii(0.26, 0.11),
               new ns({ map: Yc(A === 0 ? "L1" : "R1", "#65707d", 100), transparent: !0, depthWrite: !1 }),
               R,
-              [0, 0.165, 0],
+              [0, -0.025, 0.252],
             );
-            ((D.rotation.x = -Math.PI / 2), (D.castShadow = !1), g([v], R, "shoulder"));
+            ((D.castShadow = !1), g([v], R, "shoulder"));
           }),
           ["lt", "rt"].forEach((v, A) => {
             const w = A === 0 ? -1 : 1,
               R = new De();
-            (R.position.set(w * 1.72, 2.21, -0.3),
+            (R.position.set(w * 1.5, 2.24, -0.36),
               (R.rotation.x = 0.1),
               n.add(R),
-              ue(H0(J0(0.74, 0.6, 0.58, 0.3, 0.14, 0.05).rotateX(-Math.PI / 2), 0.74, 0.58), triggerMat, R));
+              ue(Xc(0.96, 0.38, 0.58), triggerMat, R));
             const D = ue(
               new ii(0.28, 0.11),
               new ns({
-                map: Yc(A === 0 ? "L2" : "R2", "#65707d", 100),
+                map: Yc(A === 0 ? "L2" : "R2", "#d1d5db", 100),
                 transparent: !0,
                 depthWrite: !1,
                 alphaTest: 0.02,
               }),
               R,
-              [0, 0.165, 0],
+              [0, -0.03, 0.312],
             );
-            ((D.castShadow = !1), (D.receiveShadow = !1), (D.rotation.x = -Math.PI / 2), g([v], R, "trigger"));
+            ((D.castShadow = !1), (D.receiveShadow = !1), g([v], R, "trigger"));
           }),
           { asset: e, controller: n }
         );
