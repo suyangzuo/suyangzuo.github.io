@@ -24099,7 +24099,7 @@ void main() {
         Jc = new Q(),
         $c = new L(),
         I0 = new L(0, 1, 0),
-        U0 = new Wt(0x5b8cff);
+        U0 = new Wt(0x004cff);
       function dr(i) {
         (clearTimeout(qc),
           (Gt.toast.textContent = i),
@@ -24196,7 +24196,13 @@ void main() {
           if (!r.isMesh) return;
           ((r.material = Array.isArray(r.material) ? r.material.map((a) => a.clone()) : r.material.clone()),
             (Array.isArray(r.material) ? r.material : [r.material]).forEach((a) => {
-              a.emissive && n.push({ material: a, emissive: a.emissive.clone(), intensity: a.emissiveIntensity || 0 });
+              a.emissive &&
+                n.push({
+                  material: a,
+                  color: a.color.clone(),
+                  emissive: a.emissive.clone(),
+                  intensity: a.emissiveIntensity || 0,
+                });
             }));
         });
         const s = {
@@ -24273,10 +24279,10 @@ void main() {
                 (r.rotation.y += u.x * 0.13),
                 (r.rotation.x -= u.y * 0.13));
             } else r.position.z -= s.amount * 0.065;
-            s.materials.forEach(({ material: h, emissive: u, intensity: d }) => {
-              const p = o === "dpadKey";
-              (h.emissive.copy(u).lerp(U0, s.amount * (p ? 1 : 0.22)),
-                (h.emissiveIntensity = p ? s.amount * 0.68 : d + s.amount * 0.24));
+            s.materials.forEach(({ material: h, color: p, emissive: u, intensity: d }) => {
+              (h.color.copy(p).lerp(U0, s.amount),
+                h.emissive.copy(u).lerp(U0, s.amount),
+                (h.emissiveIntensity = d + s.amount * 1.2));
             });
           }));
       }
@@ -24877,8 +24883,8 @@ void main() {
         vector-effect: non-scaling-stroke;
       }
       .gamepad-hover-origin {
-        fill: #111410;
-        stroke: #fff;
+        fill: #fff;
+        stroke: #111410;
         stroke-width: 1.5;
         vector-effect: non-scaling-stroke;
       }
