@@ -23941,34 +23941,76 @@ void main() {
         function B() {
           const w = _(0, 1.415, 0.016),
             S = J0(2.58, 1.52, 1.55, 0.075, 0.12, 0.3, 0.07),
-            M = S.attributes.position,
-            P = new Float32Array(M.count * 3),
             O = new Wt(0x10131b),
-            Y = new Wt(0x0649e8),
-            B = new Wt();
-          for (let D = 0; D < M.count; D++) {
-            const V = M.getX(D),
-              X = M.getY(D),
-              J = Xe.smoothstep(Math.abs(V), 0.72, 1.22),
-              H = Xe.smoothstep(X, -0.74, -0.28) * (1 - Xe.smoothstep(X, 0.38, 0.73)),
-              Q = Math.exp(-(V * V) / 0.08) * Math.exp(-((X + 0.68) ** 2) / 0.02) * 0.35;
-            (B.copy(O).lerp(Y, Math.min(1, J * H * 0.92 + Q)), B.toArray(P, D * 3));
-          }
-          S.setAttribute("color", new jt(P, 3));
+            Y = new Wt(0x0649e8);
           const border = new Ws({
-            vertexColors: !0,
             roughness: 0.3,
             metalness: 0.06,
             specularIntensity: 0.6,
             clearcoat: 0.32,
             clearcoatRoughness: 0.26,
+            emissive: 0xffffff,
+            emissiveIntensity: 0,
           });
           const R = new De();
-          ((R.position.z = 0.052),
-            w.add(R),
-            ue(S, border, R, [0, 0, -0.052]),
-            ue(J0(2.42, 1.46, 1.43, 0.065, 0.09, 0.28, 0.07), a, R),
-            g(["touchpad"], R, "touchpad"));
+          ((R.position.z = 0.052), w.add(R));
+          const D = ue(S, border, R, [0, 0, -0.052]);
+          (ue(J0(2.42, 1.46, 1.43, 0.065, 0.09, 0.28, 0.07), a, R),
+            g(["touchpad"], R, "touchpad"),
+            (touchpadLight = {
+              material: D.material,
+              offDark: O,
+              offBright: Y,
+              dark: new Wt().copy(O),
+              bright: new Wt().copy(Y),
+              cycleDark: new Wt(),
+              cycleBright: new Wt(),
+              levelUniform: { value: 0 },
+              flowUniform: { value: 0 },
+            }),
+            (touchpadLight.material.onBeforeCompile = (shader) => {
+              (Object.assign(shader.uniforms, {
+                uTouchpadDark: { value: touchpadLight.dark },
+                uTouchpadBright: { value: touchpadLight.bright },
+                uTouchpadLevel: touchpadLight.levelUniform,
+                uTouchpadFlow: touchpadLight.flowUniform,
+              }),
+                (shader.vertexShader = shader.vertexShader
+                  .replace("#include <common>", "#include <common>\nvarying vec2 vTouchpadPosition;")
+                  .replace("#include <begin_vertex>", "#include <begin_vertex>\nvTouchpadPosition = position.xy;")),
+                (shader.fragmentShader = shader.fragmentShader
+                  .replace(
+                    "#include <common>",
+                    `#include <common>
+                    varying vec2 vTouchpadPosition;
+                    uniform vec3 uTouchpadDark;
+                    uniform vec3 uTouchpadBright;
+                    uniform float uTouchpadLevel;
+                    uniform float uTouchpadFlow;`,
+                  )
+                  .replace(
+                    "#include <color_fragment>",
+                    `#include <color_fragment>
+                    float touchpadSide = smoothstep(0.72, 1.22, abs(vTouchpadPosition.x));
+                    float touchpadMiddle = smoothstep(-0.74, -0.28, vTouchpadPosition.y) *
+                      (1.0 - smoothstep(0.38, 0.73, vTouchpadPosition.y));
+                    float touchpadBottom = vTouchpadPosition.y + 0.68;
+                    float touchpadBottomGlow = exp(-(vTouchpadPosition.x * vTouchpadPosition.x) / 0.08) *
+                      exp(-(touchpadBottom * touchpadBottom) / 0.02) * 0.35;
+                    float touchpadOffWeight = min(1.0, touchpadSide * touchpadMiddle * 0.92 + touchpadBottomGlow);
+                    float touchpadAngle = atan(vTouchpadPosition.y / 0.76, vTouchpadPosition.x / 1.29);
+                    float touchpadWave = 0.5 + sin(touchpadAngle - uTouchpadFlow) * 0.5;
+                    float touchpadFlowWeight = smoothstep(0.42, 0.58, touchpadWave);
+                    float touchpadWeight = mix(touchpadOffWeight, touchpadFlowWeight, uTouchpadLevel);
+                    vec3 touchpadColor = mix(uTouchpadDark, uTouchpadBright, touchpadWeight);
+                    diffuseColor.rgb *= touchpadColor;`,
+                  )
+                  .replace(
+                    "#include <emissivemap_fragment>",
+                    "#include <emissivemap_fragment>\ntotalEmissiveRadiance *= touchpadColor;",
+                  )));
+            }),
+            (touchpadLight.material.customProgramCacheKey = () => "dualsense-fragment-gradient-light"));
         }
         function C() {
           const w = _(0, 0, 0.012),
@@ -24068,7 +24110,7 @@ void main() {
           dpadRight: { name: "方向键 · 右", glyph: "→", detail: "D-pad Right" },
           create: { name: "创建键", glyph: "▤", detail: "Create Button" },
           options: { name: "选项键", glyph: "≡", detail: "Options Button" },
-          ps: { name: "PS 键", glyph: "PS", detail: "PlayStation Button" },
+          ps: { name: "PS 键", glyph: "PS", detail: "按下开机 · 按住 3 秒关机" },
           touchpad: { name: "触控板", glyph: "▭", detail: "Touchpad Click" },
           l3: { name: "左摇杆按下", glyph: "L3", detail: "Left Stick Click" },
           r3: { name: "右摇杆按下", glyph: "R3", detail: "Right Stick Click" },
@@ -24099,18 +24141,43 @@ void main() {
         Jc = new Q(),
         $c = new L(),
         I0 = new L(0, 1, 0),
-        U0 = new Wt(0x004cff);
+        U0 = new Wt(0x004cff),
+        darkLightPalette = [new Wt(0x3d245f), new Wt(0x47286d), new Wt(0x352252)],
+        brightLightPalette = [new Wt(0x12857f), new Wt(0x178493), new Wt(0x208f82), new Wt(0x187b8a)];
+      let controllerPoweredOn = !1,
+        psPowerTimer = null,
+        touchpadLight = null,
+        lightCycleTime = 0,
+        lightFlowTime = 0,
+        lightLevel = 0;
       function dr(i) {
         (clearTimeout(qc),
           (Gt.toast.textContent = i),
           Gt.toast.classList.add("is-visible"),
           (qc = setTimeout(() => Gt.toast.classList.remove("is-visible"), 1800)));
       }
+      function cancelPowerHold() {
+        (clearTimeout(psPowerTimer), (psPowerTimer = null));
+      }
+      function setPower(i) {
+        (cancelPowerHold(), (controllerPoweredOn = i));
+      }
+      function handlePowerButton(i, t, e) {
+        if (i !== "ps") return;
+        if (t && !e) {
+          if (!controllerPoweredOn) setPower(!0);
+          else {
+            cancelPowerHold();
+            psPowerTimer = setTimeout(() => setPower(!1), 3000);
+          }
+        } else !t && e && cancelPowerHold();
+      }
       function Oe(i, t, e = "dom", n = 1) {
         const s = Fe[i];
         if (!s) return;
         const r = s.pressed;
-        (t ? s.sources.add(e) : s.sources.delete(e),
+        (handlePowerButton(i, t, r),
+          t ? s.sources.add(e) : s.sources.delete(e),
           (s.pressed = s.sources.size > 0),
           (s.value = t ? Xe.clamp(n, 0, 1) : s.pressed ? s.value : 0),
           s.pressed && !r && jo++);
@@ -24150,7 +24217,8 @@ void main() {
         (s.set(t, e), s.length() > 1 && s.normalize(), n === "3d" && rr[i].copy(s), xs(i));
       }
       function Aa(i = !0) {
-        (Ta.forEach((t) => {
+        (cancelPowerHold(),
+          Ta.forEach((t) => {
           (Fe[t].sources.clear(), (Fe[t].pressed = !1), (Fe[t].value = 0));
         }),
           Object.keys(En).forEach((t) => {
@@ -24215,6 +24283,28 @@ void main() {
           amount: 0,
         };
         return (ba.push(s), i.forEach((r) => Jo.set(r, s)), s);
+      }
+      function sampleLightColor(palette, duration, target) {
+        const i = ((lightCycleTime / duration) % 1) * palette.length,
+          t = Math.floor(i);
+        return target.copy(palette[t]).lerp(palette[(t + 1) % palette.length], i - t);
+      }
+      function updateTouchpadLight(i, t) {
+        if (!touchpadLight) return;
+        const e = controllerPoweredOn ? 1 : 0;
+        ((lightLevel = t ? e : Xe.lerp(lightLevel, e, Math.min(1, i * 4))),
+          controllerPoweredOn &&
+            !t &&
+            ((lightCycleTime += i),
+            (lightFlowTime += i * (1.75 + Math.sin((lightFlowTime / 3) * Math.PI * 2) * 1.25))),
+          sampleLightColor(darkLightPalette, 44, touchpadLight.cycleDark),
+          sampleLightColor(brightLightPalette, 32, touchpadLight.cycleBright),
+          touchpadLight.dark.copy(touchpadLight.offDark).lerp(touchpadLight.cycleDark, lightLevel),
+          touchpadLight.bright.copy(touchpadLight.offBright).lerp(touchpadLight.cycleBright, lightLevel));
+        ((touchpadLight.levelUniform.value = lightLevel),
+          (touchpadLight.flowUniform.value = (lightFlowTime / 14) * Math.PI * 2),
+          touchpadLight.material.emissive.set(0xffffff),
+          (touchpadLight.material.emissiveIntensity = lightLevel * 2.8));
       }
       function jc(i) {
         const t = matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -24284,7 +24374,8 @@ void main() {
                 h.emissive.copy(u).lerp(U0, s.amount),
                 (h.emissiveIntensity = d + s.amount * 1.2));
             });
-          }));
+          }),
+          updateTouchpadLight(i, t));
       }
       function updateCameraViewOffset() {
         const i = Math.max(1, Gt.host.clientWidth),
@@ -24612,6 +24703,15 @@ void main() {
                 inputs: Object.fromEntries(Ta.map((c) => [c, { pressed: Fe[c].pressed, value: Fe[c].value }])),
                 events: jo,
                 sticks: { left: En.left.toArray(), right: En.right.toArray() },
+                poweredOn: controllerPoweredOn,
+                light: touchpadLight
+                  ? {
+                      dark: touchpadLight.dark.getHex(),
+                      bright: touchpadLight.bright.getHex(),
+                      intensity: touchpadLight.material.emissiveIntensity,
+                      flowTime: lightFlowTime,
+                    }
+                  : null,
               }),
               metrics: () => ({
                 calls: le.info.render.calls,
