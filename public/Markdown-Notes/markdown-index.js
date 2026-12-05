@@ -1348,9 +1348,9 @@ function 创建图片对话框() {
   重置按钮.addEventListener("click", 重置图片);
   关闭图片按钮.addEventListener("click", 关闭图片对话框);
 
-  // 点击背景关闭
+  // 点击图片工具栏和放大图片以外的区域关闭
   图片对话框.addEventListener("click", (e) => {
-    if (e.target === 图片对话框) {
+    if (!e.target.closest(".图片工具栏") && !e.target.closest(".放大图片")) {
       关闭图片对话框();
     }
   });

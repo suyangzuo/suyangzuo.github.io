@@ -24079,6 +24079,7 @@ void main() {
           loading: ce("loading"),
           loadingMessage: ce("loading-message"),
           tip: ce("control-tip"),
+          connectionCode: ce("gamepad-connection-code"),
           toast: ce("toast"),
           sticks: {
             left: {
@@ -24146,6 +24147,10 @@ void main() {
         brightLightPalette = [new Wt(0x12857f), new Wt(0x178493), new Wt(0x208f82), new Wt(0x187b8a)];
       let controllerPoweredOn = !1,
         psPowerTimer = null,
+        powerTimer,
+        powerAnimation = null,
+        powerAnimationDuration = 350,
+        powerDisplayDuration = 3000,
         touchpadLight = null,
         lightCycleTime = 0,
         lightFlowTime = 0,
@@ -24160,7 +24165,51 @@ void main() {
         (clearTimeout(psPowerTimer), (psPowerTimer = null));
       }
       function setPower(i) {
+        if (controllerPoweredOn === i) return;
         (cancelPowerHold(), (controllerPoweredOn = i));
+        window.dispatchEvent(new Event(i ? "gamepadconnected" : "gamepaddisconnected"));
+        showPowerCode(i);
+      }
+      function showPowerCode(on) {
+        clearTimeout(powerTimer);
+        powerAnimation?.cancel();
+        const code = Gt.connectionCode,
+          hiddenFrame = { transform: "translate(-50%, 8px) scale(0.96)", opacity: 0 },
+          visibleFrame = { transform: "translate(-50%, 0) scale(1)", opacity: 1 };
+        code.hidden = !0;
+        code.replaceChildren(
+          ...[
+            ["Window", "api-object"],
+            [".", "api-punctuation"],
+            [on ? "ongamepadconnected" : "ongamepaddisconnected", "api-property"],
+          ].map(([text, className]) => {
+            const span = document.createElement("span");
+            span.className = className;
+            span.textContent = text;
+            return span;
+          }),
+        );
+        code.hidden = !1;
+        powerAnimation = code.animate([hiddenFrame, visibleFrame], {
+          duration: powerAnimationDuration,
+          easing: "ease-out",
+          fill: "forwards",
+        });
+        powerTimer = setTimeout(() => {
+          powerAnimation?.cancel();
+          const animation = code.animate([visibleFrame, hiddenFrame], {
+            duration: powerAnimationDuration,
+            easing: "ease-out",
+            fill: "forwards",
+          });
+          powerAnimation = animation;
+          animation.onfinish = () => {
+            if (powerAnimation !== animation) return;
+            code.hidden = !0;
+            powerAnimation = null;
+            animation.cancel();
+          };
+        }, powerDisplayDuration - powerAnimationDuration);
       }
       function handlePowerButton(i, t, e) {
         if (i !== "ps") return;
@@ -24829,6 +24878,22 @@ void main() {
     </script>
 
     <style>
+      #gamepad-connection-code {
+        position: absolute;
+        left: 50%;
+        bottom: max(24px, calc(env(safe-area-inset-bottom) + 16px));
+        z-index: 5;
+        transform: translate(-50%, 8px) scale(0.96);
+        opacity: 0;
+        padding: 7px 11px;
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        background: oklch(0.145 0.012 255 / 0.96);
+        box-shadow: 0 6px 20px oklch(0.05 0.01 255 / 0.38);
+        font: 14px/1.5 var(--font-mono);
+        white-space: nowrap;
+        pointer-events: none;
+      }
       .gamepad-api-status {
         position: fixed;
         z-index: 30;
@@ -25016,7 +25081,7 @@ void main() {
   <body>
     <main class="workspace">
       <section class="stage-wrap" id="stage" aria-label="可交互 PS5 DualSense 手柄三维模型">
-        <div id="webgl-host"></div>
+        <div id="webgl-host"><code id="gamepad-connection-code" hidden></code></div>
         <div class="stage-meta">
           <div class="stage-title">PS 无线手柄</div>
         </div>
