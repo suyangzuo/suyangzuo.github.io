@@ -1,0 +1,426 @@
+section[class*="控制区"] {
+  font-family: "JetBrains Mono", Consolas, "Noto Sans SC", 微软雅黑, sans-serif;
+}
+
+.正文分区:has(.SVG尺寸演示) {
+  container-type: inline-size;
+}
+
+.截图容器 {
+  background:
+    linear-gradient(#101a20 0%, #202a30 100%) content-box,
+    linear-gradient(#678 0%, #555 95%) border-box;
+}
+
+.截图信息包装器 {
+  width: 100%;
+  background: #444;
+}
+
+.截图容器 pre[class*="language-"] {
+  background: linear-gradient(90deg, #ffffff0d 0%, #ffffff11 100%) !important;
+}
+
+.SVG尺寸演示 {
+  position: relative;
+  width: 100%;
+  height: 600px;
+  justify-content: flex-end;
+}
+
+.SVG尺寸演示 > .code-toolbar {
+  position: static;
+}
+
+.SVG尺寸演示 > .SVG尺寸控制区 {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  z-index: 2;
+  width: 50%;
+  padding: 16px;
+  display: grid;
+  gap: 18px;
+  border: 1px solid #ffffff1f;
+  border-radius: 8px;
+  background: #202832;
+  box-shadow: 0 4px 12px #0003;
+}
+
+.SVG尺寸控制项 {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 58px;
+  align-items: center;
+  gap: 10px;
+  color: #babec4;
+  font-size: 14px;
+}
+
+.SVG尺寸控制项 input {
+  --填充比例: 50%;
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: 4px;
+  margin: 0;
+  border: none;
+  border-radius: 99px;
+  outline: none;
+  background: linear-gradient(90deg, #377f75 0%, #63c7b2 var(--填充比例), #151c24 var(--填充比例), #151c24 100%);
+  box-shadow:
+    inset 0 1px 3px #0008,
+    0 1px 0 #ffffff0a;
+  cursor: grab;
+  transition: box-shadow 160ms ease;
+}
+
+.SVG尺寸控制项 input:hover {
+  box-shadow:
+    inset 0 1px 3px #0008,
+    0 0 0 4px #63c7b20d;
+}
+
+.SVG尺寸控制项 input:active {
+  cursor: grabbing;
+}
+
+.SVG尺寸控制项 input::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #c6fff1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #b8f9e8 0%, #63c7b2 45%, #3b9f8b 100%);
+  box-shadow: 0 2px 6px #0009;
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.SVG尺寸控制项 input:hover::-webkit-slider-thumb {
+  transform: scale(1.12);
+  box-shadow:
+    0 0 0 5px #63c7b220,
+    0 2px 8px #0009;
+}
+
+.SVG尺寸控制项 input::-moz-range-track {
+  height: 8px;
+  background: transparent;
+}
+
+.SVG尺寸控制项 input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 2px solid #c6fff1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #b8f9e8 0%, #63c7b2 45%, #3b9f8b 100%);
+  box-shadow: 0 2px 6px #0009;
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.SVG尺寸控制项 input:hover::-moz-range-thumb {
+  transform: scale(1.12);
+  box-shadow:
+    0 0 0 5px #63c7b220,
+    0 2px 8px #0009;
+}
+
+.SVG尺寸控制项 input:focus-visible {
+  outline: 2px solid #9cb4c8;
+  outline-offset: 5px;
+}
+
+.SVG尺寸控制项 output {
+  width: 50px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 2px;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.SVG尺寸数值 {
+  color: #ffca6a;
+}
+
+.SVG尺寸单位 {
+  color: #8b9aad;
+}
+
+.SVG尺寸演示 .SVG代码区 {
+  position: absolute;
+  bottom: 70px;
+  left: 24px;
+  width: 50%;
+  margin: 0;
+  box-shadow: 0 4px 12px #0003;
+}
+
+.SVG代码区 > code {
+  font-size: 14px !important;
+}
+
+.SVG尺寸演示 > svg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  box-sizing: border-box;
+  transform: translate(-50%, -50%);
+}
+
+@container (max-width: 700px) {
+  .SVG尺寸演示 {
+    height: 700px;
+  }
+
+  .SVG尺寸演示 > .SVG尺寸控制区 {
+    top: 16px;
+    right: 16px;
+    left: 16px;
+    width: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .SVG尺寸演示 .SVG代码区 {
+    right: 16px;
+    bottom: 60px;
+    left: 16px;
+    width: auto;
+  }
+
+  .SVG尺寸演示 > svg {
+    max-width: calc(100% - 32px);
+  }
+}
+
+@container (max-width: 430px) {
+  .SVG尺寸演示 {
+    height: 800px;
+  }
+
+  .SVG尺寸演示 > .SVG尺寸控制区 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.viewBox演示 {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: stretch;
+  justify-content: stretch;
+  box-sizing: border-box;
+}
+
+.viewBox演示 pre[class*="language-"] {
+  border-radius: 0;
+}
+
+.viewBox演示 > .viewBox控制区 {
+  grid-column: 1 / 5;
+  grid-row: 1;
+  min-width: 0;
+  padding: 16px;
+  display: grid;
+  gap: 16px;
+  border: 1px solid #ffffff1f;
+  background: #202832;
+  box-shadow: 0 4px 12px #0003;
+}
+
+.viewBox控制标题 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  color: #fff;
+  font-size: 15px;
+}
+
+.viewBox标题操作 {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.viewBox控制标题 button {
+  padding: 5px 14px;
+  border: 1px solid #63c7b255;
+  border-radius: 5px;
+  color: #a9e9db;
+  background: #63c7b212;
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    background 150ms ease,
+    border-color 150ms ease;
+}
+
+.viewBox控制标题 button:hover {
+  border-color: #63c7b299;
+  color: #e6fff9;
+  background: #63c7b22b;
+}
+
+.viewBox控制标题 button:focus-visible {
+  outline: 2px solid #9cb4c8;
+  outline-offset: 3px;
+}
+
+.viewBox演示 .SVG尺寸控制项 {
+  grid-template-columns: 52px minmax(0, 1fr) 25px;
+}
+
+.viewBox关联项 {
+  position: relative;
+  justify-self: center;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #8b9aad;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  user-select: none;
+  cursor: pointer;
+}
+
+.viewBox关联项 input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.viewBox关联开关 {
+  position: relative;
+  width: 30px;
+  height: 16px;
+  border: 1px solid #9cb4c840;
+  border-radius: 99px;
+  background: #111923;
+  box-shadow: inset 0 1px 3px #0008;
+  box-sizing: border-box;
+  transition:
+    border-color 180ms ease,
+    background 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.viewBox关联开关::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #738493;
+  transition:
+    transform 180ms ease,
+    background 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.viewBox关联项 input:checked + .viewBox关联开关 {
+  border-color: #63c7b299;
+  background: #63c7b21a;
+  box-shadow:
+    inset 0 1px 3px #0006,
+    0 0 10px #63c7b218;
+}
+
+.viewBox关联项 input:checked + .viewBox关联开关::after {
+  transform: translateX(14px);
+  background: #63c7b2;
+  box-shadow: 0 0 8px #63c7b280;
+}
+
+.viewBox关联项 input:checked ~ span:last-child {
+  color: #a9e9db;
+}
+
+.viewBox关联项 input:focus-visible + .viewBox关联开关 {
+  outline: 2px solid #9cb4c8;
+  outline-offset: 3px;
+}
+
+.viewBox演示 output {
+  text-align: left;
+}
+
+.viewBox演示 .SVG尺寸控制项 output {
+  justify-content: flex-start;
+}
+
+.viewBox演示 > .SVG代码区,
+.viewBox演示 > .code-toolbar {
+  grid-column: 5 / 8;
+  grid-row: 1;
+  align-self: stretch;
+  min-width: 0;
+  margin: 0;
+  position: static;
+  box-shadow: 0 4px 12px #0003;
+}
+
+.viewBox演示 .SVG代码区 {
+  margin: 0;
+}
+
+.viewBox演示 > .code-toolbar .SVG代码区 {
+  height: 100%;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.viewBox演示 > #viewBox图形 {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  justify-self: stretch;
+  display: block;
+  width: 100%;
+  margin: 0 auto;
+  height: auto;
+  border: 1px solid #9cb4c880;
+  box-sizing: border-box;
+}
+
+.viewBox演示 > .截图信息包装器 {
+  grid-column: 1 / -1;
+  grid-row: 3;
+}
+
+@container (max-width: 430px) {
+  .viewBox演示 {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+    gap: 14px;
+  }
+
+  .viewBox演示 > .viewBox控制区 {
+    grid-column: 1;
+    grid-row: 1;
+    padding: 12px;
+  }
+
+  .viewBox演示 > .SVG代码区,
+  .viewBox演示 > .code-toolbar {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .viewBox演示 > #viewBox图形 {
+    grid-row: 3;
+  }
+
+  .viewBox演示 > .截图信息包装器 {
+    grid-row: 4;
+  }
+}
