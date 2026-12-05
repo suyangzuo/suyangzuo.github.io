@@ -60,16 +60,10 @@ let 已显示代码_椭圆 = false;
 
 椭圆水平半径滑块.addEventListener("mouseup", () => {
   椭圆图.style.removeProperty("transition");
-  if (已显示代码_椭圆) {
-    刷新代码格式化脚本();
-  }
 });
 
 椭圆垂直半径滑块.addEventListener("mouseup", () => {
   椭圆图.style.removeProperty("transition");
-  if (已显示代码_椭圆) {
-    刷新代码格式化脚本();
-  }
 });
 
 椭圆图像容器.addEventListener("click", (event) => {
@@ -103,18 +97,10 @@ let 已显示代码_椭圆 = false;
     `${椭圆垂直半径}%`,
   );
   更新椭圆修剪代码区代码();
-  if (已显示代码_椭圆) {
-    setTimeout(() => {
-      刷新代码格式化脚本();
-    }, 250);
-  }
 });
 
 椭圆代码按钮.addEventListener("click", () => {
   已显示代码_椭圆 = !已显示代码_椭圆;
-  /*if (已显示代码_椭圆) {
-    刷新代码格式化脚本();
-  }*/
 });
 
 椭圆重置按钮.addEventListener("click", () => {
@@ -126,15 +112,17 @@ function 生成椭圆修剪值代码(圆心水平值, 圆心垂直值, 水平半
 }
 
 function 更新椭圆修剪代码区代码() {
-  //范围型触发input事件时，如果运行prism.js，会严重影响性能，因此需要将格式化代码分离出去
   const 代码前缀 = "目标元素 {\n";
   const 代码后缀 = "\n}";
-  椭圆代码区.innerHTML = `${代码前缀}  clip-path: ${生成椭圆修剪值代码(
+  椭圆代码区.textContent = `${代码前缀}  clip-path: ${生成椭圆修剪值代码(
     `${椭圆圆心对象.水平.toFixed(0)}%`,
     `${椭圆圆心对象.垂直.toFixed(0)}%`,
     `${椭圆水平半径}%`,
     `${椭圆垂直半径}%`,
   )};${代码后缀}`;
+  if (椭圆代码容器.classList.contains("代码容器可见")) {
+    高亮代码(椭圆代码区);
+  }
 }
 
 function 重置椭圆修剪参数() {

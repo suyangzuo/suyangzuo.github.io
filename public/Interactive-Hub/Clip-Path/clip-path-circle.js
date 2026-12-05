@@ -37,9 +37,6 @@ let 已显示代码_圆形 = false;
 
 圆形半径滑块.addEventListener("mouseup", () => {
   圆形图.style.removeProperty("transition");
-  if (已显示代码_圆形) {
-    刷新代码格式化脚本();
-  }
 });
 
 圆形图像容器.addEventListener("click", (event) => {
@@ -72,20 +69,10 @@ let 已显示代码_圆形 = false;
     `${圆形半径}%`,
   );
   更新圆形修剪代码区代码();
-  if (已显示代码_圆形) {
-    if (已显示代码_圆形) {
-      setTimeout(() => {
-        刷新代码格式化脚本();
-      }, 250);
-    }
-  }
 });
 
 圆形代码按钮.addEventListener("click", () => {
   已显示代码_圆形 = !已显示代码_圆形;
-  /*if (已显示代码_圆形) {
-    刷新代码格式化脚本();
-  }*/
 });
 
 圆形重置按钮.addEventListener("click", () => {
@@ -97,14 +84,16 @@ function 生成圆形修剪值代码(圆心水平值, 圆心垂直值, 半径值
 }
 
 function 更新圆形修剪代码区代码() {
-  //范围型触发input事件时，如果运行prism.js，会严重影响性能，因此需要将格式化代码分离出去
   const 代码前缀 = "目标元素 {\n";
   const 代码后缀 = "\n}";
-  圆形代码区.innerHTML = `${代码前缀}  clip-path: ${生成圆形修剪值代码(
+  圆形代码区.textContent = `${代码前缀}  clip-path: ${生成圆形修剪值代码(
     `${圆形圆心对象.水平.toFixed(0)}%`,
     `${圆形圆心对象.垂直.toFixed(0)}%`,
     `${圆形半径}%`,
   )};${代码后缀}`;
+  if (圆形代码容器.classList.contains("代码容器可见")) {
+    高亮代码(圆形代码区);
+  }
 }
 
 function 重置圆形修剪参数() {

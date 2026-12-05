@@ -8,7 +8,6 @@ const 多边形代码区 = 多边形修剪代码容器.querySelector("code");
 const 多边形修剪重置按钮 = 操作区.querySelector("#多边形修剪重置");
 let 多边形修剪数据组 = [];
 let 多边形浮点数据组 = [];
-let 代码格式化id = null;
 let 已显示代码_多边形;
 
 let 修剪指示区偏移_x = 0;
@@ -111,12 +110,6 @@ let 当前拖拽对象 = null;
     y比例.textContent = `${鼠标比例_垂直.toFixed(0)}`;
 
     更新多边形代码区代码();
-    if (多边形修剪代码容器.classList.contains("代码容器可见")) {
-      clearTimeout(代码格式化id);
-      代码格式化id = setTimeout(() => {
-        刷新代码格式化脚本();
-      }, 125);
-    }
   });
 
   多边形修剪指示区.addEventListener("pointerup", (e) => {
@@ -217,22 +210,10 @@ let 当前拖拽对象 = null;
       多边形图像.style.removeProperty("clip-path");
     }
     更新多边形代码区代码();
-    if (多边形修剪代码容器.classList.contains("代码容器可见")) {
-      clearTimeout(代码格式化id);
-      代码格式化id = setTimeout(() => {
-        刷新代码格式化脚本();
-      }, 250);
-    }
   });
 
   多边形图像.style.clipPath = 生成精确修剪值代码();
   更新多边形代码区代码();
-  if (多边形修剪代码容器.classList.contains("代码容器可见")) {
-    clearTimeout(代码格式化id);
-    代码格式化id = setTimeout(() => {
-      刷新代码格式化脚本();
-    }, 250);
-  }
 });
 
 多边形修剪重置按钮.addEventListener("click", () => {
@@ -242,7 +223,10 @@ let 当前拖拽对象 = null;
 function 更新多边形代码区代码() {
   const 代码前缀 = "目标元素 {\n";
   const 代码后缀 = "\n}";
-  多边形代码区.innerHTML = `${代码前缀}  clip-path: ${生成多边形修剪代码()};${代码后缀}`;
+  多边形代码区.textContent = `${代码前缀}  clip-path: ${生成多边形修剪代码()};${代码后缀}`;
+  if (多边形修剪代码容器.classList.contains("代码容器可见")) {
+    高亮代码(多边形代码区);
+  }
 }
 
 function 生成精确修剪值代码() {

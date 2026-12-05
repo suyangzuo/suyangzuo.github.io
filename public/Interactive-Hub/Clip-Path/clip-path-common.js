@@ -41,7 +41,7 @@ let 当前激活图像分区 = 图像区.querySelector(".多边形修剪图分�
     } else {
       代码容器.classList.add("代码容器可见");
       代码按钮.innerHTML = '<i class="fa-solid fa-xmark"></i>';
-      刷新代码格式化脚本();
+      高亮代码(代码容器.querySelector("code"));
     }
   });
 });
@@ -57,13 +57,6 @@ let 当前激活图像分区 = 图像区.querySelector(".多边形修剪图分�
   椭圆代码区.innerHTML = "";
 });
 
-function 刷新代码格式化脚本() {
-  const 代码格式化脚本元素 = document.querySelector("script[代码格式化]");
-  代码格式化脚本元素.remove();
-  const 代码格式化新脚本 = document.createElement("script");
-  代码格式化新脚本.src = "/Scripts/prism.js";
-  代码格式化新脚本.type = "text/javascript";
-  代码格式化新脚本.setAttribute("代码格式化", "");
-
-  document.body.appendChild(代码格式化新脚本);
+function 高亮代码(代码区) {
+  Prism.highlightElement(代码区);
 }

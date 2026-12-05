@@ -52,12 +52,6 @@ for (const 向内修剪滑块 of 向内修剪滑块组) {
     向内图像.style.clipPath = `${生成向内修剪代码()}`;
     更新向内修剪代码区代码();
   });
-
-  向内修剪滑块.addEventListener("mouseup", () => {
-    if (向内修剪代码容器.classList.contains("代码容器可见")) {
-      刷新代码格式化脚本();
-    }
-  });
 }
 
 function 获取向内修剪比例对象() {
@@ -79,10 +73,12 @@ function 生成向内修剪代码() {
 }
 
 function 更新向内修剪代码区代码() {
-  //范围型触发input事件时，如果运行prism.js，会严重影响性能，因此需要将格式化代码分离出去
   const 代码前缀 = "目标元素 {\n";
   const 代码后缀 = "\n}";
-  向内代码区.innerHTML = `${代码前缀}  clip-path: ${生成向内修剪代码()};${代码后缀}`;
+  向内代码区.textContent = `${代码前缀}  clip-path: ${生成向内修剪代码()};${代码后缀}`;
+  if (向内修剪代码容器.classList.contains("代码容器可见")) {
+    高亮代码(向内代码区);
+  }
 }
 
 向内修剪区重置按钮.addEventListener("click", () => {
