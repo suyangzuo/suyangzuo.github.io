@@ -1,5 +1,7 @@
 <article class="专题简介">
-  <h1 class="简介标题">SVG<span class="原创">原创</span></h1>
+  <h1 class="简介标题">
+    <span class="行内专业名词 等宽">SVG</span><span class="AI辅助"><span class="行内专业名词">AI</span>辅助</span>
+  </h1>
   <div class="简介信息">
     <section class="简介信息文本">
       <p class="作者">
@@ -8,7 +10,12 @@
       </p>
       <p class="日期">
         <span class="日期前缀 前缀">日期：</span>
-        <span class="日期文本">待定</span>
+        <span class="日期文本"
+          ><span class="日期文本-数字 日期文本-年">2026</span>年<span class="日期文本-数字 日期文本-月">12</span>月<span
+            class="日期文本-数字 日期文本-日"
+            >6</span
+          >日</span
+        >
       </p>
     </section>
     <section class="简介信息图像">
@@ -22,66 +29,866 @@
       </a>
     </li>
     <li class="联系方式项">
-      <a
-        class="联系方式链接"
-        href="https://github.com/suyangzuo"
-        target="_blank"
+      <a class="联系方式链接" href="https://github.com/suyangzuo" target="_blank"
         ><i class="fa-brands fa-github"></i
       ></a>
     </li>
     <li class="联系方式项">
-      <a
-        class="联系方式链接"
-        href="https://www.deviantart.com/suyangzuo"
-        target="_blank"
+      <a class="联系方式链接" href="https://www.deviantart.com/suyangzuo" target="_blank"
         ><i class="fa-brands fa-deviantart"></i
       ></a>
     </li>
     <li class="联系方式项">
-      <a class="联系方式链接" href="https://dev.to/suyangzuo" target="_blank"
-        ><i class="fa-brands fa-dev"></i
-      ></a>
+      <a class="联系方式链接" href="https://dev.to/suyangzuo" target="_blank"><i class="fa-brands fa-dev"></i></a>
     </li>
     <li class="联系方式项">
-      <a
-        class="联系方式链接"
-        href="https://www.freecodecamp.org/suyangzuo"
-        target="_blank"
+      <a class="联系方式链接" href="https://www.freecodecamp.org/suyangzuo" target="_blank"
         ><i class="fa-brands fa-free-code-camp"></i
       ></a>
     </li>
     <li class="联系方式项">
-      <a
-        class="联系方式链接"
-        href="https://codepen.io/suyangzuo"
-        target="_blank"
+      <a class="联系方式链接" href="https://codepen.io/suyangzuo" target="_blank"
         ><i class="fa-brands fa-codepen"></i
       ></a>
     </li>
     <li class="联系方式项">
-      <a
-        class="联系方式链接"
-        href="https://dribbble.com/suyangzuo"
-        target="_blank"
+      <a class="联系方式链接" href="https://dribbble.com/suyangzuo" target="_blank"
         ><i class="fa-brands fa-dribbble"></i
       ></a>
     </li>
     <li class="联系方式项">
-      <a
-        class="联系方式链接"
-        href="https://www.artstation.com/user-7893655"
-        target="_blank"
+      <a class="联系方式链接" href="https://www.artstation.com/user-7893655" target="_blank"
         ><i class="fa-brands fa-artstation"></i
       ></a>
     </li>
     <li class="联系方式项">
-      <a
-        class="联系方式链接"
-        href="https://codesandbox.io/u/suyangzuo"
-        target="_blank">
+      <a class="联系方式链接" href="https://codesandbox.io/u/suyangzuo" target="_blank">
         <img src="/Images/Page-Logos/CodeSandbox.png" alt="CodeSandbox"
       /></a>
     </li>
   </ul>
 </article>
-<div class="专题正文区"></div>
+<div class="专题正文区">
+  <article class="正文分区">
+    <h2 class="分区标题 分区2级标题">从一枚不断变大的图标开始</h2>
+
+    <h3 class="分区标题 分区3级标题">一个真实需求</h3>
+    <p class="分区普通文本">
+      假设我们有这样一个需求：同一枚对勾图标，既要显示在网页按钮里，也要显示在高分辨率的大屏上。按钮里只需要<span
+        class="代码 等宽"
+        >32 × 32</span
+      >像素，大屏上却可能要放大到<span class="代码 等宽">512 × 512</span>像素。
+    </p>
+    <p class="分区普通文本">
+      如果使用一张小尺寸的<span class="行内专业名词 等宽">PNG</span
+      >图片，放大后很容易出现模糊和锯齿；如果为每种尺寸都导出一张图片，又要维护多份资源。问题来了：能不能只保存一份图形，让它在不同尺寸下都保持清晰？
+    </p>
+    <p class="分区普通文本">这正是<span class="行内专业名词 等宽">SVG</span>擅长解决的问题。</p>
+
+    <h3 class="分区标题 分区3级标题">什么是<span class="行内专业名词 等宽">SVG</span></h3>
+    <p class="分区普通文本">
+      <span class="行内专业名词 等宽">SVG</span>的全称是<span class="专业名词 等宽">Scalable Vector Graphics</span
+      >，中文通常译为<span class="行内专业名词">可缩放矢量图形</span>。根据<a
+        class="超链接"
+        href="https://www.w3.org/TR/2001/REC-SVG-20010904/"
+        target="_blank"
+        ><span class="行内专业名词 等宽">W3C</span>的<span class="专业名词 等宽">SVG 1.0</span>规范</a
+      >，它是一种使用<span class="行内专业名词 等宽">XML</span>描述二维矢量图形，以及矢量与位图混合图形的语言。
+    </p>
+    <p class="分区普通文本">
+      这句话包含两个重点：<span class="行内专业名词 等宽">SVG</span
+      >使用文本描述图形，并且图形由几何信息构成。我们先不记抽象定义，直接看看前面那枚对勾图标怎样用<span
+        class="行内专业名词 等宽"
+        >SVG</span
+      >写出来。
+    </p>
+    <pre><code class="language-markup 等宽">&lt;svg width="160" height="160" viewBox="0 0 100 100"
+     xmlns="http://www.w3.org/2000/svg" role="img" aria-label="蓝色圆形对勾图标"&gt;
+  &lt;circle cx="50" cy="50" r="46" fill="#3578e5" /&gt;
+  &lt;path d="M 27 51 L 43 66 L 74 34"
+        fill="none" stroke="white" stroke-width="9"
+        stroke-linecap="round" stroke-linejoin="round" /&gt;
+&lt;/svg&gt;</code></pre>
+    <p class="分区普通文本">
+      把代码保存为<span class="行内代码 等宽">图标.svg</span>，再用浏览器打开，你会看到下面的结果：
+    </p>
+    <figure class="截图容器 等宽" data-desc='<span class="行内专业名词 等宽">SVG</span>图标'>
+      <svg
+        class="等宽"
+        width="160"
+        height="160"
+        viewBox="0 0 100 100"
+        style="margin: 30px 0"
+        xmlns="http://www.w3.org/2000/svg"
+        role="img"
+        aria-label="蓝色圆形对勾图标"
+      >
+        <circle class="等宽" cx="50" cy="50" r="46" fill="#3578e5" />
+        <path
+          class="等宽"
+          d="M 27 51 L 43 66 L 74 34"
+          fill="none"
+          stroke="white"
+          stroke-width="9"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </figure>
+    <p class="分区普通文本">
+      从代码中可以看出，我们没有记录每个像素的颜色，而是告诉浏览器两件事：先画一个圆，再画一条折线。<span
+        class="行内代码 等宽"
+        >circle</span
+      >元素负责圆形，<span class="行内代码 等宽">path</span>元素负责对勾路径；<span class="行内代码 等宽">fill</span
+      >控制填充色，<span class="行内代码 等宽">stroke</span>控制描边色。
+    </p>
+    <p class="分区普通文本">
+      根元素上的<span class="行内代码 等宽">width</span>和<span class="行内代码 等宽">height</span
+      >决定图形的显示尺寸，<span class="代码 等宽">viewBox="0 0 100 100"</span
+      >则建立了一个内部坐标系。这里的对勾坐标并不随着显示尺寸重新手写，而是由浏览器按照比例自动换算。
+    </p>
+
+    <h3 class="分区标题 分区3级标题">为什么放大后仍然清晰</h3>
+    <p class="分区普通文本">我们保持圆形和路径不变，只修改显示尺寸。观察下面三枚图标，尤其是圆形边缘和对勾末端：</p>
+    <figure class="截图容器 等宽" data-desc="无损缩放">
+      <div class="等宽" style="flex-wrap: wrap; padding: 30px 20px">
+        <section style="text-align: center">
+          <svg
+            class="等宽"
+            width="40"
+            height="40"
+            viewBox="0 0 100 100"
+            role="img"
+            aria-label="40 像素宽的 SVG 对勾图标"
+          >
+            <circle class="等宽" cx="50" cy="50" r="46" fill="#3578e5" />
+            <path
+              class="等宽"
+              d="M 27 51 L 43 66 L 74 34"
+              fill="none"
+              stroke="white"
+              stroke-width="9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <p class="等宽" style="margin-top: 10px">
+            <span class="行内专业名词 等宽" style="margin: 0">40</span
+            ><span class="次要 等宽" style="margin: 0 0 0 2px">px</span>
+          </p>
+        </section>
+        <section style="text-align: center">
+          <svg
+            class="等宽"
+            width="120"
+            height="120"
+            viewBox="0 0 100 100"
+            role="img"
+            aria-label="120 像素宽的 SVG 对勾图标"
+          >
+            <circle class="等宽" cx="50" cy="50" r="46" fill="#3578e5" />
+            <path
+              class="等宽"
+              d="M 27 51 L 43 66 L 74 34"
+              fill="none"
+              stroke="white"
+              stroke-width="9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <p class="等宽" style="margin-top: 10px">
+            <span class="行内专业名词 等宽" style="margin: 0">120</span
+            ><span class="次要 等宽" style="margin: 0 0 0 2px">px</span>
+          </p>
+        </section>
+        <section style="text-align: center">
+          <svg
+            class="等宽"
+            width="240"
+            height="240"
+            viewBox="0 0 100 100"
+            role="img"
+            aria-label="240 像素宽的 SVG 对勾图标"
+          >
+            <circle class="等宽" cx="50" cy="50" r="46" fill="#3578e5" />
+            <path
+              class="等宽"
+              d="M 27 51 L 43 66 L 74 34"
+              fill="none"
+              stroke="white"
+              stroke-width="9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <p class="等宽" style="margin-top: 10px">
+            <span class="行内专业名词 等宽" style="margin: 0">240</span
+            ><span class="次要 等宽" style="margin: 0 0 0 2px">px</span>
+          </p>
+        </section>
+      </div>
+    </figure>
+    <p class="分区普通文本">
+      尺寸改变了，但边缘依然平滑。原因是浏览器会根据当前尺寸，重新计算圆形和路径应该覆盖哪些屏幕像素，而不是把一张小图片中的像素强行拉大。
+    </p>
+    <section class="提醒">
+      <h3 class="提醒标题"><span class="行内专业名词">位图</span>与<span class="行内专业名词">矢量图</span></h3>
+      <p>
+        <span class="行内专业名词">位图</span>记录<span class="强调">像素颜色</span>，<span class="行内专业名词"
+          >矢量图</span
+        >记录<span class="强调">图形结构</span>。
+      </p>
+      <p>
+        <span class="行内专业名词 等宽">SVG</span
+        >最终同样要显示为屏幕上的像素，但它会在渲染时根据几何数据生成这些像素。因此，“矢量”并不意味着脱离了像素，而是意味着图形不必绑定到一张固定尺寸的像素网格。
+      </p>
+    </section>
+  </article>
+
+  <article class="正文分区">
+    <h2 class="分区标题 分区2级标题"><span class="行内专业名词 等宽">SVG</span>的诞生与历史</h2>
+
+    <h3 class="分区标题 分区3级标题">早期网页遇到了什么问题</h3>
+    <p class="分区普通文本">
+      要理解<span class="行内专业名词 等宽">SVG</span>为什么出现，我们需要回到早期<span class="行内专业名词 等宽"
+        >Web</span
+      >。当时，网页中的图片主要是<span class="行内专业名词 等宽">GIF</span>、<span class="行内专业名词 等宽">PNG</span
+      >和<span class="行内专业名词 等宽">JPEG</span
+      >等位图。位图很适合照片，但在图形缩放、内容检索和交互方面存在天然限制。
+    </p>
+    <ul class="分区列表">
+      <li class="分区列表项">
+        <h4>固定分辨率</h4>
+        <p class="分区普通文本">同一张图片放大后容易失真，为不同输出尺寸维护多份图片又会增加成本。</p>
+      </li>
+      <li class="分区列表项">
+        <h4>图形内容难以理解</h4>
+        <p class="分区普通文本">浏览器拿到的是像素，并不知道其中哪一部分是圆、哪一部分是文字，更难直接修改某个图形。</p>
+      </li>
+      <li class="分区列表项">
+        <h4>矢量方案不统一</h4>
+        <p class="分区普通文本">一些矢量显示方案依赖特定公司的格式、工具或插件，不利于不同浏览器和平台之间交换内容。</p>
+      </li>
+    </ul>
+    <p class="分区普通文本">
+      因此，<span class="行内专业名词 等宽">Web</span
+      >需要一种开放、基于文本、能够缩放，并且可以与网页技术协作的矢量图形标准。<span class="行内专业名词 等宽">SVG</span
+      >就是在这样的需求下诞生的。
+    </p>
+
+    <h3 class="分区标题 分区3级标题">从多套竞争方案到统一标准</h3>
+    <p class="分区普通文本">
+      <span class="行内专业名词 等宽">SVG</span>并不是某一家公司突然发明的一种图片后缀。根据<a
+        class="超链接"
+        href="https://www.w3.org/Graphics/SVG/WG/wiki/Secret_Origin_of_SVG"
+        target="_blank"
+        ><span class="行内专业名词 等宽">W3C</span>的<span class="行内专业名词 等宽">SVG</span>起源记录</a
+      >，早在<span class="行内专业名词 等宽">1996</span><span class="次要 等宽">年</span>，Chris Lilley 就整理了<span
+        class="行内专业名词 等宽"
+        >Web</span
+      >矢量图形的通用需求。<span class="行内专业名词 等宽">1998</span><span class="次要 等宽">年</span>，<span
+        class="行内专业名词 等宽"
+        >W3C</span
+      >收到了六套相互竞争的提案，其中包括<span class="行内专业名词 等宽">PGML</span
+      ><span class="附加说明 等宽">Precision Graphics Markup Language</span>和<span class="行内专业名词 等宽">VML</span
+      ><span class="附加说明 等宽">Vector Markup Language</span>。
+    </p>
+    <p class="分区普通文本">
+      这些方案各有基础，但如果各自发展，网页作者就要面对互不兼容的图形语言。<span class="行内专业名词 等宽">W3C</span
+      >随后成立<span class="行内专业名词 等宽">SVG</span>工作组，在已有提案和实践经验之上制定统一标准。换句话说，<span
+        class="行内专业名词 等宽"
+        >SVG</span
+      >的价值不仅是“能画矢量图”，更是“让不同厂商用同一种开放语言描述矢量图”。
+    </p>
+
+    <p class="分区普通文本">这套统一标准并非一次完成，而是通过持续公开审阅和实际实现逐步演进：</p>
+    <table class="表格" id="SVG历史节点表">
+      <caption class="表格标题">
+        <span class="行内专业名词 等宽">SVG</span
+        >发展中的关键节点
+      </caption>
+      <thead class="表头区">
+        <tr>
+          <th class="等宽" style="width: 110px">时间</th>
+          <th>事件</th>
+          <th>意义</th>
+        </tr>
+      </thead>
+      <tbody class="表身区">
+        <tr>
+          <th><span class="行内专业名词 等宽">1996</span></th>
+          <td>整理<span class="行内专业名词 等宽">Web</span>矢量图形的通用需求</td>
+          <td>明确开放矢量图形标准需要解决的问题</td>
+        </tr>
+        <tr>
+          <th><span class="行内专业名词 等宽">1998</span></th>
+          <td>
+            <span class="行内专业名词 等宽">W3C</span>收到多套提案，并成立<span class="行内专业名词 等宽">SVG</span
+            >工作组
+          </td>
+          <td>从厂商竞争方案走向统一的标准化工作</td>
+        </tr>
+        <tr>
+          <th><span class="行内专业名词 等宽">1999</span></th>
+          <td>
+            <a class="超链接" href="https://www.w3.org/press-releases/1999/svg/" target="_blank"
+              >首个<span class="行内专业名词 等宽">SVG</span>公开工作草案</a
+            >发布
+          </td>
+          <td>规范开始接受更广泛的公开审阅与实现验证</td>
+        </tr>
+        <tr>
+          <th>
+            <span class="行内专业名词 等宽">2001</span><span class="次要 等宽" style="margin: 0">.</span
+            ><span class="行内专业名词 等宽">9</span>
+          </th>
+          <td>
+            <a class="超链接" href="https://www.w3.org/TR/2001/REC-SVG-20010904/" target="_blank"
+              ><span class="专业名词 等宽">SVG 1.0</span></a
+            >
+            成为<span class="行内专业名词 等宽">W3C</span>推荐标准
+          </td>
+          <td><span class="行内专业名词 等宽">SVG</span>的第一个正式稳定规范问世</td>
+        </tr>
+        <tr>
+          <th>
+            <span class="行内专业名词 等宽">2003</span><span class="次要 等宽" style="margin: 0">.</span
+            ><span class="行内专业名词 等宽">1</span>
+          </th>
+          <td>
+            <a class="超链接" href="https://www.w3.org/TR/2003/REC-SVG11-20030114/" target="_blank"
+              ><span class="专业名词 等宽">SVG 1.1</span></a
+            >
+            成为推荐标准
+          </td>
+          <td>在<span class="专业名词 等宽">SVG 1.0</span>基础上进行模块化并修正规范勘误</td>
+        </tr>
+        <tr>
+          <th>
+            <span class="行内专业名词 等宽">2008</span><span class="次要 等宽" style="margin: 0">.</span
+            ><span class="行内专业名词 等宽">12</span>
+          </th>
+          <td>
+            <a class="超链接" href="https://www.w3.org/TR/2008/REC-SVGTiny12-20081222/" target="_blank"
+              ><span class="专业名词 等宽">SVG Tiny 1.2</span></a
+            >
+            成为推荐标准
+          </td>
+          <td>面向资源受限设备提供相应的<span class="行内专业名词 等宽">SVG</span>子集</td>
+        </tr>
+        <tr>
+          <th>此后</th>
+          <td>
+            <span class="行内专业名词 等宽">SVG</span>持续演进，<a
+              class="超链接"
+              href="https://www.w3.org/TR/SVG2/"
+              target="_blank"
+              ><span class="专业名词 等宽">SVG 2</span></a
+            >
+            继续整理和扩展相关能力
+          </td>
+          <td>
+            <span class="行内专业名词 等宽">SVG</span>与<span class="行内专业名词 等宽">HTML</span>、<span
+              class="行内专业名词 等宽"
+              >CSS</span
+            >、<span class="行内专业名词 等宽">JavaScript</span>的结合逐渐成为现代<span class="行内专业名词 等宽"
+              >Web</span
+            >的常见实践
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="分区普通文本">
+      注意，<span class="专业名词 等宽">W3C Recommendation</span>通常译为“<span class="行内专业名词 等宽">W3C</span
+      >推荐标准”，不是“推荐大家使用”的广告语，而是规范标准化流程中的一个正式状态。浏览器对各种具体特性的支持也不是在某一天同时完成的，因此，使用较新的滤镜、排版或脚本特性时，仍应查阅兼容性资料并进行实际测试。
+    </p>
+    <section class="提醒">
+      <h3 class="提醒标题">历史带给我们的结论</h3>
+      <p>
+        <span class="行内专业名词 等宽">SVG</span>从诞生之初就不只是图片格式，还承载着开放交换、内容保留和<span
+          class="行内专业名词 等宽"
+          >Web</span
+        >集成的目标。这解释了为什么今天的<span class="行内专业名词 等宽">SVG</span>同时具有<span
+          class="行内专业名词 等宽"
+          >XML</span
+        >、<span class="行内专业名词 等宽">DOM</span>、<span class="行内专业名词 等宽">CSS</span
+        >、动画和无障碍文本等能力。
+      </p>
+    </section>
+  </article>
+
+  <article class="正文分区">
+    <h2 class="分区标题 分区2级标题"><span class="行内专业名词 等宽">SVG</span>的区别与核心特点</h2>
+
+    <h3 class="分区标题 分区3级标题"><span class="行内专业名词 等宽">SVG</span>与常见位图格式</h3>
+    <p class="分区普通文本">
+      前面的缩放实验已经揭示了核心差异。我们再把常见格式放在一起比较，注意它们的本质和适用场景，而不只是比较文件扩展名。
+    </p>
+    <table class="表格" id="SVG与位图格式比较表">
+      <caption class="表格标题">
+        <span class="行内专业名词 等宽">SVG</span
+        >与常见位图格式对比
+      </caption>
+      <thead class="表头区">
+        <tr>
+          <th class="等宽" style="width: 90px">格式</th>
+          <th>图形数据</th>
+          <th>主要优势</th>
+          <th>典型用途</th>
+        </tr>
+      </thead>
+      <tbody class="表身区">
+        <tr>
+          <th><span class="行内专业名词 等宽">SVG</span></th>
+          <td>形状、路径、文字、样式等矢量描述</td>
+          <td>
+            矢量部分可无损缩放，结构可编辑，内联时可使用<span class="行内专业名词 等宽">CSS</span>和<span
+              class="行内专业名词 等宽"
+              >JavaScript</span
+            >操作
+          </td>
+          <td>图标、标志、插画、图表、地图、技术示意图</td>
+        </tr>
+        <tr>
+          <th><span class="行内专业名词 等宽">PNG</span></th>
+          <td>固定尺寸的像素网格</td>
+          <td>无损压缩，支持透明，适合保留清晰的像素边缘</td>
+          <td>截图、带透明通道的位图、像素画</td>
+        </tr>
+        <tr>
+          <th><span class="行内专业名词 等宽">JPEG</span></th>
+          <td>固定尺寸的像素网格</td>
+          <td>通常能以有损压缩获得较小的照片文件</td>
+          <td>照片和不带透明需求的写实图像</td>
+        </tr>
+        <tr>
+          <th><span class="行内专业名词 等宽">GIF</span></th>
+          <td>一帧或多帧像素数据</td>
+          <td>支持简单帧动画，使用历史悠久</td>
+          <td>简单动态图；新项目中通常还要评估视频或现代图片格式</td>
+        </tr>
+        <tr>
+          <th><span class="行内专业名词 等宽">WebP</span><br /><span class="行内专业名词 等宽">AVIF</span></th>
+          <td>固定尺寸的像素网格</td>
+          <td>面向现代图像压缩，具体编码方式和支持能力因格式而异</td>
+          <td>网页照片、透明位图等，需要结合质量、体积与兼容性选择</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="分区普通文本">
+      简而言之：<span class="行内专业名词 等宽">SVG</span>保存的是<span class="强调">图形结构</span>，<span
+        class="行内专业名词 等宽"
+        >PNG</span
+      >、<span class="行内专业名词 等宽">JPEG</span>、<span class="行内专业名词 等宽">GIF</span>、<span
+        class="行内专业名词 等宽"
+        >WebP</span
+      >和<span class="行内专业名词 等宽">AVIF</span>保存的主要是<span class="强调">像素</span
+      >。因此，把一张照片改成<span class="行内代码 等宽">.svg</span>后缀并不会让它自动变成真正的矢量图；把<span
+        class="行内专业名词 等宽"
+        >PNG</span
+      >嵌入<span class="行内专业名词 等宽">SVG</span>的<span class="行内代码 等宽">image</span
+      >元素中，嵌入的仍然是一张位图。
+    </p>
+
+    <h3 class="分区标题 分区3级标题">
+      <span class="行内专业名词 等宽">SVG</span>与<span class="行内专业名词 等宽">Canvas</span>并不是同一类东西
+    </h3>
+    <p class="分区普通文本">
+      初学者经常问：“画图标应该用<span class="行内专业名词 等宽">SVG</span>还是<span class="行内专业名词 等宽"
+        >Canvas</span
+      >？”这个问题有一个前提需要先纠正：<span class="行内专业名词 等宽">SVG</span>是图形语言和文件格式，<span
+        class="行内专业名词 等宽"
+        >Canvas</span
+      >是<span class="行内专业名词 等宽">HTML</span>元素及其像素绘图<span class="行内专业名词 等宽">API</span
+      >。二者都能显示图形，但工作方式不同。
+    </p>
+    <table class="表格" id="SVG与Canvas比较表">
+      <caption class="表格标题">
+        <span class="行内专业名词 等宽">SVG</span
+        >与<span class="行内专业名词 等宽">Canvas</span
+        >对比
+      </caption>
+      <thead class="表头区">
+        <tr>
+          <th class="等宽" style="width: 130px">比较角度</th>
+          <th><span class="行内专业名词 等宽">SVG</span></th>
+          <th><span class="行内专业名词 等宽">Canvas</span></th>
+        </tr>
+      </thead>
+      <tbody class="表身区">
+        <tr>
+          <th>绘图模型</th>
+          <td>保留图形元素及其结构，浏览器负责渲染</td>
+          <td>通过<span class="行内专业名词 等宽">JavaScript</span>向位图画布发出绘制命令</td>
+        </tr>
+        <tr>
+          <th>元素与事件</th>
+          <td>圆、路径、文字等可以成为独立元素，便于分别绑定事件</td>
+          <td>画完之后主要留下像素，命中某个图形通常需要自行计算</td>
+        </tr>
+        <tr>
+          <th>样式与脚本</th>
+          <td>
+            内联<span class="行内专业名词 等宽">SVG</span>的元素可使用<span class="行内专业名词 等宽">CSS</span>和<span
+              class="专业名词 等宽"
+              >DOM API</span
+            >操作
+          </td>
+          <td>
+            主要使用<span class="专业名词 等宽">Canvas API</span>重绘，画面内部没有对应的<span class="行内专业名词 等宽"
+              >DOM</span
+            >图形节点
+          </td>
+        </tr>
+        <tr>
+          <th>缩放</th>
+          <td>矢量部分天然适合随尺寸重新渲染</td>
+          <td>改变画布尺寸或缩放时要注意像素密度，并通常需要重绘</td>
+        </tr>
+        <tr>
+          <th>常见场景</th>
+          <td>可交互图标、图表、地图、结构明确的矢量插画</td>
+          <td>像素处理、游戏画面、粒子效果、大量频繁更新的图形</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="分区普通文本">
+      如果你需要点击图表中的某一根柱子、用<span class="行内专业名词 等宽">CSS</span>改变某个图标部分的颜色，<span
+        class="行内专业名词 等宽"
+        >SVG</span
+      >往往更直接；如果你要每帧更新大量粒子或处理像素，<span class="行内专业名词 等宽">Canvas</span
+      >往往更合适。但这只是选择起点，不是绝对的性能定律，复杂项目仍应通过实际测量决定。
+    </p>
+
+    <h3 class="分区标题 分区3级标题">矢量、文本与语义</h3>
+    <p class="分区普通文本">
+      同一个<span class="行内专业名词 等宽">SVG</span
+      >可以用于不同尺寸和不同像素密度的屏幕，不必为每个尺寸重新绘制几何数据。这也是它特别适合图标、标志和界面插画的原因。
+    </p>
+    <p class="分区普通文本">
+      不过，<span class="强调">“无限清晰”只对矢量内容成立</span>。如果<span class="行内专业名词 等宽">SVG</span
+      >内嵌了一张低分辨率照片，照片放大后仍会模糊；某些滤镜效果也可能涉及位图式的中间渲染。因此，不要只根据文件后缀判断最终的缩放效果。
+    </p>
+
+    <p class="分区普通文本">
+      <span class="行内专业名词 等宽">SVG</span>使用<span class="行内专业名词 等宽">XML</span
+      >文本描述图形。我们可以用代码编辑器修改颜色、坐标和尺寸，也可以通过版本管理工具比较改动。服务器还可以对<span
+        class="行内专业名词 等宽"
+        >SVG</span
+      >文本进行压缩，减少网络传输量。
+    </p>
+    <p class="分区普通文本">
+      对于简单图形，几个坐标往往比整张像素网格更节省空间。但这不是“<span class="行内专业名词 等宽">SVG</span
+      >一定更小”的保证：一张包含数万个节点的复杂插画，完全可能比尺寸合适的<span class="行内专业名词 等宽">WebP</span
+      >图片更大、更难渲染。
+    </p>
+    <p class="分区普通文本">
+      <span class="行内专业名词 等宽">SVG</span>中的<span class="行内代码 等宽">text</span
+      >可以是真正的文本，而不是一组像素；<span class="行内代码 等宽">title</span>和<span class="行内代码 等宽"
+        >desc</span
+      >等元素还可以补充图形信息。这为文本检索、复制和无障碍阅读提供了基础。
+    </p>
+    <p class="分区普通文本">
+      但“提供了基础”不等于“自动具备良好的无障碍体验”。有意义的独立图片应提供合适的文本替代；纯装饰图形则应避免让辅助技术重复朗读。通过<span
+        class="行内代码 等宽"
+        >img</span
+      >引入时使用准确的<span class="行内代码 等宽">alt</span>，内联时则可结合<span class="行内代码 等宽"
+        >role="img"</span
+      >、<span class="行内代码 等宽">aria-label</span>或关联标题与描述。
+    </p>
+
+    <h3 class="分区标题 分区3级标题">样式、交互与丰富图形能力</h3>
+    <p class="分区普通文本">
+      把<span class="行内专业名词 等宽">SVG</span>直接写入<span class="行内专业名词 等宽">HTML</span
+      >后，圆形、路径和文字都保留为文档中的元素。这意味着，我们不必重新导出图片，就能改变图形的颜色、尺寸和位置，也可以为单个图形添加交互。
+    </p>
+    <p class="分区普通文本">把鼠标移到下面的对勾图标上，圆形会由蓝色变成橙色：</p>
+    <figure
+      class="截图容器 等宽"
+      data-desc='使用<span class="行内专业名词 等宽">CSS</span>改变<span class="行内专业名词 等宽">SVG</span>内部圆形的填充色'
+    >
+      <svg
+        class="等宽"
+        id="SVG首页交互示例"
+        width="140"
+        height="140"
+        viewBox="0 0 100 100"
+        style="margin: 30px 0"
+        role="img"
+        aria-label="鼠标悬停时会由蓝色变为橙色的对勾图标"
+      >
+        <style class="等宽">
+          #SVG首页交互示例 .图标底色 {
+            cursor: pointer;
+            transition: fill 180ms;
+          }
+          #SVG首页交互示例:hover .图标底色 {
+            fill: #f2994a;
+          }
+        </style>
+        <circle class="图标底色 等宽" cx="50" cy="50" r="46" fill="#3578e5" />
+        <path
+          class="等宽"
+          d="M 27 51 L 43 66 L 74 34"
+          fill="none"
+          stroke="white"
+          stroke-width="9"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          pointer-events="none"
+        />
+      </svg>
+    </figure>
+    <p class="分区普通文本">实现这个效果只需要一条<span class="行内专业名词 等宽">CSS</span>状态规则：</p>
+    <pre><code class="language-css 等宽">svg:hover .图标底色 {
+  fill: #f2994a;
+}</code></pre>
+    <p class="分区普通文本">
+      运行之后，颜色变化证明我们操作的是图形内部的<span class="行内代码 等宽">circle</span
+      >元素，而不是替换整张图片。继续结合<span class="行内专业名词 等宽">JavaScript</span
+      >，就可以制作可点击的地图区域、动态图表和交互式示意图。
+    </p>
+    <section class="提醒">
+      <h3 class="提醒标题">注意引入方式</h3>
+      <p>
+        这里说的是<span class="强调">内联<span class="行内专业名词 等宽">SVG</span></span
+        >。如果通过<span class="代码 等宽">&lt;img src="图标.svg"&gt;</span
+        >引入，当前页面通常不能像操作内联元素那样直接修改图片内部<span class="行内专业名词 等宽">DOM</span
+        >，也不能直接用页面中的上述选择器改变圆形颜色。
+      </p>
+    </section>
+
+    <p class="分区普通文本">
+      除了圆、矩形和路径，<span class="行内专业名词 等宽">SVG</span
+      >还支持渐变、图案、裁剪、遮罩、滤镜、变换和动画等能力。因此，它既能画一个简单的设置图标，也能制作具有视觉效果的插画与动态信息图。
+    </p>
+    <p class="分区普通文本">
+      功能丰富并不意味着应该全部堆进一张图。复杂滤镜和大量动画可能增加渲染开销，尤其在移动设备上，应优先保证内容清楚和交互流畅。
+    </p>
+  </article>
+
+  <article class="正文分区">
+    <h2 class="分区标题 分区2级标题"><span class="行内专业名词 等宽">SVG</span>的应用场景与限制</h2>
+    <h3 class="分区标题 分区3级标题">适合优先考虑<span class="行内专业名词 等宽">SVG</span>的场景</h3>
+    <p class="分区普通文本">
+      判断一个场景是否适合<span class="行内专业名词 等宽">SVG</span
+      >，可以先问两个问题：图形是否主要由几何形状构成？是否需要缩放、样式控制或局部交互？如果答案至少有一个是肯定的，<span
+        class="行内专业名词 等宽"
+        >SVG</span
+      >通常值得优先考虑。
+    </p>
+    <ul class="分区列表">
+      <li class="分区列表项">
+        <h4>网页与软件图标</h4>
+        <p class="分区普通文本">
+          图标通常由简单路径构成，需要适应不同尺寸，还可能跟随主题改变颜色。内联<span class="行内专业名词 等宽"
+            >SVG</span
+          >可以使用<span class="行内代码 等宽">currentColor</span>继承文字颜色，特别适合按钮和菜单图标。
+        </p>
+      </li>
+      <li class="分区列表项">
+        <h4>品牌标志</h4>
+        <p class="分区普通文本">标志需要在网站、应用、演示文稿和印刷品中保持清晰，矢量源文件也便于后续修改。</p>
+      </li>
+      <li class="分区列表项">
+        <h4>数据可视化</h4>
+        <p class="分区普通文本">
+          折线、柱状图、坐标轴和提示标记都可以对应到独立元素，便于根据数据生成图形，并为数据点添加悬停或点击交互。<span
+            class="行内专业名词 等宽"
+            >D3.js</span
+          >等可视化工具就经常生成<span class="行内专业名词 等宽">SVG</span>。
+        </p>
+      </li>
+      <li class="分区列表项">
+        <h4>交互式地图与平面图</h4>
+        <p class="分区普通文本">
+          国家、楼层、房间或设备区域可以使用独立路径表示，用户点击某个区域时，程序能够识别并更新对应内容。
+        </p>
+      </li>
+      <li class="分区列表项">
+        <h4>技术示意图与流程图</h4>
+        <p class="分区普通文本">
+          网络拓扑、机械结构、流程节点和连线都属于结构化图形，适合缩放查看，也便于用代码自动生成。
+        </p>
+      </li>
+      <li class="分区列表项">
+        <h4>矢量插画与装饰图形</h4>
+        <p class="分区普通文本">
+          以清晰轮廓、色块和渐变为主的插画很适合<span class="行内专业名词 等宽">SVG</span>，还能通过<span
+            class="行内专业名词 等宽"
+            >CSS</span
+          >或脚本制作局部动态效果。
+        </p>
+      </li>
+      <li class="分区列表项">
+        <h4>跨平台界面资源</h4>
+        <p class="分区普通文本">
+          许多桌面和移动开发技术也支持<span class="行内专业名词 等宽">SVG</span
+          >或类似的矢量资源，用一份图形适配多种显示密度，可以减少重复导出。
+        </p>
+      </li>
+    </ul>
+
+    <h3 class="分区标题 分区3级标题">哪些场景不应该优先考虑<span class="行内专业名词 等宽">SVG</span></h3>
+    <p class="分区普通文本">
+      了解一种技术，不仅要知道它能做什么，也要知道什么时候不该用它。<span class="行内专业名词 等宽">SVG</span
+      >很强，但它不是所有图像问题的标准答案。
+    </p>
+
+    <ul class="分区列表">
+      <li class="分区列表项">
+        <h4>照片与复杂写实图像</h4>
+        <p class="分区普通文本">
+          照片包含连续的色彩、光影和细微纹理，本质上更适合记录为像素。若强行把照片转换成大量矢量路径，通常只会得到体积庞大、渲染缓慢且效果未必更好的文件。因此，网页照片优先考虑<span
+            class="行内专业名词 等宽"
+            >AVIF</span
+          >、<span class="行内专业名词 等宽">WebP</span>或<span class="行内专业名词 等宽">JPEG</span>等位图格式。
+        </p>
+      </li>
+      <li class="分区列表项">
+        <h4>节点极多且频繁变化的画面</h4>
+        <p class="分区普通文本">
+          内联<span class="行内专业名词 等宽">SVG</span
+          >的图形元素会构成文档结构。元素特别多、每帧又大量更新时，样式计算、<span class="行内专业名词 等宽">DOM</span
+          >操作和绘制都可能成为负担。粒子系统、复杂游戏场景等应用可以评估<span class="行内专业名词 等宽">Canvas</span
+          >或<span class="行内专业名词 等宽">WebGL</span>，而不是默认使用<span class="行内专业名词 等宽">SVG</span>。
+        </p>
+      </li>
+      <li class="分区列表项">
+        <h4>自动矢量化后的复杂素材</h4>
+        <p class="分区普通文本">
+          设计软件确实能把某些位图“描摹”为路径，但自动生成的路径可能包含大量冗余节点，颜色和层次也很难维护。打开文件看到满屏坐标时，即使它确实是<span
+            class="行内专业名词 等宽"
+            >SVG</span
+          >，也不一定适合继续手工编辑或用于高性能网页。
+        </p>
+      </li>
+    </ul>
+    <section class="提醒">
+      <h3 class="提醒标题">没有绝对好坏</h3>
+      <p>
+        <span class="行内专业名词 等宽">SVG</span>与位图、<span class="行内专业名词 等宽">Canvas</span
+        >之间是适用场景不同，不是新旧技术替换关系。在实际网页中，它们经常同时出现：照片使用<span
+          class="行内专业名词 等宽"
+          >WebP</span
+        >，图标使用<span class="行内专业名词 等宽">SVG</span>，游戏画面使用<span class="行内专业名词 等宽">Canvas</span
+        >，完全正常。
+      </p>
+    </section>
+  </article>
+
+  <article class="正文分区">
+    <h2 class="分区标题 分区2级标题"><span class="行内专业名词 等宽">SVG</span>的引入与总结</h2>
+    <h3 class="分区标题 分区3级标题">作为独立图片使用</h3>
+    <p class="分区普通文本">
+      同样一份<span class="行内专业名词 等宽">SVG</span>，引入方式不同，能够使用的<span class="行内专业名词 等宽"
+        >CSS</span
+      >、脚本和缓存能力也不同。先看最接近普通图片的用法：通过<span class="行内代码 等宽">img</span>引入独立的<span
+        class="行内专业名词 等宽"
+        >SVG</span
+      >文件。
+    </p>
+    <pre><code class="language-markup 等宽">&lt;img src="/Images/图标.svg" alt="操作成功" width="32" height="32" /&gt;</code></pre>
+    <p class="分区普通文本">
+      这种方式与使用<span class="行内专业名词 等宽">PNG</span
+      >很相似，写法简单，文件可以被浏览器缓存，也适合在多个页面重复引用。如果只是显示静态图标或插画，我个人更推荐先采用这种方式，没有必要为了“使用<span
+        class="行内专业名词 等宽"
+        >SVG</span
+      >”而把所有代码都塞进<span class="行内专业名词 等宽">HTML</span>。
+    </p>
+
+    <h3 class="分区标题 分区3级标题">直接内联到<span class="行内专业名词 等宽">HTML</span></h3>
+    <pre><code class="language-markup 等宽">&lt;svg width="32" height="32" viewBox="0 0 100 100" role="img" aria-label="操作成功"&gt;
+  &lt;circle cx="50" cy="50" r="46" fill="currentColor" /&gt;
+  &lt;path d="M 27 51 L 43 66 L 74 34" fill="none" stroke="white"
+        stroke-width="9" stroke-linecap="round" stroke-linejoin="round" /&gt;
+&lt;/svg&gt;</code></pre>
+    <p class="分区普通文本">
+      内联之后，当前页面可以通过<span class="行内专业名词 等宽">CSS</span>和<span class="行内专业名词 等宽"
+        >JavaScript</span
+      >操作内部元素，也能减少一次图片请求；代价是<span class="行内专业名词 等宽">HTML</span
+      >体积增加，而且同一段图形在多个页面重复出现时，维护与独立缓存不如外部文件方便。
+    </p>
+
+    <h3 class="分区标题 分区3级标题">怎样选择</h3>
+    <ul class="分区列表">
+      <li class="分区列表项">
+        <span class="专业名词">只负责显示、需要复用和缓存</span>：优先考虑<span class="行内代码 等宽">img</span>。
+      </li>
+      <li class="分区列表项">
+        <span class="专业名词">需要跟随页面主题或操作内部元素</span>：优先考虑内联<span class="行内专业名词 等宽"
+          >SVG</span
+        >。
+      </li>
+      <li class="分区列表项">
+        <span class="专业名词">只是装饰背景</span>：可以使用<span class="行内专业名词 等宽">CSS</span
+        >背景图片，但不要把重要内容只放在装饰背景中。
+      </li>
+      <li class="分区列表项">
+        <span class="专业名词">大量重复的小图标</span>：可以进一步评估<span class="行内专业名词 等宽">SVG</span
+        >符号与<span class="行内代码 等宽">use</span>复用方案，避免复制整段路径。
+      </li>
+    </ul>
+    <section class="提醒">
+      <h3 class="提醒标题">安全提醒</h3>
+      <p>
+        <span class="行内专业名词 等宽">SVG</span
+        >不只是被动像素，它可能包含脚本、链接、外部资源引用和复杂滤镜。不要把来源不可信的<span class="行内专业名词 等宽"
+          >SVG</span
+        >原样内联到网页中。用户上传或第三方提供的<span class="行内专业名词 等宽">SVG</span
+        >应先进行可信的清理与安全检查；仅仅把后缀改成<span class="行内代码 等宽">.svg</span
+        >或把文件放进图片目录，并不会自动消除风险。
+      </p>
+    </section>
+
+    <h3 class="分区标题 分区3级标题">回顾与选择建议</h3>
+    <p class="分区普通文本">
+      回顾前面的对勾图标，我们已经走完了从现象到判断的过程：同一份几何数据可以按显示尺寸重新渲染，因此保持清晰；图形内部又保留了元素结构，因此能够编辑、设置样式并添加交互。
+    </p>
+    <ul class="分区列表">
+      <li class="分区列表项">
+        <span class="专业名词 等宽">SVG 的本质</span>：使用<span class="行内专业名词 等宽">XML</span
+        >描述二维矢量及混合图形的开放<span class="行内专业名词 等宽">Web</span>标准。
+      </li>
+      <li class="分区列表项">
+        <span class="专业名词">诞生的原因</span>：解决固定位图和厂商私有矢量方案难以满足的缩放、内容保留、交换与<span
+          class="行内专业名词 等宽"
+          >Web</span
+        >集成需求。
+      </li>
+      <li class="分区列表项">
+        <span class="专业名词">最大的优势</span>：矢量缩放、文本可读、结构可编辑，并能与<span class="行内专业名词 等宽"
+          >HTML</span
+        >、<span class="行内专业名词 等宽">CSS</span>、<span class="行内专业名词 等宽">JavaScript</span>协作。
+      </li>
+      <li class="分区列表项">
+        <span class="专业名词">最适合的内容</span>：图标、标志、图表、地图、流程图和几何特征明显的插画。
+      </li>
+      <li class="分区列表项">
+        <span class="专业名词">不应误解</span>：<span class="行内专业名词 等宽">SVG</span
+        >不一定比位图小，不保证所有内容都能无限清晰，也不能替代照片格式或所有<span class="行内专业名词 等宽"
+          >Canvas</span
+        >场景。
+      </li>
+    </ul>
+    <section class="提醒">
+      <h3 class="提醒标题">一句话总结</h3>
+      <p>
+        几何图形优先考虑<span class="行内专业名词 等宽">SVG</span>，照片像素优先考虑位图，大量高频绘制再评估<span
+          class="行内专业名词 等宽"
+          >Canvas</span
+        >。
+      </p>
+      <p>这不是不可改变的规则，却是一个可靠的起点。最终仍要根据内容复杂度、交互需求、文件体积和实际渲染性能作决定。</p>
+    </section>
+    <p class="分区普通文本">
+      接下来，我们将在<a class="超链接" href="/Blogs/index.html?tech=SVG&amp;article=绘制基础" target="_blank"
+        >《绘制基础》</a
+      >中继续学习<span class="行内代码 等宽">width</span>、<span class="行内代码 等宽">height</span>和<span
+        class="行内代码 等宽"
+        >viewBox</span
+      >，弄清楚<span class="行内专业名词 等宽">SVG</span>的显示尺寸与内部坐标系如何配合。
+    </p>
+  </article>
+</div>

@@ -1,0 +1,19 @@
+.截图容器 {
+    padding: 0;
+    background: linear-gradient(#101a20 0%, #202a30 100%) content-box,
+        linear-gradient(#678 0%, #555 95%) border-box;
+    border: solid 2px transparent;
+}
+
+.截图信息包装器 {
+    width: 100%;
+    background: #444;
+}
+
+.截图容器:has(> svg) > .截图信息包装器 {
+    padding: 10px 30px;
+}
+
+.分区列表项 > h4 + .分区普通文本 {
+    padding: 0;
+}
