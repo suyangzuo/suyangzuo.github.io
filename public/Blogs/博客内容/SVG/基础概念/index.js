@@ -118,6 +118,7 @@ function 更新viewBox(事件) {
 
 let viewBox参数动画;
 let viewBox比例过渡 = false;
+let viewBox拖拽状态;
 
 function 启动viewBox参数动画(目标值) {
   cancelAnimationFrame(viewBox参数动画);
@@ -167,6 +168,58 @@ viewBox重置.addEventListener("click", () => {
   viewBox关联.checked = true;
   启动viewBox参数动画(viewBox滑块组.map(({ 滑块 }) => Number(滑块.defaultValue)));
 });
+viewBox图形.addEventListener("pointerdown", (事件) => {
+  if (事件.button !== 0 || !事件.isPrimary) return;
+
+  cancelAnimationFrame(viewBox参数动画);
+  viewBox比例过渡 = false;
+  更新viewBox();
+  const 屏幕坐标转换矩阵 = viewBox图形.getScreenCTM();
+  if (!屏幕坐标转换矩阵) return;
+
+  const 坐标转换矩阵 = 屏幕坐标转换矩阵.inverse();
+  const 起点 = viewBox图形.createSVGPoint();
+  起点.x = 事件.clientX;
+  起点.y = 事件.clientY;
+  viewBox拖拽状态 = {
+    指针编号: 事件.pointerId,
+    起点: 起点.matrixTransform(坐标转换矩阵),
+    坐标转换矩阵,
+    最小X: Number(viewBox滑块组[0].滑块.value),
+    最小Y: Number(viewBox滑块组[1].滑块.value),
+  };
+  viewBox图形.setPointerCapture(事件.pointerId);
+  viewBox图形.classList.add("坐标轴拖拽中");
+  事件.preventDefault();
+});
+
+viewBox图形.addEventListener("pointermove", (事件) => {
+  if (!viewBox拖拽状态 || 事件.pointerId !== viewBox拖拽状态.指针编号) return;
+
+  const 当前点 = viewBox图形.createSVGPoint();
+  当前点.x = 事件.clientX;
+  当前点.y = 事件.clientY;
+  const 当前坐标 = 当前点.matrixTransform(viewBox拖拽状态.坐标转换矩阵);
+  const 水平位移 = 当前坐标.x - viewBox拖拽状态.起点.x;
+  const 垂直位移 = 当前坐标.y - viewBox拖拽状态.起点.y;
+  viewBox滑块组[0].滑块.value = viewBox拖拽状态.最小X - 水平位移;
+  viewBox滑块组[1].滑块.value = viewBox拖拽状态.最小Y - 垂直位移;
+  更新viewBox();
+});
+
+function 结束viewBox拖拽(事件) {
+  if (!viewBox拖拽状态 || 事件.pointerId !== viewBox拖拽状态.指针编号) return;
+
+  if (viewBox图形.hasPointerCapture(事件.pointerId)) {
+    viewBox图形.releasePointerCapture(事件.pointerId);
+  }
+  viewBox拖拽状态 = null;
+  viewBox图形.classList.remove("坐标轴拖拽中");
+}
+
+viewBox图形.addEventListener("pointerup", 结束viewBox拖拽);
+viewBox图形.addEventListener("pointercancel", 结束viewBox拖拽);
+viewBox图形.addEventListener("lostpointercapture", 结束viewBox拖拽);
 绘制viewBox刻度();
 更新viewBox();
 
@@ -195,6 +248,7 @@ let preserveAspectRatio当前模式 = "meet";
 let preserveAspectRatio当前对齐 = "xMidYMid";
 let preserveAspectRatio当前映射;
 let preserveAspectRatio参数动画;
+let preserveAspectRatio拖拽状态;
 
 function 绘制preserveAspectRatio刻度() {
   const 横轴刻度 = document.getElementById("preserveAspectRatio横轴刻度");
@@ -477,6 +531,57 @@ preserveAspectRatio滑块组.forEach(({ 滑块 }) => {
     更新preserveAspectRatio();
   });
 });
+preserveAspectRatio图形.addEventListener("pointerdown", (事件) => {
+  if (事件.button !== 0 || !事件.isPrimary) return;
+
+  取消preserveAspectRatio动画();
+  更新preserveAspectRatio();
+  const 屏幕坐标转换矩阵 = preserveAspectRatio图形.getScreenCTM();
+  if (!屏幕坐标转换矩阵) return;
+
+  const 坐标转换矩阵 = 屏幕坐标转换矩阵.inverse();
+  const 起点 = preserveAspectRatio图形.createSVGPoint();
+  起点.x = 事件.clientX;
+  起点.y = 事件.clientY;
+  preserveAspectRatio拖拽状态 = {
+    指针编号: 事件.pointerId,
+    起点: 起点.matrixTransform(坐标转换矩阵),
+    坐标转换矩阵,
+    最小X: Number(preserveAspectRatio滑块组[0].滑块.value),
+    最小Y: Number(preserveAspectRatio滑块组[1].滑块.value),
+  };
+  preserveAspectRatio图形.setPointerCapture(事件.pointerId);
+  preserveAspectRatio图形.classList.add("坐标轴拖拽中");
+  事件.preventDefault();
+});
+
+preserveAspectRatio图形.addEventListener("pointermove", (事件) => {
+  if (!preserveAspectRatio拖拽状态 || 事件.pointerId !== preserveAspectRatio拖拽状态.指针编号) return;
+
+  const 当前点 = preserveAspectRatio图形.createSVGPoint();
+  当前点.x = 事件.clientX;
+  当前点.y = 事件.clientY;
+  const 当前坐标 = 当前点.matrixTransform(preserveAspectRatio拖拽状态.坐标转换矩阵);
+  const 水平位移 = 当前坐标.x - preserveAspectRatio拖拽状态.起点.x;
+  const 垂直位移 = 当前坐标.y - preserveAspectRatio拖拽状态.起点.y;
+  preserveAspectRatio滑块组[0].滑块.value = preserveAspectRatio拖拽状态.最小X - 水平位移;
+  preserveAspectRatio滑块组[1].滑块.value = preserveAspectRatio拖拽状态.最小Y - 垂直位移;
+  更新preserveAspectRatio();
+});
+
+function 结束preserveAspectRatio拖拽(事件) {
+  if (!preserveAspectRatio拖拽状态 || 事件.pointerId !== preserveAspectRatio拖拽状态.指针编号) return;
+
+  if (preserveAspectRatio图形.hasPointerCapture(事件.pointerId)) {
+    preserveAspectRatio图形.releasePointerCapture(事件.pointerId);
+  }
+  preserveAspectRatio拖拽状态 = null;
+  preserveAspectRatio图形.classList.remove("坐标轴拖拽中");
+}
+
+preserveAspectRatio图形.addEventListener("pointerup", 结束preserveAspectRatio拖拽);
+preserveAspectRatio图形.addEventListener("pointercancel", 结束preserveAspectRatio拖拽);
+preserveAspectRatio图形.addEventListener("lostpointercapture", 结束preserveAspectRatio拖拽);
 preserveAspectRatio关联.addEventListener("change", () => {
   启动preserveAspectRatio过渡(false, true, "宽度");
 });

@@ -412,6 +412,13 @@ section[class*="控制区"] {
   height: auto;
   border: 1px solid #9cb4c880;
   box-sizing: border-box;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.viewBox演示 > #viewBox图形.坐标轴拖拽中 {
+  cursor: grabbing;
 }
 
 .viewBox演示 > .截图信息包装器 {
@@ -622,6 +629,13 @@ section[class*="控制区"] {
   border: 1px solid #9cb4c880;
   box-sizing: border-box;
   background: #0d151c;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.preserveAspectRatio演示 > #preserveAspectRatio图形.坐标轴拖拽中 {
+  cursor: grabbing;
 }
 
 .preserveAspectRatio演示 > .截图信息包装器 {

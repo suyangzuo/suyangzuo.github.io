@@ -1349,7 +1349,7 @@
           lastX = 0,
           lastY = 0,
           pid = null;
-        let vbDrag = null; // 拖拽 viewBox：边 = 改尺寸 · 内部 = 移位 · 角 + Shift = 等比
+        let vbDrag = null; // 拖拽 viewBox：边 = 改尺寸 · 内部 = 移位 · 角 + Shift = 等比 · 角 + Ctrl = 中心缩放
 
         // —— 四角磁吸：滞回 + 橡皮筋 ——
         // 阈值用"画布像素"定义，手感不随 viewBox 尺寸变化（K1 = 画布像素 / 用户单位）。
@@ -1387,13 +1387,13 @@
          * 四角磁吸后处理：对最终矩形施加"滞回 + 橡皮筋"。
          *  · 平移(zone=move)：四角中取离各自锚点最近者（已吸附则沿用该角，形成滞回）。
          *  · 自由角缩放(nw/ne/se/sw)：取被拖拽角，对角锚定。
-         *  · 边缩放 / 等比(Shift) / 比例锁定：跳过位置修正，仅清除吸附态以免后续误判。
+         *  · 边缩放 / 等比(Shift) / 中心缩放(Ctrl) / 比例锁定：跳过位置修正，仅清除吸附态以免后续误判。
          * 返回修正后的矩形，并更新 vbSnapCorner。
          */
-        function applySnapToRect(vx, vy, vw, vh, zone, lockedRatio) {
+        function applySnapToRect(vx, vy, vw, vh, zone, skipSnap) {
           const isMove = zone === "move";
           const zi = cornerIndexFromZone(zone);
-          const isFreeCorner = zi >= 0 && !lockedRatio;
+          const isFreeCorner = zi >= 0 && !skipSnap;
           if (!isMove && !isFreeCorner) {
             vbSnapCorner = -1;
             return { vx: vx, vy: vy, vw: vw, vh: vh };
@@ -1456,42 +1456,56 @@
           applyViewOffset();
         }
 
-        // 拖拽 viewBox：边 = 改尺寸、内部 = 移位、角 + Shift = 等比
-        function applyViewBoxDrag(px, py, shift) {
-          const o = vbDrag.origin;
+        // 拖拽 viewBox：边 = 改尺寸、内部 = 移位、角 + Shift = 等比、角 + Ctrl = 中心缩放
+        function applyViewBoxDrag(px, py, shift, ctrl) {
           const z = vbDrag.zone;
+          const isCorner = z === "nw" || z === "ne" || z === "sw" || z === "se";
+          const centerScale = isCorner && ctrl;
+          if (vbDrag.centerScale !== centerScale) {
+            // 切换锚定方式时以当前矩形和指针位置为新的基准，避免按下 / 松开 Ctrl 时矩形跳变
+            vbDrag.origin = { vx: state.vx, vy: state.vy, vw: state.vw, vh: state.vh };
+            vbDrag.startPx = vbDrag.lastPx;
+            vbDrag.startPy = vbDrag.lastPy;
+            vbDrag.centerScale = centerScale;
+            vbSnapCorner = -1;
+          }
+          const o = vbDrag.origin;
           const dpx = (px - vbDrag.startPx) / K1; // 画布像素增量 → 用户单位
           const dpy = (py - vbDrag.startPy) / K1;
+          // 中心缩放时两侧同时变化，尺寸增量取角点位移的两倍，让被拖角继续跟随指针
+          const sizeDpx = centerScale ? dpx * 2 : dpx;
+          const sizeDpy = centerScale ? dpy * 2 : dpy;
 
           let vx = o.vx,
             vy = o.vy,
             vw = o.vw,
             vh = o.vh;
-          const isCorner = z === "nw" || z === "ne" || z === "sw" || z === "se";
           const vhFloor = ratioMatch ? VH_MIN_RATIO : VH_MIN;
+          const centerX = o.vx + o.vw / 2;
+          const centerY = o.vy + o.vh / 2;
 
           if (z === "move") {
             vx = o.vx + dpx;
             vy = o.vy + dpy;
           } else if (isCorner && shift) {
-            // 等比缩放：对角保持不动（锁定比例时宽高比本就等于 SVG 比例，缩放后仍成立）
+            // 等比缩放：默认对角保持不动；同时按住 Ctrl 时中心保持不动
             let tw = o.vw,
               th = o.vh;
             if (z === "se") {
-              tw = o.vw + dpx;
-              th = o.vh + dpy;
+              tw = o.vw + sizeDpx;
+              th = o.vh + sizeDpy;
             }
             if (z === "ne") {
-              tw = o.vw + dpx;
-              th = o.vh - dpy;
+              tw = o.vw + sizeDpx;
+              th = o.vh - sizeDpy;
             }
             if (z === "sw") {
-              tw = o.vw - dpx;
-              th = o.vh + dpy;
+              tw = o.vw - sizeDpx;
+              th = o.vh + sizeDpy;
             }
             if (z === "nw") {
-              tw = o.vw - dpx;
-              th = o.vh - dpy;
+              tw = o.vw - sizeDpx;
+              th = o.vh - sizeDpy;
             }
             let s = Math.max(tw / o.vw, th / o.vh);
             const sMin = Math.max(VW_MIN / o.vw, vhFloor / o.vh);
@@ -1499,24 +1513,24 @@
             s = clampNum(s, sMin, sMax);
             vw = o.vw * s;
             vh = o.vh * s;
-            if (z === "se") {
+            if (centerScale) {
+              vx = centerX - vw / 2;
+              vy = centerY - vh / 2;
+            } else if (z === "se") {
               vx = o.vx;
               vy = o.vy;
-            }
-            if (z === "ne") {
+            } else if (z === "ne") {
               vx = o.vx;
               vy = o.vy + o.vh - vh;
-            }
-            if (z === "sw") {
+            } else if (z === "sw") {
               vx = o.vx + o.vw - vw;
               vy = o.vy;
-            }
-            if (z === "nw") {
+            } else if (z === "nw") {
               vx = o.vx + o.vw - vw;
               vy = o.vy + o.vh - vh;
             }
           } else {
-            // 先由鼠标增量算出目标宽高并夹紧到允许区间，再由"不动的那条边"反推位置（锚定对边）。
+            // 先由鼠标增量算出目标宽高并夹紧到允许区间，再按缩放模式锚定对边、对角或中心。
             // 这样到达最大/最小尺寸后继续拖拽，尺寸不再变化时位置也不会跟着跑（不会误变成平移）。
             const growsE = z === "e" || z === "ne" || z === "se"; // 右边缘动
             const growsW = z === "w" || z === "nw" || z === "sw"; // 左边缘动
@@ -1524,23 +1538,22 @@
             const growsN = z === "n" || z === "ne" || z === "nw"; // 上边缘动
             let tw = o.vw,
               th = o.vh;
-            if (growsE) tw = o.vw + dpx;
-            if (growsW) tw = o.vw - dpx;
-            if (growsS) th = o.vh + dpy;
-            if (growsN) th = o.vh - dpy;
+            if (growsE) tw = o.vw + sizeDpx;
+            if (growsW) tw = o.vw - sizeDpx;
+            if (growsS) th = o.vh + sizeDpy;
+            if (growsN) th = o.vh - sizeDpy;
 
             if (ratioMatch) {
               const rightEdge = o.vx + o.vw;  // 右边缘：左边缘移动时锚定它
               const bottomEdge = o.vy + o.vh; // 下边缘：上边缘移动时锚定它
               if (isCorner) {
-                // 角缩放 + 比例锁定：对角锚定，且把鼠标位移投影到"角对角线"方向上。
-                // 宽高比固定时，被拖角只能沿对角线移动，故用投影量求宽度增量，
-                // 这样被拖角始终跟随鼠标（纯横/纯竖拖也有响应），对角不动。
+                // 角缩放 + 比例锁定：把鼠标位移投影到"角对角线"方向上求宽度增量，
+                // 纯横 / 纯竖拖也有响应；默认对角不动，按住 Ctrl 时中心不动。
                 // 角在右/左 → sx=+1/-1；角在下/上 → sy=+1/-1。
                 const sx = growsE ? 1 : -1;
                 const sy = growsS ? 1 : -1;
                 const r = RATIO_W2H;
-                const dw = (sx * dpx + sy * r * dpy) / (1 + r * r);
+                const dw = (sx * sizeDpx + sy * r * sizeDpy) / (1 + r * r);
                 const nw = clampNum(o.vw + dw, VW_MIN, VW_MAX);
                 const nh = clampNum(Math.round(nw * r), VH_MIN_RATIO, VH_MAX);
                 vw = clampNum(Math.round(nh / r), VW_MIN, VW_MAX);
@@ -1557,9 +1570,14 @@
                 vw = clampNum(Math.round(nvh / RATIO_W2H), VW_MIN, VW_MAX);
               }
               if (isCorner) {
-                // 角缩放：对角锚定（被拖角的对角保持不动）
-                vx = growsW ? rightEdge - vw : o.vx;
-                vy = growsN ? bottomEdge - vh : o.vy;
+                if (centerScale) {
+                  vx = centerX - vw / 2;
+                  vy = centerY - vh / 2;
+                } else {
+                  // 普通角缩放：被拖角的对角保持不动
+                  vx = growsW ? rightEdge - vw : o.vx;
+                  vy = growsN ? bottomEdge - vh : o.vy;
+                }
               } else {
                 // 边缩放：以"对边的中点"为基准缩放。
                 // 拖左右边 → 对边竖直，其 x 与中点 y 固定；拖上下边 → 对边水平，其 y 与中点 x 固定。
@@ -1580,8 +1598,8 @@
               const bottomEdge = o.vy + o.vh; // 下边缘：上边缘移动时锚定它
               vw = nvw;
               vh = nvh;
-              vx = growsW ? rightEdge - nvw : o.vx;
-              vy = growsN ? bottomEdge - nvh : o.vy;
+              vx = centerScale ? centerX - nvw / 2 : growsW ? rightEdge - nvw : o.vx;
+              vy = centerScale ? centerY - nvh / 2 : growsN ? bottomEdge - nvh : o.vy;
             }
           }
 
@@ -1590,9 +1608,9 @@
           vh = clampNum(vh, vhFloor, VH_MAX);
 
           // —— 四角磁吸：平移（任一角）+ 自由角缩放（被拖拽角）——
-          // 等比(Shift)、比例锁定、边缩放不参与位置修正，由 applySnapToRect 内部处理
-          const lockedRatio = ratioMatch || (isCorner && shift);
-          const snapped = applySnapToRect(vx, vy, vw, vh, z, lockedRatio);
+          // 等比(Shift)、中心缩放(Ctrl)、比例锁定、边缩放不参与位置修正
+          const skipSnap = ratioMatch || (isCorner && shift) || centerScale;
+          const snapped = applySnapToRect(vx, vy, vw, vh, z, skipSnap);
           vx = snapped.vx;
           vy = snapped.vy;
           vw = snapped.vw;
@@ -1633,13 +1651,16 @@
             return;
           }
 
-          // 2) 左键命中 viewBox：边 = 改尺寸 · 内部 = 移位 · 角 + Shift = 等比
+          // 2) 左键命中 viewBox：边 = 改尺寸 · 内部 = 移位 · 角 + Shift = 等比 · 角 + Ctrl = 中心缩放
           // 命中由屏幕空间与遮挡关系共同决定：被更靠前的 SVG 框挡住时不会误触发
           if (scene && scene.nearest === "vb" && scene.vb) {
             vbDrag = {
               zone: vbZone,
               startPx: scene.vb.px,
               startPy: scene.vb.py,
+              lastPx: scene.vb.px,
+              lastPy: scene.vb.py,
+              centerScale: cornerIndexFromZone(vbZone) >= 0 && e.ctrlKey,
               origin: { vx: state.vx, vy: state.vy, vw: state.vw, vh: state.vh },
             };
             pid = e.pointerId;
@@ -1718,7 +1739,9 @@
             if (intersectStage(e.clientX, e.clientY, pickPlane, tmpBack)) {
               const px = ((tmpBack.x - backMesh.position.x + PLANE_W / 2) / PLANE_W) * CV_W;
               const py = ((PLANE_H / 2 - (tmpBack.y - backMesh.position.y)) / PLANE_H) * CV_H;
-              applyViewBoxDrag(px, py, e.shiftKey);
+              vbDrag.lastPx = px;
+              vbDrag.lastPy = py;
+              applyViewBoxDrag(px, py, e.shiftKey, e.ctrlKey);
             }
             return;
           }
@@ -1789,16 +1812,23 @@
         }
         stageCanvas.addEventListener("pointerup", endDrag);
         stageCanvas.addEventListener("pointercancel", endDrag);
-        // Shift 键本身即时切换光标提示：旋转(grabbing) ⇄ 平移(move)，无需先移动鼠标
+        function refreshViewBoxDrag(ctrl, shift) {
+          if (!vbDrag || cornerIndexFromZone(vbDrag.zone) < 0) return;
+          applyViewBoxDrag(vbDrag.lastPx, vbDrag.lastPy, shift, ctrl);
+        }
+        // Shift 即时切换视角光标；Ctrl 即时切换角点缩放方式，无需先移动鼠标
         window.addEventListener("keydown", function (e) {
           if (e.key === "Shift" && dragging) stageCanvas.style.cursor = "move";
+          if (e.key === "Control") refreshViewBoxDrag(true, e.shiftKey);
         });
         window.addEventListener("keyup", function (e) {
           if (e.key === "Shift" && dragging) stageCanvas.style.cursor = "grabbing";
+          if (e.key === "Control") refreshViewBoxDrag(false, e.shiftKey);
         });
-        // 失焦时避免 Shift 状态残留
+        // 失焦时避免 Shift / Ctrl 状态残留
         window.addEventListener("blur", function () {
           if (dragging) stageCanvas.style.cursor = "grabbing";
+          if (vbDrag && vbDrag.centerScale) refreshViewBoxDrag(false, false);
         });
         // 右键用于平移视角，屏蔽浏览器右键菜单
         stageCanvas.addEventListener("contextmenu", function (e) {
