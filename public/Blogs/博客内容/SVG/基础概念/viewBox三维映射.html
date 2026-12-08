@@ -393,7 +393,7 @@
               class="stage"
               style="background: radial-gradient(700px 420px at 50% 40%, rgba(15, 23, 42, 0.95), rgba(5, 8, 16, 0.98))"
             >
-              <canvas id="stage" class="stage-canvas"></canvas>
+              <canvas id="stage" class="stage-canvas" tabindex="0"></canvas>
 
               <div class="stage-toolbar">
                 <button
@@ -1349,7 +1349,7 @@
           lastX = 0,
           lastY = 0,
           pid = null;
-        let vbDrag = null; // 拖拽 viewBox：边 = 改尺寸 · 内部 = 移位 · 角 + Shift = 等比 · 角 + Ctrl = 中心缩放
+        let vbDrag = null; // 拖拽 viewBox：边 = 改尺寸 · 内部 = 移位 · 内部 + Shift = 单轴移位 · 角 + Shift = 等比 · 角 + Ctrl = 中心缩放
 
         // —— 四角磁吸：滞回 + 橡皮筋 ——
         // 阈值用"画布像素"定义，手感不随 viewBox 尺寸变化（K1 = 画布像素 / 用户单位）。
@@ -1456,7 +1456,7 @@
           applyViewOffset();
         }
 
-        // 拖拽 viewBox：边 = 改尺寸、内部 = 移位、角 + Shift = 等比、角 + Ctrl = 中心缩放
+        // 拖拽 viewBox：边 = 改尺寸、内部 = 移位、内部 + Shift = 单轴移位、角 + Shift = 等比、角 + Ctrl = 中心缩放
         function applyViewBoxDrag(px, py, shift, ctrl) {
           const z = vbDrag.zone;
           const isCorner = z === "nw" || z === "ne" || z === "sw" || z === "se";
@@ -1485,8 +1485,9 @@
           const centerY = o.vy + o.vh / 2;
 
           if (z === "move") {
-            vx = o.vx + dpx;
-            vy = o.vy + dpy;
+            if (!shift) vbDrag.moveAxis = null;
+            vx = o.vx + (shift && vbDrag.moveAxis === "y" ? 0 : dpx);
+            vy = o.vy + (shift && vbDrag.moveAxis === "x" ? 0 : dpy);
           } else if (isCorner && shift) {
             // 等比缩放：默认对角保持不动；同时按住 Ctrl 时中心保持不动
             let tw = o.vw,
@@ -1608,9 +1609,13 @@
           vh = clampNum(vh, vhFloor, VH_MAX);
 
           // —— 四角磁吸：平移（任一角）+ 自由角缩放（被拖拽角）——
-          // 等比(Shift)、中心缩放(Ctrl)、比例锁定、边缩放不参与位置修正
+          // Shift 单轴移位不参与磁吸，避免磁吸修正另一轴；等比、中心缩放、比例锁定、边缩放也不参与位置修正
+          const lockMoveAxis = z === "move" && shift;
           const skipSnap = ratioMatch || (isCorner && shift) || centerScale;
-          const snapped = applySnapToRect(vx, vy, vw, vh, z, skipSnap);
+          const snapped = lockMoveAxis
+            ? { vx: vx, vy: vy, vw: vw, vh: vh }
+            : applySnapToRect(vx, vy, vw, vh, z, skipSnap);
+          if (lockMoveAxis) vbSnapCorner = -1;
           vx = snapped.vx;
           vy = snapped.vy;
           vw = snapped.vw;
@@ -1625,6 +1630,7 @@
         }
 
         stageCanvas.addEventListener("pointerdown", function (e) {
+          stageCanvas.focus({ preventScroll: true });
           if (viewAnim) viewAnim = null; // 用户一操作即接管，取消重置过渡
           cancelMappingAnim(); // 手动操作画布时，结束未完成的映射过渡并立即对齐到目标
           vbRectAnim = null; // 取消未完成的"匹配比例"过渡，避免覆盖本次拖拽
@@ -1660,6 +1666,10 @@
               startPy: scene.vb.py,
               lastPx: scene.vb.px,
               lastPy: scene.vb.py,
+              clientX: e.clientX,
+              clientY: e.clientY,
+              moveAxis: null,
+              shiftActive: e.shiftKey,
               centerScale: cornerIndexFromZone(vbZone) >= 0 && e.ctrlKey,
               origin: { vx: state.vx, vy: state.vy, vw: state.vw, vh: state.vh },
             };
@@ -1735,6 +1745,14 @@
             return;
           }
           if (vbDrag) {
+            syncViewBoxShift(e.shiftKey);
+            const moveX = e.clientX - vbDrag.clientX;
+            const moveY = e.clientY - vbDrag.clientY;
+            vbDrag.clientX = e.clientX;
+            vbDrag.clientY = e.clientY;
+            if (vbDrag.zone === "move" && e.shiftKey && !vbDrag.moveAxis && (moveX !== 0 || moveY !== 0)) {
+              vbDrag.moveAxis = Math.abs(moveX) >= Math.abs(moveY) ? "x" : "y";
+            }
             // 与"无限延展"的原始框平面求交：取景框被拖出原始框范围后，框外那部分照样能继续拖拽 / 缩放
             if (intersectStage(e.clientX, e.clientY, pickPlane, tmpBack)) {
               const px = ((tmpBack.x - backMesh.position.x + PLANE_W / 2) / PLANE_W) * CV_W;
@@ -1812,23 +1830,44 @@
         }
         stageCanvas.addEventListener("pointerup", endDrag);
         stageCanvas.addEventListener("pointercancel", endDrag);
+        function rebaseViewBoxMoveDrag() {
+          if (!vbDrag || vbDrag.zone !== "move") return;
+          vbDrag.origin = { vx: state.vx, vy: state.vy, vw: state.vw, vh: state.vh };
+          vbDrag.startPx = vbDrag.lastPx;
+          vbDrag.startPy = vbDrag.lastPy;
+        }
+        function syncViewBoxShift(shift) {
+          if (!vbDrag || vbDrag.zone !== "move" || vbDrag.shiftActive === shift) return;
+          rebaseViewBoxMoveDrag();
+          vbDrag.moveAxis = null;
+          vbDrag.shiftActive = shift;
+        }
         function refreshViewBoxDrag(ctrl, shift) {
-          if (!vbDrag || cornerIndexFromZone(vbDrag.zone) < 0) return;
+          if (!vbDrag || (vbDrag.zone !== "move" && cornerIndexFromZone(vbDrag.zone) < 0)) return;
           applyViewBoxDrag(vbDrag.lastPx, vbDrag.lastPy, shift, ctrl);
         }
-        // Shift 即时切换视角光标；Ctrl 即时切换角点缩放方式，无需先移动鼠标
+        // Shift 即时切换单轴移位 / 角点等比缩放与视角光标；Ctrl 即时切换角点缩放方式，无需先移动鼠标
         window.addEventListener("keydown", function (e) {
-          if (e.key === "Shift" && dragging) stageCanvas.style.cursor = "move";
+          if (e.key === "Shift") {
+            if (dragging) stageCanvas.style.cursor = "move";
+            syncViewBoxShift(true);
+            refreshViewBoxDrag(e.ctrlKey, true);
+          }
           if (e.key === "Control") refreshViewBoxDrag(true, e.shiftKey);
         });
         window.addEventListener("keyup", function (e) {
-          if (e.key === "Shift" && dragging) stageCanvas.style.cursor = "grabbing";
+          if (e.key === "Shift") {
+            if (dragging) stageCanvas.style.cursor = "grabbing";
+            syncViewBoxShift(false);
+            refreshViewBoxDrag(e.ctrlKey, false);
+          }
           if (e.key === "Control") refreshViewBoxDrag(false, e.shiftKey);
         });
         // 失焦时避免 Shift / Ctrl 状态残留
         window.addEventListener("blur", function () {
           if (dragging) stageCanvas.style.cursor = "grabbing";
-          if (vbDrag && vbDrag.centerScale) refreshViewBoxDrag(false, false);
+          syncViewBoxShift(false);
+          if (vbDrag) refreshViewBoxDrag(false, false);
         });
         // 右键用于平移视角，屏蔽浏览器右键菜单
         stageCanvas.addEventListener("contextmenu", function (e) {

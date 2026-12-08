@@ -184,7 +184,10 @@ viewBox图形.addEventListener("pointerdown", (事件) => {
   viewBox拖拽状态 = {
     指针编号: 事件.pointerId,
     起点: 起点.matrixTransform(坐标转换矩阵),
+    指针位置: { x: 事件.clientX, y: 事件.clientY },
     坐标转换矩阵,
+    拖拽方向: null,
+    Shift已按下: 事件.shiftKey,
     最小X: Number(viewBox滑块组[0].滑块.value),
     最小Y: Number(viewBox滑块组[1].滑块.value),
   };
@@ -193,18 +196,52 @@ viewBox图形.addEventListener("pointerdown", (事件) => {
   事件.preventDefault();
 });
 
-viewBox图形.addEventListener("pointermove", (事件) => {
-  if (!viewBox拖拽状态 || 事件.pointerId !== viewBox拖拽状态.指针编号) return;
+function 重置坐标轴拖拽基准(图形, 拖拽状态, 滑块组) {
+  const 起点 = 图形.createSVGPoint();
+  起点.x = 拖拽状态.指针位置.x;
+  起点.y = 拖拽状态.指针位置.y;
+  拖拽状态.起点 = 起点.matrixTransform(拖拽状态.坐标转换矩阵);
+  拖拽状态.最小X = Number(滑块组[0].滑块.value);
+  拖拽状态.最小Y = Number(滑块组[1].滑块.value);
+}
+
+function 同步坐标轴Shift状态(图形, 拖拽状态, 滑块组, 按住Shift) {
+  if (!拖拽状态 || 拖拽状态.Shift已按下 === 按住Shift) return;
+
+  重置坐标轴拖拽基准(图形, 拖拽状态, 滑块组);
+  拖拽状态.拖拽方向 = null;
+  拖拽状态.Shift已按下 = 按住Shift;
+}
+
+function 更新viewBox拖拽位置(按住Shift) {
+  if (!viewBox拖拽状态) return;
 
   const 当前点 = viewBox图形.createSVGPoint();
-  当前点.x = 事件.clientX;
-  当前点.y = 事件.clientY;
+  当前点.x = viewBox拖拽状态.指针位置.x;
+  当前点.y = viewBox拖拽状态.指针位置.y;
   const 当前坐标 = 当前点.matrixTransform(viewBox拖拽状态.坐标转换矩阵);
   const 水平位移 = 当前坐标.x - viewBox拖拽状态.起点.x;
   const 垂直位移 = 当前坐标.y - viewBox拖拽状态.起点.y;
-  viewBox滑块组[0].滑块.value = viewBox拖拽状态.最小X - 水平位移;
-  viewBox滑块组[1].滑块.value = viewBox拖拽状态.最小Y - 垂直位移;
+  if (!按住Shift) viewBox拖拽状态.拖拽方向 = null;
+  const 水平拖拽 = viewBox拖拽状态.拖拽方向 === "水平";
+  viewBox滑块组[0].滑块.value =
+    按住Shift && !水平拖拽 ? viewBox拖拽状态.最小X : viewBox拖拽状态.最小X - 水平位移;
+  viewBox滑块组[1].滑块.value =
+    按住Shift && 水平拖拽 ? viewBox拖拽状态.最小Y : viewBox拖拽状态.最小Y - 垂直位移;
   更新viewBox();
+}
+
+viewBox图形.addEventListener("pointermove", (事件) => {
+  if (!viewBox拖拽状态 || 事件.pointerId !== viewBox拖拽状态.指针编号) return;
+
+  同步坐标轴Shift状态(viewBox图形, viewBox拖拽状态, viewBox滑块组, 事件.shiftKey);
+  const 水平移动 = 事件.clientX - viewBox拖拽状态.指针位置.x;
+  const 垂直移动 = 事件.clientY - viewBox拖拽状态.指针位置.y;
+  if (事件.shiftKey && !viewBox拖拽状态.拖拽方向 && (水平移动 !== 0 || 垂直移动 !== 0)) {
+    viewBox拖拽状态.拖拽方向 = Math.abs(水平移动) >= Math.abs(垂直移动) ? "水平" : "垂直";
+  }
+  viewBox拖拽状态.指针位置 = { x: 事件.clientX, y: 事件.clientY };
+  更新viewBox拖拽位置(事件.shiftKey);
 });
 
 function 结束viewBox拖拽(事件) {
@@ -546,7 +583,10 @@ preserveAspectRatio图形.addEventListener("pointerdown", (事件) => {
   preserveAspectRatio拖拽状态 = {
     指针编号: 事件.pointerId,
     起点: 起点.matrixTransform(坐标转换矩阵),
+    指针位置: { x: 事件.clientX, y: 事件.clientY },
     坐标转换矩阵,
+    拖拽方向: null,
+    Shift已按下: 事件.shiftKey,
     最小X: Number(preserveAspectRatio滑块组[0].滑块.value),
     最小Y: Number(preserveAspectRatio滑块组[1].滑块.value),
   };
@@ -555,18 +595,40 @@ preserveAspectRatio图形.addEventListener("pointerdown", (事件) => {
   事件.preventDefault();
 });
 
-preserveAspectRatio图形.addEventListener("pointermove", (事件) => {
-  if (!preserveAspectRatio拖拽状态 || 事件.pointerId !== preserveAspectRatio拖拽状态.指针编号) return;
+function 更新preserveAspectRatio拖拽位置(按住Shift) {
+  if (!preserveAspectRatio拖拽状态) return;
 
   const 当前点 = preserveAspectRatio图形.createSVGPoint();
-  当前点.x = 事件.clientX;
-  当前点.y = 事件.clientY;
+  当前点.x = preserveAspectRatio拖拽状态.指针位置.x;
+  当前点.y = preserveAspectRatio拖拽状态.指针位置.y;
   const 当前坐标 = 当前点.matrixTransform(preserveAspectRatio拖拽状态.坐标转换矩阵);
   const 水平位移 = 当前坐标.x - preserveAspectRatio拖拽状态.起点.x;
   const 垂直位移 = 当前坐标.y - preserveAspectRatio拖拽状态.起点.y;
-  preserveAspectRatio滑块组[0].滑块.value = preserveAspectRatio拖拽状态.最小X - 水平位移;
-  preserveAspectRatio滑块组[1].滑块.value = preserveAspectRatio拖拽状态.最小Y - 垂直位移;
+  if (!按住Shift) preserveAspectRatio拖拽状态.拖拽方向 = null;
+  const 水平拖拽 = preserveAspectRatio拖拽状态.拖拽方向 === "水平";
+  preserveAspectRatio滑块组[0].滑块.value =
+    按住Shift && !水平拖拽 ? preserveAspectRatio拖拽状态.最小X : preserveAspectRatio拖拽状态.最小X - 水平位移;
+  preserveAspectRatio滑块组[1].滑块.value =
+    按住Shift && 水平拖拽 ? preserveAspectRatio拖拽状态.最小Y : preserveAspectRatio拖拽状态.最小Y - 垂直位移;
   更新preserveAspectRatio();
+}
+
+preserveAspectRatio图形.addEventListener("pointermove", (事件) => {
+  if (!preserveAspectRatio拖拽状态 || 事件.pointerId !== preserveAspectRatio拖拽状态.指针编号) return;
+
+  同步坐标轴Shift状态(
+    preserveAspectRatio图形,
+    preserveAspectRatio拖拽状态,
+    preserveAspectRatio滑块组,
+    事件.shiftKey,
+  );
+  const 水平移动 = 事件.clientX - preserveAspectRatio拖拽状态.指针位置.x;
+  const 垂直移动 = 事件.clientY - preserveAspectRatio拖拽状态.指针位置.y;
+  if (事件.shiftKey && !preserveAspectRatio拖拽状态.拖拽方向 && (水平移动 !== 0 || 垂直移动 !== 0)) {
+    preserveAspectRatio拖拽状态.拖拽方向 = Math.abs(水平移动) >= Math.abs(垂直移动) ? "水平" : "垂直";
+  }
+  preserveAspectRatio拖拽状态.指针位置 = { x: 事件.clientX, y: 事件.clientY };
+  更新preserveAspectRatio拖拽位置(事件.shiftKey);
 });
 
 function 结束preserveAspectRatio拖拽(事件) {
@@ -582,6 +644,23 @@ function 结束preserveAspectRatio拖拽(事件) {
 preserveAspectRatio图形.addEventListener("pointerup", 结束preserveAspectRatio拖拽);
 preserveAspectRatio图形.addEventListener("pointercancel", 结束preserveAspectRatio拖拽);
 preserveAspectRatio图形.addEventListener("lostpointercapture", 结束preserveAspectRatio拖拽);
+
+function 切换坐标轴拖拽方向(事件) {
+  if (事件.key !== "Shift") return;
+
+  同步坐标轴Shift状态(viewBox图形, viewBox拖拽状态, viewBox滑块组, 事件.shiftKey);
+  同步坐标轴Shift状态(
+    preserveAspectRatio图形,
+    preserveAspectRatio拖拽状态,
+    preserveAspectRatio滑块组,
+    事件.shiftKey,
+  );
+  更新viewBox拖拽位置(事件.shiftKey);
+  更新preserveAspectRatio拖拽位置(事件.shiftKey);
+}
+
+window.addEventListener("keydown", 切换坐标轴拖拽方向);
+window.addEventListener("keyup", 切换坐标轴拖拽方向);
 preserveAspectRatio关联.addEventListener("change", () => {
   启动preserveAspectRatio过渡(false, true, "宽度");
 });
