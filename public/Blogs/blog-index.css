@@ -167,6 +167,7 @@ body:has(.图像对话框[open], #收藏栏[open], .技术栈对话框[open]) {
 #章节区 a {
   position: relative;
   isolation: isolate;
+  user-select: none;
 }
 
 #章节区 .已激活::before {

@@ -1,3 +1,17 @@
+figure[data-desc="viewBox映射"] {
+  height: 810px;
+}
+
+figure[data-desc*="viewBox"]:has(iframe) {
+  width: 100%;
+}
+
+figure[data-desc*="viewBox"] > iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
 section[class*="控制区"] {
   font-family: "JetBrains Mono", Consolas, "Noto Sans SC", 微软雅黑, sans-serif;
 }
@@ -19,6 +33,10 @@ section[class*="控制区"] {
 
 .截图容器 pre[class*="language-"] {
   background: linear-gradient(90deg, #ffffff0d 0%, #ffffff11 100%) !important;
+}
+
+.preserveAspectRatio演示 pre[class*="language-"] {
+  padding: 10px 16px;
 }
 
 .SVG尺寸演示 {
@@ -254,7 +272,7 @@ section[class*="控制区"] {
   border-radius: 5px;
   color: #a9e9db;
   background: #63c7b212;
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
   transition:
     color 150ms ease,
@@ -285,7 +303,7 @@ section[class*="控制区"] {
   align-items: center;
   gap: 6px;
   color: #8b9aad;
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: 0.04em;
   user-select: none;
   cursor: pointer;
@@ -344,6 +362,10 @@ section[class*="控制区"] {
 
 .viewBox关联项 input:checked ~ span:last-child {
   color: #a9e9db;
+}
+
+.viewBox关联项 input:checked ~ span:last-child .关联SVG文本 {
+  color: lightskyblue;
 }
 
 .viewBox关联项 input:focus-visible + .viewBox关联开关 {
@@ -422,5 +444,223 @@ section[class*="控制区"] {
 
   .viewBox演示 > .截图信息包装器 {
     grid-row: 4;
+  }
+}
+
+.preserveAspectRatio演示 {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  align-items: stretch;
+  box-sizing: border-box;
+}
+
+.preserveAspectRatio演示 pre[class*="language-"] {
+  border-radius: 0;
+}
+
+.preserveAspectRatio控制区 {
+  grid-column: 1 / 5;
+  grid-row: 1;
+  min-width: 0;
+  padding: 10px 16px 6px;
+  display: grid;
+  gap: 18px;
+  border: 1px solid #ffffff1f;
+  background: #202832;
+  box-shadow: 0 4px 12px #0003;
+}
+
+.preserveAspectRatio控制组 {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.preserveAspectRatio控制标签 {
+  color: #babec4;
+  font-size: 14px;
+}
+
+
+
+.preserveAspectRatio选项组 {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+.preserveAspectRatio对齐组 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.preserveAspectRatio选项组 button,
+.preserveAspectRatio对齐组 button {
+  min-width: 0;
+  padding: 7px 6px;
+  border: 1px solid #9cb4c833;
+  color: #9cb4c8;
+  background: #111923;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    background 150ms ease,
+    border-color 150ms ease;
+}
+
+.preserveAspectRatio选项组 button {
+  font-size: 13px;
+}
+
+.preserveAspectRatio选项组 .比较符号 {
+  color: #ffca6a;
+}
+
+.preserveAspectRatio选项组 .比较数值 {
+  color: #63c7b2;
+}
+
+.preserveAspectRatio选项组 button:hover,
+.preserveAspectRatio对齐组 button:hover {
+  border-color: #63c7b277;
+  color: #d9f8ef;
+  background: #63c7b214;
+}
+
+.preserveAspectRatio选项组 button[aria-pressed="true"],
+.preserveAspectRatio对齐组 button[aria-pressed="true"] {
+  border-color: #63c7b299;
+  color: #e6fff9;
+  background: #63c7b22b;
+  box-shadow: inset 0 0 0 1px #63c7b214;
+}
+
+.preserveAspectRatio选项组 button:focus-visible,
+.preserveAspectRatio对齐组 button:focus-visible {
+  outline: 2px solid #9cb4c8;
+  outline-offset: 3px;
+}
+
+.preserveAspectRatio对齐组 button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.preserveAspectRatio状态 {
+  height: 40px;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid #ffffff14;
+  color: #a9e9db;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.preserveAspectRatio演示 > .preserveAspectRatio代码与viewBox区 {
+  grid-column: 5 / 10;
+  grid-row: 1;
+  align-self: stretch;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  justify-content: stretch;
+  align-items: stretch;
+  gap: 0;
+  box-shadow: 0 4px 12px #0003;
+}
+
+.preserveAspectRatio代码与viewBox区 > .SVG代码区,
+.preserveAspectRatio代码与viewBox区 > .code-toolbar {
+  min-width: 0;
+  margin: 0;
+  position: static;
+}
+
+.preserveAspectRatio代码与viewBox区 > .code-toolbar .SVG代码区 {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+.preserveAspectRatio-viewBox控制区 {
+  min-width: 0;
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  border: 1px solid #ffffff1f;
+  background: #202832;
+}
+
+.preserveAspectRatio-viewBox控制区 .viewBox控制标题 {
+  font-size: 14px;
+}
+
+.preserveAspectRatio-viewBox控制区 .SVG尺寸控制项 {
+  grid-template-columns: 52px minmax(0, 1fr) 34px;
+  gap: 8px;
+}
+
+.preserveAspectRatio-viewBox控制区 .SVG尺寸控制项 output {
+  width: 34px;
+  justify-content: flex-start;
+}
+
+.preserveAspectRatio演示 > #preserveAspectRatio图形 {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  justify-self: center;
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  margin: 30px 0;
+  border: 1px solid #9cb4c880;
+  box-sizing: border-box;
+  background: #0d151c;
+}
+
+.preserveAspectRatio演示 > .截图信息包装器 {
+  grid-column: 1 / -1;
+  grid-row: 3;
+}
+
+@container (max-width: 700px) {
+  .preserveAspectRatio演示 > .preserveAspectRatio控制区 {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .preserveAspectRatio演示 > .preserveAspectRatio代码与viewBox区 {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .preserveAspectRatio演示 > #preserveAspectRatio图形 {
+    grid-row: 3;
+  }
+
+  .preserveAspectRatio演示 > .截图信息包装器 {
+    grid-row: 4;
+  }
+}
+
+@container (max-width: 430px) {
+  .preserveAspectRatio控制区,
+  .preserveAspectRatio-viewBox控制区 {
+    padding: 12px;
+  }
+
+  .preserveAspectRatio控制组 {
+    grid-template-columns: 1fr;
+  }
+
+  .preserveAspectRatio对齐组 button {
+    padding: 7px 2px;
+    font-size: 11px;
   }
 }

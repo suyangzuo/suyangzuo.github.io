@@ -408,7 +408,7 @@ function 转换相对路径为绝对路径(根元素, 专题文件路径) {
   });
 
   // 需要处理 href 属性的元素
-  const href元素组 = 根元素.querySelectorAll("a[href], link[href]");
+  const href元素组 = 根元素.querySelectorAll("a[href], link[href], image[href]");
   href元素组.forEach((元素) => {
     const 原路径 = 元素.getAttribute("href");
     转换路径并设置(元素, "href", 原路径, 专题目录URL);
@@ -1121,7 +1121,7 @@ function 更新图像序号() {
     } else if (dataDesc != null && dataDesc.trim() !== "") {
       const 截图描述 = document.createElement("span");
       截图描述.className = "截图描述";
-      截图描述.innerHTML = dataDesc.trim().replace(/(和|与)/g, '<span class="次要" style="margin: 0 4px">$&</span>');
+      截图描述.innerHTML = dataDesc.trim().replace(/(和|与)/g, '<span class="次要" style="margin: 0 2px">$&</span>');
       包装.append(截图描述);
     }
     container.appendChild(包装);
