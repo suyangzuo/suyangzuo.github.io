@@ -4,7 +4,6 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>viewBox → 视口：SVG 坐标映射三维可视化（修复版·含比例过渡·比例锁定角锚定）</title>
-    <script src="https://aisearch-task.bj.bcebos.com/static/three-0.160.0.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -456,7 +455,9 @@
       </div>
     </div>
 
-    <script>
+    <script type="module">
+      import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js";
+
       (function () {
         "use strict";
 

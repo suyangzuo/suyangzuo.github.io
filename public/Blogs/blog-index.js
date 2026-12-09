@@ -40,6 +40,9 @@ if (侧边栏布局 === null) {
 let 专题组 = null;
 let 专题标记组 = null;
 let 技术栈名称 = "经验之谈";
+const 有效技术栈名称组 = Array.from(技术栈组).map((技术栈) =>
+  获取技术栈目录名称(技术栈.getElementsByTagName("p")[0].textContent.trim()),
+);
 let 专题索引记录 = [{ 技术栈: "经验之谈", 专题索引: 0 }];
 
 //需要记录多个技术栈的索引，因此将专题索引记录数组转化为'JSON'格式保存在会话中
@@ -53,6 +56,13 @@ if (localStorage.getItem("页面技术栈") === null) {
   localStorage.setItem("页面技术栈", 技术栈名称);
 } else {
   技术栈名称 = localStorage.getItem("页面技术栈");
+}
+技术栈名称 = 获取有效技术栈名称(技术栈名称);
+localStorage.setItem("页面技术栈", 技术栈名称);
+
+if (!专题索引记录.some((记录) => 记录.技术栈 === 技术栈名称)) {
+  专题索引记录.push({ 技术栈: 技术栈名称, 专题索引: 0 });
+  localStorage.setItem("专题索引记录", JSON.stringify(专题索引记录));
 }
 
 let index = JSON.parse(localStorage.getItem("专题索引记录")).find((记录) => 记录.技术栈 === 技术栈名称).专题索引;
@@ -116,6 +126,18 @@ function 更新网址(技术栈, 专题) {
   window.history.pushState(state, unused, newUrl);
 }
 
+function 获取技术栈目录名称(显示名称) {
+  if (显示名称 === "Web前端原生开发") return "Web前端-原生开发";
+  if (显示名称 === "C#") return "CSharp";
+  if (显示名称 === "ApacheECharts") return "Apache ECharts";
+  return 显示名称;
+}
+
+function 获取有效技术栈名称(名称) {
+  const 目录名称 = 获取技术栈目录名称(名称);
+  return 有效技术栈名称组.includes(目录名称) ? 目录名称 : "经验之谈";
+}
+
 function 从网址获取技术栈和专题() {
   const url = new URL(decodeURI(window.location.href));
   const paramsString = url.searchParams; //返回 url 中的参数对象
@@ -123,10 +145,10 @@ function 从网址获取技术栈和专题() {
   const 包含专题 = paramsString.has("article");
   if (!包含技术栈 || !包含专题) return;
 
-  const 技术栈 = paramsString.get("tech");
+  const 技术栈 = 获取技术栈目录名称(paramsString.get("tech"));
   const 专题 = paramsString.get("article");
-  技术栈名称 = 技术栈;
-  专题名称 = 专题;
+  技术栈名称 = 获取有效技术栈名称(技术栈);
+  专题名称 = 技术栈名称 === 技术栈 ? 专题 : "首页";
   localStorage.setItem("专题", 专题名称);
   localStorage.setItem("页面技术栈", 技术栈名称);
 }
@@ -348,7 +370,8 @@ async function 加载专题JS文件(技术栈名称, 专题名称) {
   const JS文件路径 = `./博客内容/${技术栈名称}/${专题名称}/index.js`;
   try {
     const response = await fetch(JS文件路径);
-    if (response.ok) {
+    const 内容类型 = response.headers.get("Content-Type") || "";
+    if (response.ok && !内容类型.includes("text/html")) {
       // 获取 JS 代码内容
       const 代码内容 = await response.text();
       if (代码内容.trim()) {
@@ -377,7 +400,8 @@ async function 加载专题CSS文件(技术栈名称, 专题名称) {
   const CSS文件路径 = `./博客内容/${技术栈名称}/${专题名称}/index.css`;
   try {
     const response = await fetch(CSS文件路径);
-    if (response.ok) {
+    const 内容类型 = response.headers.get("Content-Type") || "";
+    if (response.ok && !内容类型.includes("text/html")) {
       const 样式元素 = document.createElement("link");
       样式元素.rel = "stylesheet";
       样式元素.type = "text/css";
@@ -539,15 +563,8 @@ async function 设置内容(是否初次加载 = false) {
 
 function 点选技术栈(event) {
   const 技术栈 = event.currentTarget;
-  技术栈名称 = 技术栈.getElementsByTagName("p")[0].textContent.trim();
+  技术栈名称 = 获取技术栈目录名称(技术栈.getElementsByTagName("p")[0].textContent.trim());
   console.log(技术栈名称);
-  if (技术栈名称 === "Web前端原生开发") {
-    技术栈名称 = "Web前端-原生开发";
-  } else if (技术栈名称 === "C#") {
-    技术栈名称 = "CSharp";
-  } else if (技术栈名称 === "ApacheECharts") {
-    技术栈名称 = "Apache ECharts";
-  }
   localStorage.setItem("页面技术栈", 技术栈名称);
 
   if (!专题索引记录.some((item) => item.技术栈 === 技术栈名称)) {
