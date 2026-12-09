@@ -1,0 +1,1520 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Canvas 2D · 用户空间 vs 视口空间 · 拖拽与缩放</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background: #0a0c10;
+        font-family: "Google Sans Code", "JetBrains Mono", Consolas, "Noto Sans SC", 微软雅黑, sans-serif;
+        color: #eef5ff;
+        min-height: 100vh;
+        overflow: hidden;
+      }
+
+      .card {
+        background: rgba(18, 22, 28, 0.85);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        box-shadow:
+          0 20px 40px -12px rgba(0, 0, 0, 0.8),
+          0 0 0 1px rgba(0, 255, 255, 0.05) inset;
+        max-width: 1400px;
+        width: 100%;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      h1 {
+        font-weight: 500;
+        font-size: 1.25rem;
+        letter-spacing: -0.02em;
+        color: #eef5ff;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        padding: 8px 12px 0;
+      }
+      .card > h1 > span {
+        background: linear-gradient(135deg, #6fa8ff, #b580ff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-weight: 600;
+      }
+
+      .reset-button {
+        margin-left: 16px;
+        padding: 4px 12px;
+        border: 1px solid rgba(111, 168, 255, 0.5);
+        border-radius: 6px;
+        background: rgba(111, 168, 255, 0.1);
+        color: #b0c6e0;
+        font: inherit;
+        font-size: 0.75rem;
+        cursor: pointer;
+        transition:
+          background 0.2s,
+          border-color 0.2s;
+      }
+      .reset-button:hover {
+        background: rgba(111, 168, 255, 0.2);
+        border-color: #6fa8ff;
+      }
+
+      .user-space-status {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 13px;
+        font-weight: 400;
+        letter-spacing: 0;
+        line-height: 1.5;
+        white-space: nowrap;
+      }
+      .user-space-scale {
+        color: #8a9bb5;
+        font-size: 13px;
+        display: flex;
+        gap: 8px;
+      }
+      .user-space-scale .status-value {
+        display: inline-block;
+        width: 55px;
+        color: #b580ff;
+      }
+      .user-space-offset {
+        color: #8a9bb5;
+        display: flex;
+        gap: 8px;
+      }
+      .offset-coordinates {
+        display: flex;
+        flex-direction: column;
+        width: 74px;
+      }
+      .coordinate-row {
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .user-space-offset .axis-label {
+        color: #b580ff;
+      }
+      .user-space-offset .axis-value {
+        color: #eef5ff;
+      }
+      .user-space-status .neg {
+        color: #8e9fb2;
+      }
+
+      .canvas-container {
+        display: flex;
+        gap: 20px;
+        align-items: stretch;
+        flex: 1;
+        min-height: 0;
+      }
+
+      .canvas-wrapper {
+        flex: 1;
+        overflow: hidden;
+        background: #0b0e14;
+        border: 1px solid rgba(70, 110, 190, 0.35);
+        box-shadow:
+          0 8px 18px -6px #00000050,
+          0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+        position: relative;
+      }
+
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: default;
+      }
+
+      .user-space-label {
+        position: absolute;
+        top: 16px;
+        right: 20px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: #b580ff;
+        background: rgba(18, 22, 28, 0.75);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        padding: 6px 16px;
+        border-radius: 30px;
+        border: 1px solid rgba(180, 130, 255, 0.4);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        letter-spacing: 0.5px;
+        z-index: 10;
+        pointer-events: none;
+      }
+
+      .rotation-control {
+        position: absolute;
+        top: 66px;
+        right: 30px;
+        z-index: 11;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        color: #d4b0ff;
+        font-size: 0.75rem;
+        user-select: none;
+      }
+      .rotation-dial {
+        position: relative;
+        width: 72px;
+        height: 72px;
+        border: 2px solid rgba(180, 130, 255, 0.75);
+        border-radius: 50%;
+        background: rgba(18, 22, 28, 0.85);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        cursor: grab;
+        touch-action: none;
+        backdrop-filter: blur(10px);
+      }
+      .rotation-dial:active {
+        cursor: grabbing;
+      }
+      .rotation-indicator {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        translate: 0 -50%;
+        width: 29px;
+        height: 2px;
+        background: #7557b0;
+        transform-origin: left center;
+        pointer-events: none;
+      }
+      .rotation-handle {
+        position: absolute;
+        right: -5px;
+        top: 50%;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #d4b0ff;
+        box-shadow: 0 0 8px #b580ff80;
+        transform: translateY(-50%);
+      }
+      .rotation-center {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #d4b0ff;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+      }
+
+      .view-options {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .image-position-picker {
+        position: relative;
+        display: grid;
+        gap: 0;
+        grid-template-columns: repeat(2, 18px);
+        grid-template-rows: repeat(2, 18px);
+      }
+      .image-position-picker .view-option {
+        width: 18px;
+        height: 18px;
+        align-items: center;
+      }
+      .image-position-picker .option-icon {
+        width: 18px;
+        height: 18px;
+      }
+      .image-position-picker .position-center {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        z-index: 2;
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        background: #0f141c;
+        transform: translate(-50%, -50%);
+      }
+      .image-position-picker .position-center .option-icon {
+        width: 15px;
+        height: 15px;
+      }
+      .view-option {
+        position: relative;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        color: #6e7f92;
+        cursor: pointer;
+      }
+      .view-option input {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        appearance: none;
+        -webkit-appearance: none;
+        opacity: 0;
+        cursor: pointer;
+      }
+      .option-icon {
+        display: block;
+        width: 28px;
+        height: 28px;
+        pointer-events: none;
+      }
+      .view-option input:checked + .option-icon {
+        color: #d4b0ff;
+        filter: drop-shadow(0 0 5px #b580ff60);
+      }
+      .image-position-picker .view-option input:checked + .option-icon {
+        stroke-width: 2.2;
+      }
+      .view-option:hover input:not(:checked) + .option-icon {
+        color: #a58cc9;
+      }
+      .view-option input:focus-visible + .option-icon {
+        outline: 1px solid #b580ff;
+        outline-offset: 2px;
+        border-radius: 4px;
+      }
+
+      .svg-code-panel {
+        position: absolute;
+        left: 12px;
+        bottom: 12px;
+        z-index: 10;
+        background: #0f141ca0;
+        backdrop-filter: blur(10px);
+        border-radius: 12px;
+        padding: 8px 12px;
+        border: 1px solid #2a354a;
+        font-size: 0.8rem;
+        color: #9db1d0;
+        line-height: 1.7;
+        overflow-x: auto;
+        text-align: left;
+        width: 280px;
+      }
+      .svg-code-panel .line {
+        display: block;
+        padding-left: 0;
+      }
+      .svg-code-panel .indent-1 {
+        padding-left: 2ch;
+      }
+      .svg-code-panel .tag {
+        color: #6fa8ff;
+      }
+      .svg-code-panel .attr {
+        color: #b0c6e0;
+      }
+      .svg-code-panel .value {
+        color: #ffb347;
+      }
+      .svg-code-panel .quote {
+        color: #8a9bb5;
+      }
+
+      @media (max-width: 900px) {
+        .canvas-container {
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>
+        <svg
+          style="margin-right: 24px"
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="#6fa8ff"
+          stroke-width="1.5"
+        >
+          <rect x="3" y="3" width="18" height="18" rx="4" stroke="currentColor" />
+          <path d="M3 9h18M9 3v18" stroke="currentColor" stroke-width="1.2" />
+        </svg>
+        <span>用户空间</span
+        ><span
+          class="次要"
+          style="color: slategrey; background: none; -webkit-text-fill-color: slategray; margin: 0 0.5ch"
+          >和</span
+        ><span>视口空间</span>
+        <button class="reset-button" id="resetButton" type="button">重置</button>
+        <div class="user-space-status">
+          <span class="user-space-scale"
+            ><span>用户空间缩放</span><span class="status-value" id="scaleVal">1.00</span></span
+          >
+          <span class="user-space-offset">
+            <span style="align-content: center">用户空间平移</span
+            ><span class="offset-coordinates">
+              <span class="coordinate-row"
+                ><span class="axis-label">X：</span><span class="axis-value" id="offsetXVal">0</span></span
+              >
+              <span class="coordinate-row"
+                ><span class="axis-label">Y：</span><span class="axis-value" id="offsetYVal">0</span></span
+              >
+            </span>
+          </span>
+        </div>
+      </h1>
+
+      <div class="canvas-container">
+        <div class="canvas-wrapper" id="canvasWrapper">
+          <canvas id="mainCanvas"></canvas>
+          <div class="user-space-label">用户空间</div>
+          <div class="rotation-control">
+            <div
+              class="rotation-dial"
+              id="rotationDial"
+              role="slider"
+              aria-label="内容 transform 旋转角度"
+              aria-valuemin="0"
+              aria-valuemax="359"
+              aria-valuenow="0"
+              tabindex="0"
+            >
+              <span class="rotation-indicator" id="rotationIndicator">
+                <span class="rotation-handle"></span>
+              </span>
+              <span class="rotation-center"></span>
+            </div>
+            <span id="rotVal">0°</span>
+            <div class="view-options">
+              <div class="image-position-picker" role="radiogroup" aria-label="图像在用户空间中的位置">
+                <label class="view-option" title="图像右下角对齐用户空间原点">
+                  <input type="radio" name="imagePosition" value="top-left" aria-label="图像位于用户空间左上方" />
+                  <svg class="option-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.2">
+                    <rect x="2" y="2" width="16" height="16" />
+                    <circle cx="2" cy="2" r="2" fill="currentColor" stroke="none" />
+                  </svg>
+                </label>
+                <label class="view-option" title="图像左下角对齐用户空间原点">
+                  <input type="radio" name="imagePosition" value="top-right" aria-label="图像位于用户空间右上方" />
+                  <svg class="option-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.2">
+                    <rect x="0" y="2" width="16" height="16" />
+                    <circle cx="16" cy="2" r="2" fill="currentColor" stroke="none" />
+                  </svg>
+                </label>
+                <label class="view-option" title="图像右上角对齐用户空间原点">
+                  <input type="radio" name="imagePosition" value="bottom-left" aria-label="图像位于用户空间左下方" />
+                  <svg class="option-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.2">
+                    <rect x="2" y="0" width="16" height="16" />
+                    <circle cx="2" cy="16" r="2" fill="currentColor" stroke="none" />
+                  </svg>
+                </label>
+                <label class="view-option" title="图像左上角对齐用户空间原点">
+                  <input type="radio" name="imagePosition" value="bottom-right" aria-label="图像位于用户空间右下方" />
+                  <svg class="option-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.2">
+                    <rect x="0" y="0" width="16" height="16" />
+                    <circle cx="16" cy="16" r="2" fill="currentColor" stroke="none" />
+                  </svg>
+                </label>
+                <label class="view-option position-center" title="图像中心对齐用户空间原点">
+                  <input type="radio" name="imagePosition" value="center" aria-label="图像中心位于用户空间原点" />
+                  <svg class="option-icon" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.2">
+                    <rect x="1.5" y="1.5" width="12" height="12" />
+                    <circle cx="7.5" cy="7.5" r="1.5" fill="currentColor" stroke="none" />
+                  </svg>
+                </label>
+              </div>
+              <label class="view-option" title="匹配SVG比例">
+                <input type="checkbox" id="aspectToggle" aria-label="匹配SVG比例" />
+                <svg class="option-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <rect x="3" y="4" width="12" height="9" rx="1" />
+                  <rect x="9" y="11" width="12" height="9" rx="1" />
+                  <path d="M6 16v3m12-16v3M6 19h3m9-16h3" />
+                </svg>
+              </label>
+            </div>
+          </div>
+          <div class="svg-code-panel" id="svgCodePanel">
+            <span class="line"><span class="tag">&lt;svg</span></span>
+            <span class="line indent-1"
+              ><span class="attr">width</span><span class="quote">="</span><span class="value" id="codeWidth">350</span
+              ><span class="quote">"</span></span
+            >
+            <span class="line indent-1"
+              ><span class="attr">height</span><span class="quote">="</span
+              ><span class="value" id="codeHeight">250</span><span class="quote">"</span></span
+            >
+            <span class="line indent-1"
+              ><span class="attr">viewBox</span><span class="quote">="</span
+              ><span class="value" id="codeViewBox">0 0 400 400</span><span class="quote">"</span></span
+            >
+            <span class="line"><span class="tag">&gt;</span></span>
+            <span class="line"><span class="tag">&lt;/svg&gt;</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const canvas = document.getElementById("mainCanvas");
+        const wrapper = document.getElementById("canvasWrapper");
+        const ctx = canvas.getContext("2d");
+        const imagePositionInputs = document.querySelectorAll('input[name="imagePosition"]');
+        const aspectToggle = document.getElementById("aspectToggle");
+        let imagePosition = null;
+        let displayedImageOrigin = null;
+        let imagePositionAnimationFrame = null;
+        const exampleImage = new Image();
+        exampleImage.src = "./Images/二维示例图.png";
+        exampleImage.addEventListener("load", draw);
+
+        const initialParams = Object.freeze({
+          rotation: 0,
+          scale: 1.0,
+          offsetX: 0,
+          offsetY: 0,
+          vbMinX: 0,
+          vbMinY: 0,
+          vbWidth: 400,
+          vbHeight: 400,
+          vpWidth: 350,
+          vpHeight: 250,
+          vpOffsetX: 0,
+          vpOffsetY: 0,
+        });
+        let params = { ...initialParams };
+        let resetAnimationFrame = null;
+        let aspectAnimationFrame = null;
+
+        let canvasW = 0,
+          canvasH = 0;
+
+        function resizeCanvas() {
+          const rect = wrapper.getBoundingClientRect();
+          canvasW = rect.width;
+          canvasH = rect.height;
+          const dpr = Math.min(window.devicePixelRatio, 2);
+          canvas.width = canvasW * dpr;
+          canvas.height = canvasH * dpr;
+          /* canvas.style.width = canvasW + "px";
+          canvas.style.height = canvasH + "px"; */
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          params.vpOffsetX = 0;
+          params.vpOffsetY = 0;
+          draw();
+        }
+
+        function screenToCanvas(clientX, clientY) {
+          const rect = canvas.getBoundingClientRect();
+          return { x: clientX - rect.left, y: clientY - rect.top };
+        }
+
+        function canvasToUserSpace(cx, cy) {
+          const centerX = canvasW / 2;
+          const centerY = canvasH / 2;
+          const x = cx - centerX - params.offsetX;
+          const y = cy - centerY - params.offsetY;
+          const angle = (-params.rotation * Math.PI) / 180;
+          const cos = Math.cos(angle);
+          const sin = Math.sin(angle);
+          const rx = x * cos - y * sin;
+          const ry = x * sin + y * cos;
+          return { x: rx / params.scale, y: ry / params.scale };
+        }
+
+        function canvasToViewBoxSpace(cx, cy) {
+          return {
+            x: (cx - canvasW / 2) / params.scale,
+            y: (cy - canvasH / 2) / params.scale,
+          };
+        }
+
+        // ========== 用户空间网格与刻度 ==========
+        function drawGrid() {
+          const gridSpacing = 50;
+          const tickInterval = 100;
+
+          const corners = [
+            canvasToUserSpace(0, 0),
+            canvasToUserSpace(canvasW, 0),
+            canvasToUserSpace(0, canvasH),
+            canvasToUserSpace(canvasW, canvasH),
+          ];
+          let minUx = Math.min(...corners.map((c) => c.x));
+          let maxUx = Math.max(...corners.map((c) => c.x));
+          let minUy = Math.min(...corners.map((c) => c.y));
+          let maxUy = Math.max(...corners.map((c) => c.y));
+
+          const margin = gridSpacing * 2;
+          minUx = Math.floor((minUx - margin) / gridSpacing) * gridSpacing;
+          maxUx = Math.ceil((maxUx + margin) / gridSpacing) * gridSpacing;
+          minUy = Math.floor((minUy - margin) / gridSpacing) * gridSpacing;
+          maxUy = Math.ceil((maxUy + margin) / gridSpacing) * gridSpacing;
+
+          const maxLines = 200;
+          if ((maxUx - minUx) / gridSpacing > maxLines || (maxUy - minUy) / gridSpacing > maxLines) return;
+
+          ctx.save();
+          ctx.translate(canvasW / 2 + params.offsetX, canvasH / 2 + params.offsetY);
+          ctx.rotate((params.rotation * Math.PI) / 180);
+          ctx.scale(params.scale, params.scale);
+
+          ctx.strokeStyle = "#1e2a3a";
+          ctx.lineWidth = 1 / params.scale;
+          ctx.beginPath();
+          for (let ux = minUx; ux <= maxUx; ux += gridSpacing) {
+            ctx.moveTo(ux, minUy);
+            ctx.lineTo(ux, maxUy);
+          }
+          for (let uy = minUy; uy <= maxUy; uy += gridSpacing) {
+            ctx.moveTo(minUx, uy);
+            ctx.lineTo(maxUx, uy);
+          }
+          ctx.stroke();
+
+          ctx.strokeStyle = "#b580ff";
+          ctx.lineWidth = 1.5 / params.scale;
+          ctx.beginPath();
+          ctx.moveTo(minUx, 0);
+          ctx.lineTo(maxUx, 0);
+          ctx.moveTo(0, minUy);
+          ctx.lineTo(0, maxUy);
+          ctx.stroke();
+
+          const tickLen = 6 / params.scale;
+          const fontSize = 11 / params.scale;
+          ctx.font = `400 ${fontSize}px "Google Sans Code", "JetBrains Mono", Consolas, "Noto Sans SC", 微软雅黑, sans-serif`;
+          ctx.strokeStyle = "#b580ff";
+          ctx.lineWidth = 1 / params.scale;
+
+          ctx.textAlign = "center";
+          ctx.textBaseline = "bottom";
+          for (let ux = Math.ceil(minUx / tickInterval) * tickInterval; ux <= maxUx; ux += tickInterval) {
+            if (ux === 0) continue;
+            ctx.beginPath();
+            ctx.moveTo(ux, -tickLen);
+            ctx.lineTo(ux, 0);
+            ctx.stroke();
+            ctx.fillStyle = "#d4b0ff";
+            ctx.fillText(ux.toString(), ux, -tickLen - 2 / params.scale);
+          }
+
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          for (let uy = Math.ceil(minUy / tickInterval) * tickInterval; uy <= maxUy; uy += tickInterval) {
+            if (uy === 0) continue;
+            ctx.beginPath();
+            ctx.moveTo(-tickLen, uy);
+            ctx.lineTo(0, uy);
+            ctx.stroke();
+            ctx.fillStyle = "#d4b0ff";
+            ctx.fillText(uy.toString(), -tickLen - 2 / params.scale, uy);
+          }
+
+          ctx.fillStyle = "#b580ff";
+          ctx.beginPath();
+          ctx.arc(0, 0, 6 / params.scale, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.restore();
+        }
+
+        function drawUserOriginLabel() {
+          ctx.save();
+          ctx.translate(canvasW / 2 + params.offsetX, canvasH / 2 + params.offsetY);
+          ctx.rotate((params.rotation * Math.PI) / 180);
+          ctx.scale(params.scale, params.scale);
+
+          const fontSize = 13 / params.scale;
+          ctx.font = `500 ${fontSize}px "Google Sans Code", "JetBrains Mono", Consolas, "Noto Sans SC", 微软雅黑, sans-serif`;
+          ctx.textAlign = "left";
+          ctx.textBaseline = "top";
+
+          const offset = 8 / params.scale;
+          let ox = offset;
+          const oy = offset;
+
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText("0", ox, oy);
+          ox += ctx.measureText("0").width;
+
+          ctx.fillStyle = "#aaaaaa";
+          ctx.fillText(",", ox, oy);
+          ox += ctx.measureText(",").width;
+          ox += 2 / params.scale;
+
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText("0", ox, oy);
+
+          ctx.restore();
+        }
+
+        function canDrawExampleImage() {
+          return imagePosition !== null && exampleImage.complete && exampleImage.naturalWidth > 0;
+        }
+
+        function getImageOriginForPosition(position) {
+          const width = exampleImage.naturalWidth;
+          const height = exampleImage.naturalHeight;
+          if (position === "top-left") return { x: -width, y: -height };
+          if (position === "top-right") return { x: 0, y: -height };
+          if (position === "bottom-left") return { x: -width, y: 0 };
+          if (position === "bottom-right") return { x: 0, y: 0 };
+          return { x: -width / 2, y: -height / 2 };
+        }
+
+        function getImageOrigin() {
+          return displayedImageOrigin ?? getImageOriginForPosition(imagePosition);
+        }
+
+        function drawUserImage() {
+          if (!canDrawExampleImage()) return;
+          ctx.save();
+          ctx.translate(canvasW / 2 + params.offsetX, canvasH / 2 + params.offsetY);
+          ctx.rotate((params.rotation * Math.PI) / 180);
+          ctx.scale(params.scale, params.scale);
+          const origin = getImageOrigin();
+          ctx.globalAlpha = 0.5;
+          ctx.drawImage(exampleImage, origin.x, origin.y);
+          ctx.restore();
+        }
+
+        function drawViewportImage(vpX, vpY, vpW, vpH) {
+          if (!canDrawExampleImage()) return;
+          const scale = Math.min(vpW / params.vbWidth, vpH / params.vbHeight);
+          const contentWidth = params.vbWidth * scale;
+          const contentHeight = params.vbHeight * scale;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(vpX, vpY, vpW, vpH);
+          ctx.clip();
+          ctx.translate(vpX + (vpW - contentWidth) / 2, vpY + (vpH - contentHeight) / 2);
+          ctx.scale(scale, scale);
+          ctx.translate(-params.vbMinX, -params.vbMinY);
+          ctx.translate(params.offsetX / params.scale, params.offsetY / params.scale);
+          ctx.rotate((params.rotation * Math.PI) / 180);
+          const origin = getImageOrigin();
+          ctx.globalAlpha = 0.5;
+          ctx.drawImage(exampleImage, origin.x, origin.y);
+          ctx.restore();
+        }
+
+        function drawViewBox() {
+          ctx.save();
+          ctx.translate(canvasW / 2, canvasH / 2);
+          ctx.scale(params.scale, params.scale);
+
+          const x = params.vbMinX;
+          const y = params.vbMinY;
+          const w = params.vbWidth;
+          const h = params.vbHeight;
+
+          ctx.fillStyle = "rgba(255, 179, 71, 0.04)";
+          ctx.fillRect(x, y, w, h);
+
+          ctx.strokeStyle = "#ffb347";
+          ctx.lineWidth = 1.5 / params.scale;
+          ctx.setLineDash([8 / params.scale, 6 / params.scale]);
+          ctx.strokeRect(x, y, w, h);
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = "#ffb347";
+          ctx.beginPath();
+          ctx.arc(x, y, 5 / params.scale, 0, Math.PI * 2);
+          ctx.fill();
+
+          const baseFontSize = 14 / params.scale;
+          let fontSize = baseFontSize;
+          const maxW = w * 0.9;
+          const maxH = h * 0.9;
+          const estimatedTextWidth = fontSize * 0.6 * 7;
+          const estimatedTextHeight = fontSize * 1.2;
+          if (estimatedTextWidth > maxW || estimatedTextHeight > maxH) {
+            const shrinkW = estimatedTextWidth > maxW ? maxW / estimatedTextWidth : 1;
+            const shrinkH = estimatedTextHeight > maxH ? maxH / estimatedTextHeight : 1;
+            fontSize = Math.max(0.5, fontSize * Math.min(shrinkW, shrinkH));
+          }
+
+          ctx.font = `500 ${fontSize}px "Google Sans Code", "JetBrains Mono", Consolas, "Noto Sans SC", 微软雅黑, sans-serif`;
+          ctx.fillStyle = "#ffb347";
+          ctx.textAlign = "right";
+          ctx.textBaseline = "bottom";
+          const margin = 8 / params.scale;
+          ctx.fillText("viewBox", x + w - margin, y + h - margin);
+
+          const originFontSize = 13 / params.scale;
+          ctx.font = `500 ${originFontSize}px "Google Sans Code", "JetBrains Mono", Consolas, "Noto Sans SC", 微软雅黑, sans-serif`;
+          ctx.textAlign = "left";
+          ctx.textBaseline = "top";
+          let ox = x + margin;
+          const oy = y + margin;
+
+          const minXStr = params.vbMinX.toString();
+          let charX = ox;
+          for (const ch of minXStr) {
+            ctx.fillStyle = ch === "-" ? "silver" : "#ffffff";
+            ctx.fillText(ch, charX, oy);
+            charX += ctx.measureText(ch).width;
+          }
+          ox = charX;
+
+          ctx.fillStyle = "#aaaaaa";
+          ctx.fillText(",", ox, oy);
+          ox += ctx.measureText(",").width;
+          ox += 2 / params.scale;
+
+          const minYStr = params.vbMinY.toString();
+          charX = ox;
+          for (const ch of minYStr) {
+            ctx.fillStyle = ch === "-" ? "silver" : "#ffffff";
+            ctx.fillText(ch, charX, oy);
+            charX += ctx.measureText(ch).width;
+          }
+
+          ctx.restore();
+        }
+
+        function drawViewport() {
+          const vpX = params.vpOffsetX + canvasW / 2;
+          const vpY = params.vpOffsetY + canvasH / 2;
+          const vpW = params.vpWidth;
+          const vpH = params.vpHeight;
+
+          ctx.fillStyle = "rgba(61, 126, 255, 0.3)";
+          ctx.fillRect(vpX, vpY, vpW, vpH);
+          drawViewportImage(vpX, vpY, vpW, vpH);
+
+          ctx.strokeStyle = "#3d7eff";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(vpX, vpY, vpW, vpH);
+
+          ctx.fillStyle = "#3d7eff";
+          ctx.beginPath();
+          ctx.arc(vpX, vpY, 5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = "#5a9fff";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(vpX, vpY);
+          ctx.lineTo(vpX + vpW, vpY);
+          ctx.moveTo(vpX, vpY);
+          ctx.lineTo(vpX, vpY + vpH);
+          ctx.stroke();
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(vpX, vpY, vpW, vpH);
+          ctx.clip();
+
+          const tickLen = 6;
+          const tickInterval = 50;
+
+          ctx.strokeStyle = "#5a9fff";
+          ctx.lineWidth = 1;
+          ctx.font = '12px "Google Sans Code", "JetBrains Mono", Consolas, "Noto Sans SC", 微软雅黑, sans-serif';
+
+          ctx.textAlign = "center";
+          ctx.textBaseline = "top";
+          ctx.fillStyle = "#8ab4ff";
+          for (let xVal = tickInterval; xVal <= vpW; xVal += tickInterval) {
+            const tx = vpX + xVal;
+            ctx.beginPath();
+            ctx.moveTo(tx, vpY);
+            ctx.lineTo(tx, vpY + tickLen);
+            ctx.stroke();
+            ctx.fillText(xVal.toString(), tx, vpY + tickLen + 2);
+          }
+
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = "#8ab4ff";
+          for (let yVal = tickInterval; yVal <= vpH; yVal += tickInterval) {
+            const ty = vpY + yVal;
+            ctx.beginPath();
+            ctx.moveTo(vpX, ty);
+            ctx.lineTo(vpX + tickLen, ty);
+            ctx.stroke();
+            ctx.fillText(yVal.toString(), vpX + tickLen + 4, ty);
+          }
+
+          ctx.restore();
+
+          ctx.font = '500 13px "Google Sans Code", "JetBrains Mono", Consolas, "Noto Sans SC", 微软雅黑, sans-serif';
+          ctx.textAlign = "left";
+          ctx.textBaseline = "top";
+          let ox = vpX + 8;
+          const oy = vpY + 8;
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText("0", ox, oy);
+          ox += ctx.measureText("0").width;
+
+          ctx.fillStyle = "#aaaaaa";
+          ctx.fillText(",", ox, oy);
+          ox += ctx.measureText(",").width;
+          ox += 2;
+
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText("0", ox, oy);
+
+          const vpFontSize = 14;
+          ctx.font = `500 ${vpFontSize}px "Google Sans Code", "JetBrains Mono", Consolas, "Noto Sans SC", 微软雅黑, sans-serif`;
+          ctx.fillStyle = "lightskyblue";
+          ctx.textAlign = "right";
+          ctx.textBaseline = "bottom";
+          ctx.fillText("视口空间", vpX + vpW - 8, vpY + vpH - 8);
+        }
+
+        function draw() {
+          ctx.clearRect(0, 0, canvasW, canvasH);
+          ctx.fillStyle = "#0b0e14";
+          ctx.fillRect(0, 0, canvasW, canvasH);
+
+          drawGrid();
+          drawUserOriginLabel();
+          drawUserImage();
+          drawViewBox();
+          drawViewport();
+        }
+
+        // ---------- 命中测试 ----------
+        function isPointInRect(px, py, rx, ry, rw, rh, tolerance = 0) {
+          return px >= rx - tolerance && px <= rx + rw + tolerance && py >= ry - tolerance && py <= ry + rh + tolerance;
+        }
+
+        function getResizeCorner(px, py, rx, ry, rw, rh, tolerance = 8) {
+          const corners = [
+            { name: "tl", x: rx, y: ry },
+            { name: "tr", x: rx + rw, y: ry },
+            { name: "bl", x: rx, y: ry + rh },
+            { name: "br", x: rx + rw, y: ry + rh },
+          ];
+          for (const c of corners) {
+            if (Math.abs(px - c.x) <= tolerance && Math.abs(py - c.y) <= tolerance) return c.name;
+          }
+          return null;
+        }
+
+        function getResizeEdge(px, py, rx, ry, rw, rh, tolerance = 8) {
+          const inXRange = px >= rx - tolerance && px <= rx + rw + tolerance;
+          const inYRange = py >= ry - tolerance && py <= ry + rh + tolerance;
+          if (!inXRange || !inYRange) return null;
+          if (Math.abs(py - ry) <= tolerance && px > rx + tolerance && px < rx + rw - tolerance) return "top";
+          if (Math.abs(py - (ry + rh)) <= tolerance && px > rx + tolerance && px < rx + rw - tolerance) return "bottom";
+          if (Math.abs(px - rx) <= tolerance && py > ry + tolerance && py < ry + rh - tolerance) return "left";
+          if (Math.abs(px - (rx + rw)) <= tolerance && py > ry + tolerance && py < ry + rh - tolerance) return "right";
+          return null;
+        }
+
+        function constrainCornerSize(width, height, limits, aspectRatio, widthDriven) {
+          if (aspectRatio === null) {
+            return {
+              width: Math.max(limits.minWidth, Math.min(limits.maxWidth, width)),
+              height: Math.max(limits.minHeight, Math.min(limits.maxHeight, height)),
+            };
+          }
+
+          const minHeight = Math.max(limits.minHeight, limits.minWidth / aspectRatio);
+          const maxHeight = Math.min(limits.maxHeight, limits.maxWidth / aspectRatio);
+          if (minHeight > maxHeight) return null;
+
+          const targetHeight = widthDriven ? width / aspectRatio : height;
+          const constrainedHeight = Math.max(minHeight, Math.min(maxHeight, targetHeight));
+          return { width: constrainedHeight * aspectRatio, height: constrainedHeight };
+        }
+
+        function getResizedCorner(startWidth, startHeight, dx, dy, corner, limits, keepAspect, requiredAspect = null) {
+          const horizontalDirection = corner === "tl" || corner === "bl" ? -1 : 1;
+          const verticalDirection = corner === "tl" || corner === "tr" ? -1 : 1;
+          const width = startWidth + dx * horizontalDirection;
+          const height = startHeight + dy * verticalDirection;
+          const widthDriven = Math.abs(width - startWidth) / startWidth >= Math.abs(height - startHeight) / startHeight;
+          const aspectRatio = requiredAspect ?? (keepAspect ? startWidth / startHeight : null);
+          return constrainCornerSize(width, height, limits, aspectRatio, widthDriven);
+        }
+
+        let activeDrag = null;
+        let dragType = null;
+        let dragCorner = null;
+        let dragEdge = null;
+        let dragStart = { x: 0, y: 0 };
+        let dragStartUser = { x: 0, y: 0 };
+        let startParams = {};
+        let lastPointerPosition = null;
+
+        canvas.addEventListener("mousedown", (e) => {
+          cancelResetAnimation();
+          cancelAspectAnimation();
+          lastPointerPosition = { clientX: e.clientX, clientY: e.clientY };
+          const canvasPos = screenToCanvas(e.clientX, e.clientY);
+          const viewBoxPos = canvasToViewBoxSpace(canvasPos.x, canvasPos.y);
+          const px = canvasPos.x,
+            py = canvasPos.y;
+          const ux = viewBoxPos.x,
+            uy = viewBoxPos.y;
+
+          const vpX = params.vpOffsetX + canvasW / 2;
+          const vpY = params.vpOffsetY + canvasH / 2;
+          const vpRect = { x: vpX, y: vpY, w: params.vpWidth, h: params.vpHeight };
+          const vbRect = { x: params.vbMinX, y: params.vbMinY, w: params.vbWidth, h: params.vbHeight };
+
+          let corner = getResizeCorner(px, py, vpRect.x, vpRect.y, vpRect.w, vpRect.h, 8);
+          if (corner) {
+            activeDrag = "viewport";
+            dragType = "resize";
+            dragCorner = corner;
+            dragEdge = null;
+            dragStart = { x: px, y: py };
+            startParams = { ...params };
+            e.preventDefault();
+            return;
+          }
+          let edge = getResizeEdge(px, py, vpRect.x, vpRect.y, vpRect.w, vpRect.h, 8);
+          if (edge) {
+            activeDrag = "viewport";
+            dragType = "resize";
+            dragCorner = null;
+            dragEdge = edge;
+            dragStart = { x: px, y: py };
+            startParams = { ...params };
+            e.preventDefault();
+            return;
+          }
+          if (isPointInRect(px, py, vpRect.x, vpRect.y, vpRect.w, vpRect.h, 0)) {
+            activeDrag = "viewport";
+            dragType = "move";
+            dragStart = { x: px, y: py };
+            startParams = { ...params };
+            e.preventDefault();
+            return;
+          }
+
+          corner = getResizeCorner(ux, uy, vbRect.x, vbRect.y, vbRect.w, vbRect.h, 8 / params.scale);
+          if (corner) {
+            activeDrag = "viewbox";
+            dragType = "resize";
+            dragCorner = corner;
+            dragEdge = null;
+            dragStart = { x: px, y: py };
+            dragStartUser = { x: ux, y: uy };
+            startParams = { ...params };
+            e.preventDefault();
+            return;
+          }
+          edge = getResizeEdge(ux, uy, vbRect.x, vbRect.y, vbRect.w, vbRect.h, 8 / params.scale);
+          if (edge) {
+            activeDrag = "viewbox";
+            dragType = "resize";
+            dragCorner = null;
+            dragEdge = edge;
+            dragStart = { x: px, y: py };
+            dragStartUser = { x: ux, y: uy };
+            startParams = { ...params };
+            e.preventDefault();
+            return;
+          }
+          if (isPointInRect(ux, uy, vbRect.x, vbRect.y, vbRect.w, vbRect.h, 0)) {
+            activeDrag = "viewbox";
+            dragType = "move";
+            dragStart = { x: px, y: py };
+            dragStartUser = { x: ux, y: uy };
+            startParams = { ...params };
+            e.preventDefault();
+            return;
+          }
+
+          activeDrag = "user";
+          dragType = "move";
+          dragStart = { x: px, y: py };
+          startParams = { ...params };
+          e.preventDefault();
+        });
+
+        window.addEventListener("mousemove", (e) => {
+          if (!activeDrag) {
+            const rect = canvas.getBoundingClientRect();
+            if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) {
+              canvas.style.cursor = "default";
+              return;
+            }
+            const canvasPos = screenToCanvas(e.clientX, e.clientY);
+            const viewBoxPos = canvasToViewBoxSpace(canvasPos.x, canvasPos.y);
+            const px = canvasPos.x,
+              py = canvasPos.y;
+            const ux = viewBoxPos.x,
+              uy = viewBoxPos.y;
+
+            const vpX = params.vpOffsetX + canvasW / 2;
+            const vpY = params.vpOffsetY + canvasH / 2;
+            const vpRect = { x: vpX, y: vpY, w: params.vpWidth, h: params.vpHeight };
+            const vbRect = { x: params.vbMinX, y: params.vbMinY, w: params.vbWidth, h: params.vbHeight };
+
+            let cursor = "default";
+            let corner = getResizeCorner(px, py, vpRect.x, vpRect.y, vpRect.w, vpRect.h, 8);
+            if (corner) {
+              cursor = corner === "tl" || corner === "br" ? "nwse-resize" : "nesw-resize";
+            } else {
+              let edge = getResizeEdge(px, py, vpRect.x, vpRect.y, vpRect.w, vpRect.h, 8);
+              if (edge) {
+                cursor = edge === "top" || edge === "bottom" ? "ns-resize" : "ew-resize";
+              } else if (isPointInRect(px, py, vpRect.x, vpRect.y, vpRect.w, vpRect.h, 0)) {
+                cursor = "move";
+              } else {
+                corner = getResizeCorner(ux, uy, vbRect.x, vbRect.y, vbRect.w, vbRect.h, 8 / params.scale);
+                if (corner) {
+                  cursor = corner === "tl" || corner === "br" ? "nwse-resize" : "nesw-resize";
+                } else {
+                  edge = getResizeEdge(ux, uy, vbRect.x, vbRect.y, vbRect.w, vbRect.h, 8 / params.scale);
+                  if (edge) {
+                    cursor = edge === "top" || edge === "bottom" ? "ns-resize" : "ew-resize";
+                  } else if (isPointInRect(ux, uy, vbRect.x, vbRect.y, vbRect.w, vbRect.h, 0)) {
+                    cursor = "move";
+                  } else {
+                    cursor = "grab";
+                  }
+                }
+              }
+            }
+            canvas.style.cursor = cursor;
+            return;
+          }
+
+          updateDrag(e);
+        });
+
+        function updateDrag(e, shiftKey = e.shiftKey) {
+          lastPointerPosition = { clientX: e.clientX, clientY: e.clientY };
+          const canvasPos = screenToCanvas(e.clientX, e.clientY);
+          const viewBoxPos = canvasToViewBoxSpace(canvasPos.x, canvasPos.y);
+          const px = canvasPos.x,
+            py = canvasPos.y;
+          const ux = viewBoxPos.x,
+            uy = viewBoxPos.y;
+
+          const dxCanvas = px - dragStart.x;
+          const dyCanvas = py - dragStart.y;
+          const dxUser = ux - dragStartUser.x;
+          const dyUser = uy - dragStartUser.y;
+
+          if (activeDrag === "viewport") {
+            if (dragType === "move") {
+              let newOffX = (startParams.vpOffsetX || 0) + dxCanvas;
+              let newOffY = (startParams.vpOffsetY || 0) + dyCanvas;
+              const snapThreshold = 10;
+              const distX = newOffX - params.offsetX;
+              const distY = newOffY - params.offsetY;
+              if (params.rotation % 90 === 0) {
+                if (Math.abs(distX) < snapThreshold) newOffX = params.offsetX;
+                if (Math.abs(distY) < snapThreshold) newOffY = params.offsetY;
+              } else if (Math.hypot(distX, distY) < snapThreshold) {
+                newOffX = params.offsetX;
+                newOffY = params.offsetY;
+              }
+              params.vpOffsetX = Math.round(newOffX);
+              params.vpOffsetY = Math.round(newOffY);
+            } else if (dragType === "resize") {
+              let newW = startParams.vpWidth;
+              let newH = startParams.vpHeight;
+              let newOffX = startParams.vpOffsetX;
+              let newOffY = startParams.vpOffsetY;
+
+              if (dragCorner) {
+                const size = getResizedCorner(
+                  startParams.vpWidth,
+                  startParams.vpHeight,
+                  dxCanvas,
+                  dyCanvas,
+                  dragCorner,
+                  { minWidth: 100, maxWidth: 500, minHeight: 100, maxHeight: 500 },
+                  shiftKey,
+                );
+                newW = size.width;
+                newH = size.height;
+                if (dragCorner === "tl" || dragCorner === "bl") {
+                  newOffX = startParams.vpOffsetX + (startParams.vpWidth - newW);
+                }
+                if (dragCorner === "tl" || dragCorner === "tr") {
+                  newOffY = startParams.vpOffsetY + (startParams.vpHeight - newH);
+                }
+              } else if (dragEdge) {
+                if (dragEdge === "right") {
+                  newW = Math.max(100, Math.min(500, startParams.vpWidth + dxCanvas));
+                } else if (dragEdge === "left") {
+                  newW = Math.max(100, Math.min(500, startParams.vpWidth - dxCanvas));
+                  newOffX = startParams.vpOffsetX + (startParams.vpWidth - newW);
+                } else if (dragEdge === "bottom") {
+                  newH = Math.max(100, Math.min(500, startParams.vpHeight + dyCanvas));
+                } else if (dragEdge === "top") {
+                  newH = Math.max(100, Math.min(500, startParams.vpHeight - dyCanvas));
+                  newOffY = startParams.vpOffsetY + (startParams.vpHeight - newH);
+                }
+              }
+
+              params.vpWidth = Math.round(newW);
+              params.vpHeight = Math.round(newH);
+              params.vpOffsetX = Math.round(newOffX);
+              params.vpOffsetY = Math.round(newOffY);
+            }
+          } else if (activeDrag === "viewbox") {
+            if (dragType === "move") {
+              let newMinX = (startParams.vbMinX || 0) + dxUser;
+              let newMinY = (startParams.vbMinY || 0) + dyUser;
+              const snapThresholdUser = 10 / params.scale;
+              if (Math.abs(newMinX) < snapThresholdUser) newMinX = 0;
+              if (Math.abs(newMinY) < snapThresholdUser) newMinY = 0;
+              params.vbMinX = Math.round(newMinX);
+              params.vbMinY = Math.round(newMinY);
+            } else if (dragType === "resize") {
+              let newW = startParams.vbWidth;
+              let newH = startParams.vbHeight;
+              let newMinX = startParams.vbMinX;
+              let newMinY = startParams.vbMinY;
+
+              const limits = { minWidth: 25, maxWidth: 3000, minHeight: 25, maxHeight: 3000 };
+              const requiredAspect = aspectToggle.checked ? startParams.vpWidth / startParams.vpHeight : null;
+
+              if (dragCorner) {
+                const size = getResizedCorner(
+                  startParams.vbWidth,
+                  startParams.vbHeight,
+                  dxUser,
+                  dyUser,
+                  dragCorner,
+                  limits,
+                  shiftKey,
+                  requiredAspect,
+                );
+                newW = size.width;
+                newH = size.height;
+                if (dragCorner === "tl" || dragCorner === "bl") {
+                  newMinX = startParams.vbMinX + (startParams.vbWidth - newW);
+                }
+                if (dragCorner === "tl" || dragCorner === "tr") {
+                  newMinY = startParams.vbMinY + (startParams.vbHeight - newH);
+                }
+              } else if (dragEdge) {
+                if (dragEdge === "right") newW = startParams.vbWidth + dxUser;
+                else if (dragEdge === "left") newW = startParams.vbWidth - dxUser;
+                else if (dragEdge === "bottom") newH = startParams.vbHeight + dyUser;
+                else if (dragEdge === "top") newH = startParams.vbHeight - dyUser;
+
+                const widthDriven = dragEdge === "left" || dragEdge === "right";
+                const size = constrainCornerSize(newW, newH, limits, requiredAspect, widthDriven);
+                newW = size.width;
+                newH = size.height;
+                if (dragEdge === "left") newMinX = startParams.vbMinX + (startParams.vbWidth - newW);
+                if (dragEdge === "top") newMinY = startParams.vbMinY + (startParams.vbHeight - newH);
+              }
+
+              params.vbWidth = aspectToggle.checked ? newW : Math.round(newW);
+              params.vbHeight = aspectToggle.checked ? newH : Math.round(newH);
+              params.vbMinX = aspectToggle.checked ? newMinX : Math.round(newMinX);
+              params.vbMinY = aspectToggle.checked ? newMinY : Math.round(newMinY);
+            }
+          } else if (activeDrag === "user") {
+            params.offsetX = Math.round((startParams.offsetX || 0) + dxCanvas);
+            params.offsetY = Math.round((startParams.offsetY || 0) + dyCanvas);
+          }
+
+          updateDisplays();
+          draw();
+        }
+
+        function updateShiftResize(e) {
+          if (e.key !== "Shift" || activeDrag === null || dragType !== "resize" || dragCorner === null) return;
+          if (lastPointerPosition) updateDrag(lastPointerPosition, e.type === "keydown");
+        }
+
+        window.addEventListener("keydown", updateShiftResize);
+        window.addEventListener("keyup", updateShiftResize);
+
+        window.addEventListener("mouseup", () => {
+          if (activeDrag) {
+            activeDrag = null;
+            dragType = null;
+            dragCorner = null;
+            dragEdge = null;
+            canvas.style.cursor = "default";
+          }
+        });
+
+        canvas.addEventListener(
+          "wheel",
+          (e) => {
+            cancelResetAnimation();
+            e.preventDefault();
+            if (e.deltaY === 0) return;
+
+            const minScale = 0.25;
+            const maxScale = 5;
+            const scaleStep = 0.05;
+            const newScale =
+              Math.round(
+                Math.max(minScale, Math.min(maxScale, params.scale + (e.deltaY < 0 ? scaleStep : -scaleStep))) * 100,
+              ) / 100;
+            if (newScale === params.scale) return;
+
+            const canvasPos = screenToCanvas(e.clientX, e.clientY);
+            const dx = canvasPos.x - canvasW / 2 - params.offsetX;
+            const dy = canvasPos.y - canvasH / 2 - params.offsetY;
+            const scaleRatio = newScale / params.scale;
+
+            params.scale = newScale;
+            params.offsetX = Math.round(canvasPos.x - canvasW / 2 - dx * scaleRatio);
+            params.offsetY = Math.round(canvasPos.y - canvasH / 2 - dy * scaleRatio);
+
+            updateDisplays();
+            draw();
+          },
+          { passive: false },
+        );
+
+        const rotationDial = document.getElementById("rotationDial");
+
+        function setRotation(angle, snap = true) {
+          let newRotation = ((Math.round(angle) % 360) + 360) % 360;
+
+          if (snap) {
+            const nearestSnap = Math.round(newRotation / 90) * 90;
+            if (Math.abs(newRotation - nearestSnap) <= 5) newRotation = nearestSnap % 360;
+          }
+
+          params.rotation = newRotation;
+          updateDisplays();
+          draw();
+        }
+
+        function setRotationFromPointer(e) {
+          const rect = rotationDial.getBoundingClientRect();
+          const dx = e.clientX - (rect.left + rect.width / 2);
+          const dy = e.clientY - (rect.top + rect.height / 2);
+          if (dx === 0 && dy === 0) return;
+          setRotation((Math.atan2(dy, dx) * 180) / Math.PI);
+        }
+
+        rotationDial.addEventListener("pointerdown", (e) => {
+          cancelResetAnimation();
+          e.preventDefault();
+          rotationDial.setPointerCapture(e.pointerId);
+          setRotationFromPointer(e);
+        });
+        rotationDial.addEventListener("pointermove", (e) => {
+          if (rotationDial.hasPointerCapture(e.pointerId)) setRotationFromPointer(e);
+        });
+        rotationDial.addEventListener("pointerup", (e) => {
+          if (rotationDial.hasPointerCapture(e.pointerId)) rotationDial.releasePointerCapture(e.pointerId);
+        });
+        rotationDial.addEventListener("keydown", (e) => {
+          let delta = 0;
+          if (e.key === "ArrowRight" || e.key === "ArrowUp") delta = 1;
+          if (e.key === "ArrowLeft" || e.key === "ArrowDown") delta = -1;
+          if (delta === 0) return;
+          cancelResetAnimation();
+          e.preventDefault();
+          setRotation(params.rotation + delta, false);
+        });
+
+        function formatCodeValue(value) {
+          return Number(value.toFixed(2)).toString();
+        }
+
+        function formatValue(val) {
+          const s = val.toString();
+          if (s.startsWith("-")) {
+            return `<span class="neg">-</span>${s.substring(1)}`;
+          }
+          return s;
+        }
+
+        function updateDisplays() {
+          document.getElementById("rotVal").textContent = `${params.rotation}°`;
+          document.getElementById("rotationIndicator").style.transform = `rotate(${params.rotation}deg)`;
+          document.getElementById("rotationDial").setAttribute("aria-valuenow", params.rotation);
+          document.getElementById("scaleVal").textContent = params.scale.toFixed(2);
+          document.getElementById("offsetXVal").innerHTML = formatValue(params.offsetX);
+          document.getElementById("offsetYVal").innerHTML = formatValue(params.offsetY);
+
+          document.getElementById("codeWidth").textContent = formatCodeValue(params.vpWidth);
+          document.getElementById("codeHeight").textContent = formatCodeValue(params.vpHeight);
+          document.getElementById("codeViewBox").textContent = [
+            params.vbMinX,
+            params.vbMinY,
+            params.vbWidth,
+            params.vbHeight,
+          ]
+            .map(formatCodeValue)
+            .join(" ");
+        }
+
+        function cancelImagePositionAnimation() {
+          if (imagePositionAnimationFrame === null) return;
+          cancelAnimationFrame(imagePositionAnimationFrame);
+          imagePositionAnimationFrame = null;
+        }
+
+        imagePositionInputs.forEach((input) => {
+          let wasChecked = false;
+          input.addEventListener("pointerdown", () => {
+            wasChecked = input.checked;
+          });
+          input.addEventListener("click", () => {
+            if (!wasChecked) return;
+            wasChecked = false;
+            cancelResetAnimation();
+            cancelImagePositionAnimation();
+            input.checked = false;
+            imagePosition = null;
+            displayedImageOrigin = null;
+            draw();
+          });
+          input.addEventListener("change", () => {
+            if (!input.checked) return;
+            cancelResetAnimation();
+            cancelImagePositionAnimation();
+
+            const startOrigin = imagePosition === null ? getImageOriginForPosition(input.value) : getImageOrigin();
+            imagePosition = input.value;
+            const targetOrigin = getImageOriginForPosition(imagePosition);
+            const startTime = performance.now();
+
+            function animate(time) {
+              const progress = Math.min((time - startTime) / 500, 1);
+              const easedProgress = 1 - Math.pow(1 - progress, 3);
+              displayedImageOrigin = {
+                x: startOrigin.x + (targetOrigin.x - startOrigin.x) * easedProgress,
+                y: startOrigin.y + (targetOrigin.y - startOrigin.y) * easedProgress,
+              };
+              draw();
+
+              if (progress < 1) {
+                imagePositionAnimationFrame = requestAnimationFrame(animate);
+              } else {
+                displayedImageOrigin = targetOrigin;
+                imagePositionAnimationFrame = null;
+              }
+            }
+
+            imagePositionAnimationFrame = requestAnimationFrame(animate);
+          });
+        });
+
+        function cancelAspectAnimation() {
+          if (aspectAnimationFrame === null) return;
+          cancelAnimationFrame(aspectAnimationFrame);
+          aspectAnimationFrame = null;
+        }
+
+        aspectToggle.addEventListener("change", () => {
+          cancelResetAnimation();
+          cancelAspectAnimation();
+          if (!aspectToggle.checked) return;
+
+          const startWidth = params.vbWidth;
+          const startHeight = params.vbHeight;
+          const viewportAspect = params.vpWidth / params.vpHeight;
+          const limits = { minWidth: 25, maxWidth: 3000, minHeight: 25, maxHeight: 3000 };
+          const targetSize = constrainCornerSize(startWidth, startHeight, limits, viewportAspect, true);
+          const startTime = performance.now();
+
+          function animate(time) {
+            const progress = Math.min((time - startTime) / 500, 1);
+            const easedProgress = 1 - Math.pow(1 - progress, 3);
+            params.vbWidth = startWidth + (targetSize.width - startWidth) * easedProgress;
+            params.vbHeight = startHeight + (targetSize.height - startHeight) * easedProgress;
+            updateDisplays();
+            draw();
+
+            if (progress < 1) {
+              aspectAnimationFrame = requestAnimationFrame(animate);
+            } else {
+              params.vbWidth = targetSize.width;
+              params.vbHeight = targetSize.height;
+              aspectAnimationFrame = null;
+              updateDisplays();
+              draw();
+            }
+          }
+
+          aspectAnimationFrame = requestAnimationFrame(animate);
+        });
+
+        function cancelResetAnimation() {
+          if (resetAnimationFrame === null) return;
+          cancelAnimationFrame(resetAnimationFrame);
+          resetAnimationFrame = null;
+        }
+
+        document.getElementById("resetButton").addEventListener("click", () => {
+          cancelResetAnimation();
+          cancelAspectAnimation();
+          aspectToggle.checked = false;
+          activeDrag = null;
+          dragType = null;
+          dragCorner = null;
+          dragEdge = null;
+          lastPointerPosition = null;
+          canvas.style.cursor = "default";
+
+          const startParams = { ...params };
+          const startRotation = params.rotation > 180 ? params.rotation - 360 : params.rotation;
+          const startTime = performance.now();
+
+          function animate(time) {
+            const progress = Math.min((time - startTime) / 500, 1);
+            const easedProgress = 1 - Math.pow(1 - progress, 3);
+
+            for (const key of Object.keys(initialParams)) {
+              const startValue = key === "rotation" ? startRotation : startParams[key];
+              const value = startValue + (initialParams[key] - startValue) * easedProgress;
+              if (key === "rotation") params[key] = ((Math.round(value) % 360) + 360) % 360;
+              else params[key] = key === "scale" ? value : Math.round(value);
+            }
+            updateDisplays();
+            draw();
+
+            if (progress < 1) {
+              resetAnimationFrame = requestAnimationFrame(animate);
+            } else {
+              params = { ...initialParams };
+              resetAnimationFrame = null;
+              updateDisplays();
+              draw();
+            }
+          }
+
+          resetAnimationFrame = requestAnimationFrame(animate);
+        });
+
+        window.addEventListener("resize", resizeCanvas);
+
+        updateDisplays();
+        resizeCanvas();
+      })();
+    </script>
+  </body>
+</html>

@@ -1,5 +1,7 @@
 <article class="专题简介">
-  <h1 class="简介标题">基础概念<span class="原创">原创</span></h1>
+  <h1 class="简介标题">
+    <span>视口空间<span class="次要">和</span>用户空间</span><span class="原创">原创</span>
+  </h1>
   <div class="简介信息">
     <section class="简介信息文本">
       <p class="作者">
@@ -11,7 +13,7 @@
         <span class="日期文本"
           ><span class="日期文本-数字 日期文本-年">2026</span>年<span class="日期文本-数字 日期文本-月">12</span>月<span
             class="日期文本-数字 日期文本-日"
-            >9</span
+            >待定</span
           >日</span
         >
       </p>
@@ -70,11 +72,16 @@
   <article class="正文分区">
     <h2 class="分区标题 分区2级标题">基础概念</h2>
 
-    <h3 class="分区标题 分区3级标题">画布尺寸</h3>
+    <h3 class="分区标题 分区3级标题">视口空间<span class="次要">和</span>用户空间</h3>
+    <figure class="截图容器" data-desc="视口空间<span class=次要>和</span>用户空间">
+      <iframe class="视口空间和用户空间" src="./视口空间和用户空间.html" title="视口空间 和 用户空间"></iframe>
+    </figure>
+
+    <h3 class="分区标题 分区3级标题">视口空间尺寸</h3>
     <p class="分区普通文本">
       <span class="代码">SVG</span>图形使用<span class="行内专业名词 等宽">width</span>和<span class="行内专业名词 等宽"
         >height</span
-      >两个属性决定画布的尺寸：
+      >两个属性决定视口空间的尺寸：
     </p>
     <figure class="截图容器 SVG尺寸演示" data-desc="图形尺寸">
       <section class="SVG尺寸控制区" aria-label="SVG 尺寸控制">
@@ -109,20 +116,20 @@
           text-anchor="middle"
           dominant-baseline="central"
           fill="#63c7b2"
-          font-family="'JetBrains Mono', Consolas, monospace"
-          font-size="60"
-          font-weight="700"
+          font-family="MiSans, 'Noto Sans SC', 微软雅黑, sans-serif"
+          font-size="55"
+          font-weight="400"
         >
-          SVG
+          视口空间
         </text>
       </svg>
     </figure>
 
     <h3 class="分区标题 分区3级标题"><span class="行内专业名词 等宽">viewBox</span></h3>
     <p class="分区普通文本">
-      <span class="代码">viewBox</span>是<span class="行内专业名词">期望视口</span>，定义了在<span class="代码"
-        >SVG</span
-      >画布中希望显示的位置与尺寸。
+      <span class="代码">viewBox</span>是<span class="行内专业名词">取景框</span>，定义了在<span class="行内专业名词"
+        >用户空间</span
+      >中希望映射到<span class="行内专业名词">视口空间</span>的内容。
     </p>
     <figure class="截图容器 viewBox演示" data-desc="viewBox">
       <section class="SVG尺寸控制区 viewBox控制区" aria-label="viewBox 参数控制">
