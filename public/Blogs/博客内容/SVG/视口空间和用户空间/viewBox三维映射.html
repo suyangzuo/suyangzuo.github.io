@@ -296,11 +296,35 @@
         top: 12px;
         right: 12px;
       }
+      .trackball {
+        position: absolute;
+        top: 56px;
+        right: 12px;
+        z-index: 3;
+        display: block;
+        width: var(--trackball-size, 76px);
+        height: var(--trackball-size, 76px);
+        padding: 0;
+        border-radius: 50%;
+        cursor: grab;
+        touch-action: none;
+        filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.45));
+      }
+      .trackball:active {
+        cursor: grabbing;
+      }
+      .trackball:focus-visible {
+        outline: 2px solid rgba(34, 211, 238, 0.7);
+        outline-offset: 3px;
+      }
       /* 窄屏：面板占据整个底部，工具栏与重置按钮上移避免重叠 */
       @media (max-width: 639px) {
         .stage-toolbar {
           top: 52px;
           bottom: auto;
+        }
+        .trackball {
+          top: 220px;
         }
       }
       .gap-control {
@@ -396,6 +420,16 @@
 
               <div class="stage-toolbar">
                 <button
+                  id="userGrid"
+                  type="button"
+                  aria-pressed="true"
+                  class="ghost-btn"
+                  style="background: rgba(9, 14, 28, 0.72); backdrop-filter: blur(6px)"
+                  title="显示/隐藏 viewBox 所在平面的用户空间经纬线"
+                >
+                  用户空间经纬线
+                </button>
+                <button
                   id="vbAssist"
                   type="button"
                   aria-pressed="true"
@@ -412,11 +446,11 @@
                   class="ghost-btn"
                   style="background: rgba(9, 14, 28, 0.72); backdrop-filter: blur(6px)"
                 >
-                  匹配<span style="color: lightskyblue">SVG</span>比例
+                  匹配<span style="color: lightskyblue">视口空间</span>比例
                 </button>
                 <div class="gap-control">
                   <span class="gap-label">间距</span>
-                  <div class="stepper" title="原始框与 SVG 框面对面的直线距离（步进 10；按住 ± 可连续加减）">
+                  <div class="stepper" title="图像框与 SVG 框面对面的直线距离（步进 10；按住 ± 可连续加减）">
                     <button id="gapDec" class="stp-btn stp-dec" type="button" aria-label="减小间距">−</button>
                     <input
                       id="gapInput"
@@ -424,7 +458,7 @@
                       type="text"
                       inputmode="numeric"
                       value="500"
-                      aria-label="原始框与 SVG 框的间距"
+                      aria-label="图像框与 SVG 框的间距"
                     />
                     <button id="gapInc" class="stp-btn stp-inc" type="button" aria-label="增大间距">+</button>
                   </div>
@@ -440,6 +474,14 @@
               >
                 重置视角
               </button>
+              <canvas
+                id="trackball"
+                class="trackball"
+                width="240"
+                height="240"
+                tabindex="0"
+                aria-label="拖拽球形以旋转三维视角"
+              ></canvas>
 
               <!-- 控制面板：绝对定位悬浮于舞台左下角 -->
               <div class="panel">
@@ -472,65 +514,89 @@
 
         /* ═══════════════ 常量 ═══════════════ */
         const CV_W = 1024,
-          CV_H = 768; // 两张离屏画布的分辨率
+          CV_H = 768; // 视口离屏画布的分辨率
         const USER_W = 400,
-          USER_H = 300; // 上方"用户坐标系"展示窗口（用户单位）
+          USER_H = 300; // 用户坐标基准：初始 viewBox 与视口空间大小一致
+        const IMAGE_W = 1920,
+          IMAGE_H = 1080; // 示例图的真实像素尺寸，按 1 像素 = 1 用户单位绘制
+        const USER_CV_W = CV_W,
+          USER_CV_H = Math.round((CV_W * IMAGE_H) / IMAGE_W);
         const VPORT_W = 400,
-          VPORT_H = 300; // 视口的用户尺寸 = SVG 元素的 width/height
-        const K1 = CV_W / USER_W; // 2.56  px / 用户单位（上方画布）
-        const K2 = CV_W / VPORT_W; // 2.56  px / 视口单位（下方画布）
+          VPORT_H = 300; // 视口初始用户尺寸 = SVG 元素的 width/height
+        const viewport = { w: VPORT_W, h: VPORT_H };
+        const imageFrame = { scale: 1 };
+        // 图像框显示比例范围：1% ~ 200%
+        const IMAGE_SCALE_MIN = 0.01,
+          IMAGE_SCALE_MAX = 2;
+        const K1 = USER_CV_W / IMAGE_W; // 图像框画布像素 / 图像用户单位
 
         // 三维场景内所有文字统一使用的字体栈
         const FONT_STACK = '"Google Sans Code","JetBrains Mono",Consolas,"Noto Sans SC",微软雅黑,sans-serif';
         const PLANE_W = 4,
-          PLANE_H = 3; // 两张平面在世界里的物理尺寸
+          PLANE_H = 3; // 平面的基础宽度与视口基础高度；图像框高度按图片真实比例计算
         const PLANE_LIFT = 3.5; // 竖直落差（上下）：固定不变；面板只调整水平间距，不改变垂直间距
         let planeDepth = 5.0; // 两块平面之间的水平间距（前后纵深，世界单位）：由面板间距步进器控制（默认 500）
-        let BACK_Z = -planeDepth / 2; // 原始框（上板）所在的 z
+        let BACK_Z = -planeDepth / 2; // 图像框（上板）所在的 z
         let FRONT_Z = planeDepth / 2; // SVG 框（下板）所在的 z
         function backY() {
           return PLANE_LIFT / 2;
-        } // 原始框（上板）中心 y
+        } // 图像框（上板）中心 y
         function frontY() {
           return -PLANE_LIFT / 2;
         } // SVG 框（下板）中心 y
+        function backWidth(scale = imageFrame.scale) {
+          return PLANE_W * (IMAGE_W / USER_W) * scale;
+        }
+        function backHeight(scale = imageFrame.scale) {
+          return PLANE_H * (IMAGE_H / USER_H) * scale;
+        }
+        function imageHomeX(scale) {
+          return -PLANE_W / 2 + (PLANE_W * (IMAGE_W / USER_W) * scale) / 2;
+        }
+        function imageHomeY(scale) {
+          return backY() + PLANE_H / 2 - (PLANE_H * (IMAGE_H / USER_H) * scale) / 2;
+        }
+        function frontWidth() {
+          return (viewport.w / VPORT_W) * PLANE_W;
+        }
+        function frontHeight() {
+          return (viewport.h / VPORT_H) * PLANE_H;
+        }
 
-        // viewBox(...) 代码标注平面：独立悬浮在"原始框"（上方整块用户坐标系）顶边的正上方，
-        // 水平居中于原始框，与原始框同深度，随其一起做三维旋转；位置与 viewBox 取景框无关。
+        // viewBox(...) 代码标注平面：悬浮在 viewBox 取景框顶边正上方并水平居中，
+        // 与取景框同深度，只随取景框移动和缩放，不受图像框位移或缩放影响。
         const TITLE_H = 0.46; // 标题平面的世界高度
-        const TITLE_GAP = 0.16; // 标题平面底边与原始框顶边之间的间隙
-        const TITLE_Y = backY() + PLANE_H / 2 + TITLE_GAP + TITLE_H / 2; // 仅用于初始化，实时位置在 updateFramePositions 中重算
+        const TITLE_GAP = 0.16; // 标题平面底边与 viewBox 框顶边之间的间隙
         // 标题纹理：保持 4608:300 的宽高比即可维持原世界尺寸，但分辨率整体减半。
         // 纹理面积降为原来的 1/4 —— 拖拽时它每帧都要 clearRect + 重绘 + 上传，这是最直接的提速点。
         const TITLE_TEX_H = 150; // 标题离屏纹理高度（px，原 300 减半）
         const TITLE_TEX_W = 2304; // 标题离屏纹理宽度（px，原 4608 减半，宽高比不变）
         const TITLE_FONT_PX = 90; // 标题文字字号（纹理 px，normal 字重），同比减半，世界字号不变
 
-        // 取景框默认贴在原始框左上角（标准 0,0,400,300）；代码标注已独立悬浮，无需再为它留顶部空间
+        // 取景框默认贴在图像框左上角（标准 0,0,400,300）；代码标注已独立悬浮，无需再为它留顶部空间
         const VB0 = { vx: 0, vy: 0, vw: 400, vh: 300 }; // viewBox 初始状态：重置视角时回到这里
         const state = { vx: 0, vy: 0, vw: 400, vh: 300, mode: "meet", align: "xMidYMid" };
         let mapping = null; // 当前用于渲染的映射（过渡期间为逐帧插值值）
         let mappingTarget = null; // 由当前 state 计算出的目标映射
         let mappingAnim = null; // 缩放策略 / 对齐模式切换时的 250ms 过渡
-        let vbRectAnim = null; // "匹配 SVG 比例"切换时 viewBox 宽高的 250ms 过渡
+        let vbRectAnim = null; // "匹配视口空间比例"切换时 viewBox 宽高的 250ms 过渡
         const MAPPING_ANIM_MS = 250; // 与"重置视角"一致的过渡时长
 
-        // 两块平面各自的位移（世界单位 x / y）：拖拽"原始框"（上板）与"SVG 框"（下板）时改变
-        const backOffset = { x: 0, y: 0 };
+        // 图像框中心的世界坐标与视口平面的位移；初始图像左上角与用户空间原点 (0,0) 对齐
+        const backOffset = { x: imageHomeX(1), y: imageHomeY(1) };
         const frontOffset = { x: 0, y: 0 };
 
-        // viewBox 宽高的可调范围（拖拽缩放时按此约束）
-        // viewBox 尺寸上限 = SVG 视口尺寸的 2 倍（800 / 600）
+        // viewBox 与视口空间矩形的宽高共用此缩放范围
         const VW_MIN = 100,
-          VW_MAX = VPORT_W * 2;
+          VW_MAX = 1920;
         const VH_MIN = 100,
-          VH_MAX = VPORT_H * 2;
+          VH_MAX = 1080;
         // min-x / min-y 不再设限：取景框可拖到画布任意位置，甚至整个移出画布
 
-        // "匹配 SVG 比例"：锁定 viewBox 宽高比 = SVG 视口宽高比（400 : 300）
-        const RATIO_W2H = VPORT_H / VPORT_W; // 高 / 宽 = 0.75
-        const VH_MIN_RATIO = Math.round((VW_MIN * VPORT_H) / VPORT_W); // 锁定比例下的最小高度 = 75
-        let ratioMatch = true; // 默认选中"匹配 SVG 比例"（viewBox 默认 400×300 本就是 4:3）
+        // "匹配视口空间比例"：锁定 viewBox 宽高比 = 当前视口空间宽高比
+        let RATIO_W2H = VPORT_H / VPORT_W; // 高 / 宽，始终跟随当前视口比例
+        let VH_MIN_RATIO = (VW_MIN * VPORT_H) / VPORT_W; // 锁定比例下的最小高度
+        let ratioMatch = true; // 默认选中"匹配视口空间比例"（viewBox 默认 400×300 本就是 4:3）
 
         function clampNum(v, lo, hi) {
           return v < lo ? lo : v > hi ? hi : v;
@@ -548,111 +614,92 @@
           return { xa: xa, ya: ya, mode: state.mode, raw: parString() };
         }
 
+        function mappingWidth() {
+          return CV_W;
+        }
+        function mappingHeight() {
+          return mappingWidth() * (viewport.h / viewport.w);
+        }
+
         function computeMapping() {
           const p = parsePAR();
+          const mw = mappingWidth(),
+            mh = mappingHeight();
           let ax, ay;
           if (p.mode === "none") {
-            ax = CV_W / state.vw;
-            ay = CV_H / state.vh;
+            ax = mw / state.vw;
+            ay = mh / state.vh;
           } else {
-            const sx = CV_W / state.vw,
-              sy = CV_H / state.vh;
+            const sx = mw / state.vw,
+              sy = mh / state.vh;
             const s = p.mode === "meet" ? Math.min(sx, sy) : Math.max(sx, sy);
             ax = ay = s;
           }
-          const tx = p.xa === "Min" ? 0 : p.xa === "Mid" ? (CV_W - state.vw * ax) / 2 : CV_W - state.vw * ax;
-          const ty = p.ya === "Min" ? 0 : p.ya === "Mid" ? (CV_H - state.vh * ay) / 2 : CV_H - state.vh * ay;
+          const tx = p.xa === "Min" ? 0 : p.xa === "Mid" ? (mw - state.vw * ax) / 2 : mw - state.vw * ax;
+          const ty = p.ya === "Min" ? 0 : p.ya === "Mid" ? (mh - state.vh * ay) / 2 : mh - state.vh * ay;
           return { ax: ax, ay: ay, tx: tx, ty: ty, mode: p.mode, xa: p.xa, ya: p.ya };
         }
 
         /* ═══════════════ 离屏画布 ═══════════════ */
-        function makeCtx() {
+        function makeCtx(width, height) {
           const c = document.createElement("canvas");
-          c.width = CV_W;
-          c.height = CV_H;
+          c.width = width;
+          c.height = height;
           return c.getContext("2d");
         }
-        const ctxUser = makeCtx();
-        const ctxView = makeCtx();
+        const ctxUser = makeCtx(USER_CV_W, USER_CV_H);
+        const ctxHighlight = makeCtx(USER_CV_W, USER_CV_H);
+        const ctxView = makeCtx(CV_W, CV_H);
         const originalImage = new Image();
         originalImage.addEventListener("load", function () {
           render();
         });
         originalImage.src = "./Images/示例图.png";
 
-        function drawOriginalImage(ctx, alpha) {
+        function drawOriginalImage(ctx, alpha, x = 0, y = 0, w = IMAGE_W, h = IMAGE_H) {
           if (!originalImage.complete || originalImage.naturalWidth === 0) return;
           ctx.save();
           ctx.globalAlpha = alpha;
-          ctx.drawImage(originalImage, 0, 0, USER_W, USER_H);
+          ctx.drawImage(originalImage, x, y, w, h);
           ctx.restore();
         }
 
-        /* ═══════════════ 绘制：后方 用户坐标系 ═══════════════ */
-        function drawUserSpace() {
+        function imageRectInUserSpace(cx = backMesh.position.x, cy = backMesh.position.y, scale = imageFrame.scale) {
+          const left = cx - backWidth(scale) / 2;
+          const top = cy + backHeight(scale) / 2;
+          return {
+            x: ((left + PLANE_W / 2) / PLANE_W) * USER_W,
+            y: ((backY() + PLANE_H / 2 - top) / PLANE_H) * USER_H,
+            w: (backWidth(scale) / PLANE_W) * USER_W,
+            h: (backHeight(scale) / PLANE_H) * USER_H,
+          };
+        }
+
+        /* ═══════════════ 绘制：后方图像框 ═══════════════ */
+        function drawImageFrame() {
           const ctx = ctxUser;
           ctx.setTransform(1, 0, 0, 1, 0, 0);
-          ctx.clearRect(0, 0, CV_W, CV_H);
+          ctx.clearRect(0, 0, USER_CV_W, USER_CV_H);
           ctx.fillStyle = "rgba(8,13,26,.88)";
-          ctx.fillRect(0, 0, CV_W, CV_H);
+          ctx.fillRect(0, 0, USER_CV_W, USER_CV_H);
 
+          // 图像框始终绘制暗图；亮图由独立平面按固定 viewBox 世界坐标裁剪。
           ctx.setTransform(K1, 0, 0, K1, 0, 0);
-
-          // 细网格
-          ctx.lineWidth = 1.1 / K1;
-          ctx.strokeStyle = "rgba(125,211,252,.13)";
-          for (let x = 0; x <= USER_W; x += 25) {
-            ctx.beginPath();
-            ctx.moveTo(x, 0);
-            ctx.lineTo(x, USER_H);
-            ctx.stroke();
-          }
-          for (let y = 0; y <= USER_H; y += 25) {
-            ctx.beginPath();
-            ctx.moveTo(0, y);
-            ctx.lineTo(USER_W, y);
-            ctx.stroke();
-          }
-          // 粗网格
-          ctx.lineWidth = 1.8 / K1;
-          ctx.strokeStyle = "rgba(125,211,252,.24)";
-          for (let x = 0; x <= USER_W; x += 100) {
-            ctx.beginPath();
-            ctx.moveTo(x, 0);
-            ctx.lineTo(x, USER_H);
-            ctx.stroke();
-          }
-          for (let y = 0; y <= USER_H; y += 100) {
-            ctx.beginPath();
-            ctx.moveTo(0, y);
-            ctx.lineTo(USER_W, y);
-            ctx.stroke();
-          }
-
-          // 示例图（框外：暗）
           drawOriginalImage(ctx, 0.16);
 
-          // 示例图（框内：亮）
+          // 图像框只保留边框，自身不再绘制纵横线；用户空间经纬线由独立着色器绘制。
           ctx.setTransform(1, 0, 0, 1, 0, 0);
-          const x0 = state.vx * K1,
-            y0 = state.vy * K1;
-          const bw = state.vw * K1,
-            bh = state.vh * K1;
-          ctx.save();
-          ctx.beginPath();
-          ctx.rect(x0, y0, bw, bh);
-          ctx.clip();
-          ctx.setTransform(K1, 0, 0, K1, 0, 0);
-          drawOriginalImage(ctx, 1);
-          ctx.restore();
-
-          // 取景框（橙色虚线 + 四角标记）已改为独立的 3D 线框对象绘制（见 updateViewBoxFrame），
-          // 因此即使取景框移出"原始框"范围，也不会被画布纹理裁掉。
-
-          // 平面边框
           ctx.strokeStyle = "rgba(125,211,252,.20)";
           ctx.lineWidth = 3;
-          ctx.strokeRect(1.5, 1.5, CV_W - 3, CV_H - 3);
+          ctx.strokeRect(1.5, 1.5, USER_CV_W - 3, USER_CV_H - 3);
+        }
+
+        function drawHighlight() {
+          const ctx = ctxHighlight;
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.clearRect(0, 0, USER_CV_W, USER_CV_H);
+          ctx.setTransform(K1, 0, 0, K1, 0, 0);
+          drawOriginalImage(ctx, 1);
         }
 
         /* ═══════════════ 绘制：前方 视口 ═══════════════ */
@@ -669,8 +716,18 @@
           ctx.strokeRect(0, 0, CV_W, CV_H);
 
           const m = mapping;
-          ctx.setTransform(m.ax, 0, 0, m.ay, -state.vx * m.ax + m.tx, -state.vy * m.ay + m.ty);
-          drawOriginalImage(ctx, 1);
+          const sx = CV_W / mappingWidth(),
+            sy = CV_H / mappingHeight();
+          ctx.setTransform(
+            m.ax * sx,
+            0,
+            0,
+            m.ay * sy,
+            (-state.vx * m.ax + m.tx) * sx,
+            (-state.vy * m.ay + m.ty) * sy,
+          );
+          const imageRect = imageRectInUserSpace();
+          drawOriginalImage(ctx, 1, imageRect.x, imageRect.y, imageRect.w, imageRect.h);
           ctx.setTransform(1, 0, 0, 1, 0, 0);
         }
 
@@ -688,25 +745,146 @@
         const texUser = new THREE.CanvasTexture(ctxUser.canvas);
         texUser.colorSpace = THREE.SRGBColorSpace;
         texUser.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        const texHighlight = new THREE.CanvasTexture(ctxHighlight.canvas);
+        texHighlight.colorSpace = THREE.SRGBColorSpace;
+        texHighlight.anisotropy = renderer.capabilities.getMaxAnisotropy();
         const texView = new THREE.CanvasTexture(ctxView.canvas);
         texView.colorSpace = THREE.SRGBColorSpace;
         texView.anisotropy = renderer.capabilities.getMaxAnisotropy();
 
         const backMesh = new THREE.Mesh(
-          new THREE.PlaneGeometry(PLANE_W, PLANE_H),
+          new THREE.PlaneGeometry(1, 1),
           new THREE.MeshBasicMaterial({ map: texUser, transparent: true, side: THREE.DoubleSide, depthWrite: false }),
         );
-        backMesh.position.set(0, backY(), BACK_Z);
+        backMesh.position.set(backOffset.x, backOffset.y, BACK_Z);
+        backMesh.scale.set(backWidth(), backHeight(), 1);
+
+        // 亮图与图像框共享变换，但裁剪使用固定用户坐标，因此高亮始终落在 viewBox 内。
+        const highlightMat = new THREE.ShaderMaterial({
+          transparent: true,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+          uniforms: {
+            map: { value: texHighlight },
+            uViewBox: { value: new THREE.Vector4(state.vx, state.vy, state.vw, state.vh) },
+            uUserOrigin: { value: new THREE.Vector2(-PLANE_W / 2, backY() + PLANE_H / 2) },
+            uPlaneSize: { value: new THREE.Vector2(PLANE_W, PLANE_H) },
+            uUserSize: { value: new THREE.Vector2(USER_W, USER_H) },
+          },
+          vertexShader: `
+            varying vec2 vUv;
+            varying vec3 vWorldPosition;
+            void main() {
+              vUv = uv;
+              vWorldPosition = (modelMatrix * vec4(position, 1.0)).xyz;
+              gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }
+          `,
+          fragmentShader: `
+            uniform sampler2D map;
+            uniform vec4 uViewBox;
+            uniform vec2 uUserOrigin;
+            uniform vec2 uPlaneSize;
+            uniform vec2 uUserSize;
+            varying vec2 vUv;
+            varying vec3 vWorldPosition;
+            void main() {
+              vec2 userPoint = vec2(
+                (vWorldPosition.x - uUserOrigin.x) / uPlaneSize.x * uUserSize.x,
+                (uUserOrigin.y - vWorldPosition.y) / uPlaneSize.y * uUserSize.y
+              );
+              if (
+                userPoint.x < uViewBox.x || userPoint.x > uViewBox.x + uViewBox.z ||
+                userPoint.y < uViewBox.y || userPoint.y > uViewBox.y + uViewBox.w
+              ) discard;
+              gl_FragColor = texture2D(map, vUv);
+              #include <tonemapping_fragment>
+              #include <colorspace_fragment>
+            }
+          `,
+        });
+        const highlightMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), highlightMat);
+        highlightMesh.position.copy(backMesh.position);
+        highlightMesh.scale.copy(backMesh.scale);
 
         const frontMesh = new THREE.Mesh(
-          new THREE.PlaneGeometry(PLANE_W, PLANE_H),
+          new THREE.PlaneGeometry(1, 1),
           new THREE.MeshBasicMaterial({ map: texView, transparent: true, side: THREE.DoubleSide, depthWrite: false }),
         );
         frontMesh.position.set(0, frontY(), FRONT_Z);
+        frontMesh.scale.set(frontWidth(), frontHeight(), 1);
 
-        scene.add(backMesh, frontMesh);
+        scene.add(backMesh, highlightMesh, frontMesh);
 
-        /* ── viewBox(...) 代码标注平面：悬浮在"原始框"顶边正上方、水平居中 ── */
+        // 全屏射线与 z = BACK_Z 的平面求交，绘制无限经纬线及用户空间原点圆。
+        const userGridMat = new THREE.ShaderMaterial({
+          transparent: true,
+          depthTest: false,
+          depthWrite: false,
+          extensions: { derivatives: true },
+          uniforms: {
+            uInvProjection: { value: new THREE.Matrix4() },
+            uCameraWorld: { value: new THREE.Matrix4() },
+            uResolution: { value: new THREE.Vector2(1, 1) },
+            uPlaneZ: { value: BACK_Z },
+            uOrigin: { value: new THREE.Vector2() },
+            uSpacing: { value: (PLANE_W / USER_W) * 25 },
+          },
+          vertexShader: `
+            void main() {
+              gl_Position = vec4(position.xy, 0.0, 1.0);
+            }
+          `,
+          fragmentShader: `
+            uniform mat4 uInvProjection;
+            uniform mat4 uCameraWorld;
+            uniform vec2 uResolution;
+            uniform float uPlaneZ;
+            uniform vec2 uOrigin;
+            uniform float uSpacing;
+
+            void main() {
+              vec2 ndc = (gl_FragCoord.xy / uResolution) * 2.0 - 1.0;
+              vec4 viewPoint = uInvProjection * vec4(ndc, 1.0, 1.0);
+              viewPoint /= viewPoint.w;
+              vec3 worldPoint = (uCameraWorld * viewPoint).xyz;
+              vec3 ray = normalize(worldPoint - cameraPosition);
+              if (abs(ray.z) < 0.000001) discard;
+              float distanceToPlane = (uPlaneZ - cameraPosition.z) / ray.z;
+              if (distanceToPlane <= 0.0) discard;
+              vec2 point = (cameraPosition + ray * distanceToPlane).xy;
+              vec2 coord = (point - uOrigin) / uSpacing;
+              vec2 derivative = max(fwidth(coord), vec2(0.00001));
+              vec2 grid = abs(fract(coord - 0.5) - 0.5) / derivative;
+              float line = 1.0 - min(min(grid.x, grid.y), 1.0);
+              vec2 axis = abs(coord) / (derivative * 2.0);
+              float axisLine = 1.0 - min(min(axis.x, axis.y), 1.0);
+              float originDistance = length(point - uOrigin);
+              float circleRadius = uSpacing * 0.4;
+              float circleAA = max(fwidth(originDistance), 0.00001);
+              float circle = 1.0 - smoothstep(circleRadius - circleAA, circleRadius + circleAA, originDistance);
+              float alpha = max(max(line / 10.0, axisLine / 3.5), circle / 3.5);
+              if (alpha < 0.001) discard;
+              gl_FragColor = vec4(1.0, 1.0, 1.0, alpha);
+            }
+          `,
+        });
+        const userGrid = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), userGridMat);
+        userGrid.frustumCulled = false;
+        userGrid.renderOrder = -1;
+        scene.add(userGrid);
+
+        function updateUserGrid() {
+          camera.updateMatrixWorld();
+          userGridMat.uniforms.uInvProjection.value.copy(camera.projectionMatrixInverse);
+          userGridMat.uniforms.uCameraWorld.value.copy(camera.matrixWorld);
+          renderer.getDrawingBufferSize(userGridMat.uniforms.uResolution.value);
+          userGridMat.uniforms.uPlaneZ.value = BACK_Z;
+          userGridMat.uniforms.uOrigin.value.set(-PLANE_W / 2, backY() + PLANE_H / 2);
+          userGridMat.uniforms.uSpacing.value = (PLANE_W / USER_W) * 25;
+        }
+
+        /* ── viewBox(...) 代码标注平面：悬浮在 viewBox 框顶边正上方、水平居中 ── */
         const TITLE_TEX_PAD = 24; // 标题文字左右留白（纹理 px）
         const titleCanvas = document.createElement("canvas");
         titleCanvas.width = TITLE_TEX_W; // 固定宽度：纹理尺寸恒定，避免 GPU 侧纹理上传错乱
@@ -721,14 +899,14 @@
           new THREE.MeshBasicMaterial({ map: texTitle, transparent: true, side: THREE.DoubleSide, depthWrite: false }),
         );
         titleMesh.scale.set(TITLE_TEX_W * (TITLE_H / TITLE_TEX_H), TITLE_H, 1);
-        titleMesh.position.set(0, TITLE_Y, BACK_Z); // 与原始框同深度、水平居中、位于其顶边正上方
+        titleMesh.position.set(0, 0, BACK_Z);
         titleMesh.userData.baseScaleX = TITLE_TEX_W * (TITLE_H / TITLE_TEX_H);
         scene.add(titleMesh);
 
-        /* ── SVG 框（前方视口平面）的三处标注：上方 "SVG"、右侧高度值、下侧宽度值 ── */
+        /* ── 视口空间框（前方视口平面）的三处标注：上方名称、右侧高度值、下侧宽度值 ── */
         const LBL_FAMILY = FONT_STACK; // 三维场景内标注统一字体
         const LABEL_H = 0.42; // 宽高数值标注的世界高度
-        const SVG_LABEL_H = LABEL_H * 2.25; // "SVG" 标注：在原有 1.5 倍基础上再放大 1.5 倍（合计 2.25 倍）
+        const SVG_LABEL_H = LABEL_H * 2.25; // "视口空间" 标注的世界高度
         const LABEL_GAP = 0.18; // 标注与 SVG 框之间的间隙
         const SVG_TEXT_COLOR = "#87cefa"; // lightskyblue
         const DIM_COLOR = "#e2e8f0"; // 宽高数值：近白浅灰
@@ -771,32 +949,51 @@
             mesh.userData.worldH = worldH;
             mesh.scale.set(baseScaleX, worldH, 1);
           }
+          function setText(value) {
+            value = String(value);
+            if (value === text) return;
+            text = value;
+            layout();
+          }
           layout();
-          return { mesh: mesh, layout: layout, place: null };
+          return { mesh: mesh, layout: layout, setText: setText, place: null };
         }
 
-        const svgLabel = createTextLabel("SVG", SVG_TEXT_COLOR, SVG_LABEL_H, 300); // SVG 框上方（比原尺寸放大 1.5 倍）
-        const widthLbl = createTextLabel(String(VPORT_W), DIM_COLOR, LABEL_H, 200, "normal"); // SVG 框下侧：宽度值
-        const heightLbl = createTextLabel(String(VPORT_H), DIM_COLOR, LABEL_H, 200, "normal"); // SVG 框右侧：高度值
+        const watermarkLabel = createTextLabel("用户空间", "rgba(255,255,255,0.04)", 1.2, 300);
+        function layoutWatermark() {
+          watermarkLabel.layout();
+          const data = watermarkLabel.mesh.userData;
+          const aspect = data.baseScaleX / data.worldH;
+          data.baseScaleX = (4000 / USER_W) * PLANE_W;
+          data.worldH = data.baseScaleX / aspect;
+          watermarkLabel.mesh.scale.set(data.baseScaleX, data.worldH, 1);
+        }
+        layoutWatermark();
+        watermarkLabel.mesh.position.set(-PLANE_W / 2, backY() + PLANE_H / 2, BACK_Z);
+        scene.add(watermarkLabel.mesh);
+
+        const svgLabel = createTextLabel("视口空间", SVG_TEXT_COLOR, SVG_LABEL_H, 300);
+        const widthLbl = createTextLabel(String(VPORT_W), DIM_COLOR, LABEL_H, 200, "normal"); // 视口框下侧：宽度值
+        const heightLbl = createTextLabel(String(VPORT_H), DIM_COLOR, LABEL_H, 200, "normal"); // 视口框右侧：高度值
 
         // 定位：随 SVG 框（前方平面）放置；字体就绪后需按新尺寸重算
         svgLabel.place = function () {
           svgLabel.mesh.position.set(
             frontMesh.position.x,
-            frontMesh.position.y + PLANE_H / 2 + LABEL_GAP + svgLabel.mesh.userData.worldH / 2,
+            frontMesh.position.y + frontHeight() / 2 + LABEL_GAP + svgLabel.mesh.userData.worldH / 2,
             FRONT_Z,
           );
         };
         widthLbl.place = function () {
           widthLbl.mesh.position.set(
             frontMesh.position.x,
-            frontMesh.position.y - PLANE_H / 2 - LABEL_GAP - widthLbl.mesh.userData.worldH / 2,
+            frontMesh.position.y - frontHeight() / 2 - LABEL_GAP - widthLbl.mesh.userData.worldH / 2,
             FRONT_Z,
           );
         };
         heightLbl.place = function () {
           heightLbl.mesh.position.set(
-            frontMesh.position.x + PLANE_W / 2 + LABEL_GAP + heightLbl.mesh.userData.baseScaleX / 2,
+            frontMesh.position.x + frontWidth() / 2 + LABEL_GAP + heightLbl.mesh.userData.baseScaleX / 2,
             frontMesh.position.y,
             FRONT_Z,
           );
@@ -808,7 +1005,7 @@
 
         // 标注平面朝向：本身随场景做三维旋转；当相机转到其背面时水平翻转，
         // 使文字从两面看都是正向（不背向）。平面法线恒为 +Z，比较相机与平面的 Z 即可判定正/背面。
-        const LABEL_MESHES = [titleMesh, svgLabel.mesh, widthLbl.mesh, heightLbl.mesh];
+        const LABEL_MESHES = [watermarkLabel.mesh, titleMesh, svgLabel.mesh, widthLbl.mesh, heightLbl.mesh];
         function updateLabelFacing() {
           const camZ = camera.position.z;
           for (let i = 0; i < LABEL_MESHES.length; i++) {
@@ -861,7 +1058,7 @@
           ctx.textBaseline = "middle";
           ctx.textAlign = "left";
 
-          // 3) 水平居中绘制在纹理中央（平面中心即原始框中心，故文字相对原始框居中）
+          // 3) 水平居中绘制在纹理中央，纹理平面中心与 viewBox 框中心对齐
           let penX = (TITLE_TEX_W - textW) / 2;
           const baseY = TITLE_TEX_H / 2 + fontPx * 0.06;
           ctx.save();
@@ -927,8 +1124,8 @@
         quadFill.frustumCulled = false;
 
         /* ── viewBox 取景框：独立的 3D 线框（橙色虚线 + 四角标记）──
-     不再画进上板纹理，因此不会因取景框移出“原始框”而被画布裁掉；
-     位置随原始框的位移实时更新。 */
+     不再画进上板纹理，因此不会因取景框移出“图像框”而被画布裁掉；
+     位置由固定的用户坐标系决定，不随图像框移动或缩放。 */
         const vbLineMat = new THREE.LineDashedMaterial({
           color: 0xfb923c,
           dashSize: 0.12,
@@ -1024,15 +1221,14 @@
           let k = 0, q = 0;
           for (let i = 0; i < samples.length; i++) {
             const ux = samples[i][0], uy = samples[i][1];
-            // 上端：用户坐标系平面（跟随"原始框"的位移）
-            const bx = backMesh.position.x - PLANE_W / 2 + (ux / USER_W) * PLANE_W;
-            const by = backMesh.position.y + PLANE_H / 2 - (uy / USER_H) * PLANE_H;
+            // 上端：固定的用户坐标系平面，不随图像框移动或缩放
+            const bx = -PLANE_W / 2 + (ux / USER_W) * PLANE_W;
+            const by = backY() + PLANE_H / 2 - (uy / USER_H) * PLANE_H;
             // 下端：映射到视口平面后的落点（跟随"SVG 框"的位移）
             const px = (ux - state.vx) * m.ax + m.tx;
             const py = (uy - state.vy) * m.ay + m.ty;
-            const vx2 = px / K2, vy2 = py / K2;
-            const fx = frontMesh.position.x - PLANE_W / 2 + (vx2 / VPORT_W) * PLANE_W;
-            const fy = frontMesh.position.y + PLANE_H / 2 - (vy2 / VPORT_H) * PLANE_H;
+            const fx = frontMesh.position.x - frontWidth() / 2 + (px / mappingWidth()) * frontWidth();
+            const fy = frontMesh.position.y + frontHeight() / 2 - (py / mappingHeight()) * frontHeight();
 
             pos[k++] = bx; pos[k++] = by; pos[k++] = BACK_Z;
             pos[k++] = fx; pos[k++] = fy; pos[k++] = FRONT_Z;
@@ -1052,15 +1248,22 @@
           quadFillGeo.attributes.position.needsUpdate = true;
         }
 
-        // 同步两块平面的位置（含被拖拽出的位移），并让光束、标题与三处标注一起跟随
+        // 图像框独立移动和缩放；视口标注跟随视口，viewBox、光束与标题使用固定用户坐标系
         function updateFramePositions() {
-          backMesh.position.set(backOffset.x, backY() + backOffset.y, BACK_Z);
+          backMesh.position.set(backOffset.x, backOffset.y, BACK_Z);
+          backMesh.scale.set(backWidth(), backHeight(), 1);
+          highlightMesh.position.copy(backMesh.position);
+          highlightMesh.scale.copy(backMesh.scale);
+          highlightMat.uniforms.uViewBox.value.set(state.vx, state.vy, state.vw, state.vh);
           frontMesh.position.set(frontOffset.x, frontY() + frontOffset.y, FRONT_Z);
+          frontMesh.scale.set(frontWidth(), frontHeight(), 1);
           titleMesh.position.set(
-            backMesh.position.x,
-            backMesh.position.y + PLANE_H / 2 + TITLE_GAP + TITLE_H / 2,
+            -PLANE_W / 2 + ((state.vx + state.vw / 2) / USER_W) * PLANE_W,
+            backY() + PLANE_H / 2 - (state.vy / USER_H) * PLANE_H + TITLE_GAP + TITLE_H / 2,
             BACK_Z,
           );
+          widthLbl.setText(fmtNum(viewport.w));
+          heightLbl.setText(fmtNum(viewport.h));
           svgLabel.place();
           widthLbl.place();
           heightLbl.place();
@@ -1072,8 +1275,8 @@
            three.js 对 transparent 对象默认按"对象中心到相机的距离"从远到近排序。
            但 4 条光束线是同一个 LineSegments 对象：起点在上板(z=BACK_Z)、终点在下板
            (z=FRONT_Z)，其整体中心距离无法代表每条线真实的前后关系。当相机转到某些
-           角度（或拖开原始框）使上板中心比光束中心更靠近相机时，上板会被排到光束之后
-           绘制，从而错误地盖住本应显示在前面的光束 —— 这正是"有时被原始框挡住"的根因。
+           角度（或拖开图像框）使上板中心比光束中心更靠近相机时，上板会被排到光束之后
+           绘制，从而错误地盖住本应显示在前面的光束 —— 这正是"有时被图像框挡住"的根因。
            这里改为按相机相对位置显式分层，让光束恒定夹在两块平面之间：
              · 相机在中面前方 → 上板(远) → 光束(中) → 下板(近)
              · 相机在中面后方 → 下板(远) → 光束(中) → 上板(近)
@@ -1090,11 +1293,14 @@
           const frontBase = backFar ? 20 : 0; // 下板组起始层
           const BEAM = 10; // 光束恒定位于两板之间
 
-          // 上板组：板 → 标题 → 取景框 → 四角标记
+          // 上板组：水印 → 暗图 → 固定 viewBox 高亮 → 用户空间经纬线 → 标题 → 取景框 → 四角标记
+          watermarkLabel.mesh.renderOrder = backBase - 1;
           backMesh.renderOrder = backBase;
-          titleMesh.renderOrder = backBase + 1;
-          vbLine.renderOrder = backBase + 2;
-          vbCorners.renderOrder = backBase + 3;
+          highlightMesh.renderOrder = backBase + 1;
+          userGrid.renderOrder = backBase + 2;
+          titleMesh.renderOrder = backBase + 3;
+          vbLine.renderOrder = backBase + 4;
+          vbCorners.renderOrder = backBase + 5;
 
           // 光束（夹在两板之间）
           beamLines.renderOrder = BEAM;
@@ -1150,7 +1356,135 @@
           applyViewOffset(); // 视口尺寸变化时按新尺寸重建 viewOffset，保持平移构图
         }
 
-        /* ═══════════════ 交互：轨道相机 + 平移视角 + 拖拽 viewBox / 原始框 / SVG 框 ═══════════════ */
+        /* ═══════════════ 2D 球形视角控制器 ═══════════════ */
+        const trackballCanvas = document.getElementById("trackball");
+        const trackballCtx = trackballCanvas.getContext("2d");
+        const resetViewButton = document.getElementById("resetView");
+        function syncTrackballSize() {
+          const size = resetViewButton.getBoundingClientRect().width;
+          trackballCanvas.style.setProperty("--trackball-size", size + "px");
+        }
+        syncTrackballSize();
+        if (typeof ResizeObserver !== "undefined") {
+          new ResizeObserver(syncTrackballSize).observe(resetViewButton);
+        }
+        let trackballDrag = null;
+
+        function rotateTrackballPoint(point, yaw, pitch) {
+          const cy = Math.cos(yaw),
+            sy = Math.sin(yaw),
+            cp = Math.cos(pitch),
+            sp = Math.sin(pitch);
+          const x = point[0] * cy + point[2] * sy;
+          const z = -point[0] * sy + point[2] * cy;
+          return [x, point[1] * cp - z * sp, point[1] * sp + z * cp];
+        }
+
+        function drawTrackball() {
+          const ctx = trackballCtx;
+          const cx = 120,
+            cy = 120,
+            radius = 120;
+          ctx.clearRect(0, 0, 240, 240);
+          const sphereFill = ctx.createRadialGradient(84, 76, 8, cx, cy, radius);
+          sphereFill.addColorStop(0, "#e2e8f0");
+          sphereFill.addColorStop(0.22, "#94a3b8");
+          sphereFill.addColorStop(0.58, "#475569");
+          sphereFill.addColorStop(1, "#0f172a");
+          ctx.fillStyle = sphereFill;
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius - 1, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.strokeStyle = "rgba(226,232,240,.42)";
+          ctx.lineWidth = 1.15;
+          const yaw = -orbit.theta,
+            pitch = Math.PI / 2 - orbit.phi;
+          function strokePath(points) {
+            let drawing = false;
+            ctx.beginPath();
+            for (let i = 0; i < points.length; i++) {
+              const p = rotateTrackballPoint(points[i], yaw, pitch);
+              if (p[2] > 0.015) {
+                const x = cx + p[0] * radius,
+                  y = cy - p[1] * radius;
+                if (!drawing) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+                drawing = true;
+              } else {
+                drawing = false;
+              }
+            }
+            ctx.stroke();
+          }
+          for (let lon = 0; lon < Math.PI * 2; lon += Math.PI / 6) {
+            const points = [];
+            for (let i = 0; i <= 48; i++) {
+              const lat = -Math.PI / 2 + (i / 48) * Math.PI;
+              points.push([Math.cos(lat) * Math.cos(lon), Math.sin(lat), Math.cos(lat) * Math.sin(lon)]);
+            }
+            strokePath(points);
+          }
+          for (let lat = -Math.PI / 3; lat <= Math.PI / 3 + 0.001; lat += Math.PI / 6) {
+            const points = [];
+            for (let i = 0; i <= 64; i++) {
+              const lon = (i / 64) * Math.PI * 2;
+              points.push([Math.cos(lat) * Math.cos(lon), Math.sin(lat), Math.cos(lat) * Math.sin(lon)]);
+            }
+            strokePath(points);
+          }
+          const highlight = ctx.createRadialGradient(78, 66, 0, 78, 66, 68);
+          highlight.addColorStop(0, "rgba(255,255,255,.02)");
+          highlight.addColorStop(1, "rgba(255,255,255,0)");
+          ctx.fillStyle = highlight;
+          ctx.fillRect(0, 0, 240, 240);
+          ctx.restore();
+
+          ctx.strokeStyle = "rgba(203,213,225,.62)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        trackballCanvas.addEventListener("pointerdown", function (e) {
+          if (e.button !== 0) return;
+          viewAnim = null;
+          trackballDrag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+          trackballCanvas.setPointerCapture(e.pointerId);
+          trackballCanvas.style.cursor = "grabbing";
+          e.preventDefault();
+          e.stopPropagation();
+        });
+        trackballCanvas.addEventListener("pointermove", function (e) {
+          if (!trackballDrag) return;
+          const dx = e.clientX - trackballDrag.x,
+            dy = e.clientY - trackballDrag.y;
+          trackballDrag.x = e.clientX;
+          trackballDrag.y = e.clientY;
+          orbit.theta -= dx * 0.0085;
+          orbit.phi = clampNum(orbit.phi - dy * 0.0065, 0.09, Math.PI - 0.09);
+          e.preventDefault();
+        });
+        function endTrackballDrag() {
+          if (!trackballDrag) return;
+          try {
+            trackballCanvas.releasePointerCapture(trackballDrag.id);
+          } catch (err) {}
+          trackballDrag = null;
+          trackballCanvas.style.cursor = "grab";
+        }
+        trackballCanvas.addEventListener("pointerup", endTrackballDrag);
+        trackballCanvas.addEventListener("pointercancel", endTrackballDrag);
+        trackballCanvas.addEventListener("contextmenu", function (e) {
+          e.preventDefault();
+        });
+
+        /* ═══════════════ 交互：轨道相机 + 平移视角 + 拖拽 viewBox / 图像框 / SVG 框 ═══════════════ */
         const raycaster = new THREE.Raycaster();
         const ndcVec = new THREE.Vector2();
         const pickPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -BACK_Z); // 上方坐标系平面 z = BACK_Z
@@ -1162,7 +1496,7 @@
         const EDGE_SCREEN_PX = 8; // 边缘命中带（屏幕像素）——只留一条窄带，避免框内大片区域被误判
         const CORNER_SCREEN_PX = 6; // 角点命中带（屏幕像素）——收窄成紧凑的小角区，避免误触发等比缩放
 
-        // 屏幕坐标 → 场景拾取：同时与"原始框"（上板）和"SVG 框"（下板）两个平面求交，
+        // 屏幕坐标 → 场景拾取：同时与"图像框"（上板）和"SVG 框"（下板）两个平面求交，
         // 取射线方向最先命中的那一块；并附带上板上的 viewBox 命中信息（画布像素坐标与命中分区）。
         // 两块平面可被拖拽平移，故换算画布坐标时减去其当前位置。
         function pickScene(clientX, clientY) {
@@ -1178,39 +1512,41 @@
           const dF = okF ? camera.position.distanceTo(tmpFront) : Infinity;
           const dB = okB ? camera.position.distanceTo(tmpBack) : Infinity;
 
-          // 下板（SVG 框）：鼠标是否落在它的矩形范围内
-          const frameHit = !!(
-            okF &&
-            Math.abs(tmpFront.x - frontMesh.position.x) <= PLANE_W / 2 &&
-            Math.abs(tmpFront.y - frontMesh.position.y) <= PLANE_H / 2
-          );
+          // 下板（视口空间框）：内部用于平移，边缘与四角用于缩放
+          let viewportHit = null;
+          if (okF) {
+            const zone = classifyViewportHitScreen(clientX - rect.left, clientY - rect.top, rect);
+            viewportHit = { zone: zone, hitX: tmpFront.x, hitY: tmpFront.y };
+          }
 
-          // 上板（原始框）：画布像素坐标（拖拽起点用） + viewBox 的屏幕命中分区
+          // 上板（图像框）：viewBox 优先命中；其余内部区域平移，边缘与四角等比缩放
           let vb = null,
-            origin = null;
+            origin = null,
+            imageHit = null;
           if (okB) {
-            const px = ((tmpBack.x - backMesh.position.x + PLANE_W / 2) / PLANE_W) * CV_W;
-            const py = ((PLANE_H / 2 - (tmpBack.y - backMesh.position.y)) / PLANE_H) * CV_H;
-            const inside = px >= 0 && px <= CV_W && py >= 0 && py <= CV_H;
+            const px = ((tmpBack.x + PLANE_W / 2) / PLANE_W) * USER_W * K1;
+            const py = ((PLANE_H / 2 - (tmpBack.y - backY())) / PLANE_H) * USER_H * K1;
             vb = { px: px, py: py, zone: classifyHitScreen(clientX - rect.left, clientY - rect.top, rect) };
-            if (inside) origin = { hitX: tmpBack.x, hitY: tmpBack.y };
+            const zone = classifyImageHitScreen(clientX - rect.left, clientY - rect.top, rect);
+            imageHit = { zone: zone, hitX: tmpBack.x, hitY: tmpBack.y };
+            if (zone === "move") origin = imageHit;
           }
 
           // 遮挡关系：按到相机的距离取最近的那个真实命中对象。
           // 下板在前时会盖住上板的取景框（默认机位即如此），此时鼠标应操作下板，而不是穿透去拖 viewBox；
-          // 相机绕到另一面、上板在前时，则以上板（viewBox / 原始框）为准。
+          // 相机绕到另一面、上板在前时，则以上板（viewBox / 图像框）为准。
           let nearest = null,
             best = Infinity;
-          if (frameHit) {
-            nearest = "frame";
+          if (viewportHit && viewportHit.zone !== "none") {
+            nearest = viewportHit.zone === "move" ? "frame" : "viewport";
             best = dF;
           }
           if (okB && dB < best) {
             if (vb && vb.zone !== "none") {
               nearest = "vb";
               best = dB;
-            } else if (origin) {
-              nearest = "origin";
+            } else if (imageHit && imageHit.zone !== "none") {
+              nearest = imageHit.zone === "move" ? "origin" : "image";
               best = dB;
             }
           }
@@ -1218,19 +1554,32 @@
           return {
             vb: vb,
             origin: origin,
-            frame: frameHit ? { hitX: tmpFront.x, hitY: tmpFront.y } : null,
+            frame: viewportHit && viewportHit.zone === "move" ? viewportHit : null,
+            viewport: viewportHit,
+            image: imageHit,
             nearest: nearest,
           };
         }
 
+        function imageCornersWorld() {
+          const left = backMesh.position.x - backWidth() / 2;
+          const right = backMesh.position.x + backWidth() / 2;
+          const top = backMesh.position.y + backHeight() / 2;
+          const bottom = backMesh.position.y - backHeight() / 2;
+          return [
+            [left, top],
+            [right, top],
+            [right, bottom],
+            [left, bottom],
+          ];
+        }
+
         // 取景框（viewBox）四角的世界坐标：与 updateViewBoxFrame 共用同一套换算
         function viewBoxCornersWorld() {
-          const bx = backMesh.position.x,
-            by = backMesh.position.y;
-          const c0x = bx - PLANE_W / 2 + (state.vx / USER_W) * PLANE_W;
-          const c0y = by + PLANE_H / 2 - (state.vy / USER_H) * PLANE_H;
-          const c1x = bx - PLANE_W / 2 + ((state.vx + state.vw) / USER_W) * PLANE_W;
-          const c2y = by + PLANE_H / 2 - ((state.vy + state.vh) / USER_H) * PLANE_H;
+          const c0x = -PLANE_W / 2 + (state.vx / USER_W) * PLANE_W;
+          const c0y = backY() + PLANE_H / 2 - (state.vy / USER_H) * PLANE_H;
+          const c1x = -PLANE_W / 2 + ((state.vx + state.vw) / USER_W) * PLANE_W;
+          const c2y = backY() + PLANE_H / 2 - ((state.vy + state.vh) / USER_H) * PLANE_H;
           return [
             [c0x, c0y],
             [c1x, c0y],
@@ -1249,33 +1598,42 @@
           return Math.hypot(px - (ax + dx * t), py - (ay + dy * t));
         }
 
-        // 取景框的屏幕空间命中判定：把四角投影到屏幕，按 内部 → 角 → 边 的顺序判定。
-        // 用屏幕多边形（而非画布坐标）判定，取景框被拖出原始框后依旧能命中；
-        // 命中带按屏幕像素量取，拉近拉远手感一致。
-        const _vbScr = [
-          { x: 0, y: 0 },
-          { x: 0, y: 0 },
-          { x: 0, y: 0 },
-          { x: 0, y: 0 },
-        ];
+        function viewportCornersWorld() {
+          const left = frontMesh.position.x - frontWidth() / 2;
+          const right = frontMesh.position.x + frontWidth() / 2;
+          const top = frontMesh.position.y + frontHeight() / 2;
+          const bottom = frontMesh.position.y - frontHeight() / 2;
+          return [
+            [left, top],
+            [right, top],
+            [right, bottom],
+            [left, bottom],
+          ];
+        }
+
+        // 共用屏幕空间命中判定；图像框的边 / 角优先于内部，因此边框内外都有缩放容差。
+        function makeScreenPoints() {
+          return [{ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }];
+        }
+        const _vbScr = makeScreenPoints();
+        const _viewportScr = makeScreenPoints();
+        const _imageScr = makeScreenPoints();
         const _projVec = new THREE.Vector3();
-        function classifyHitScreen(mx, my, rect) {
-          const cw = viewBoxCornersWorld();
+        function classifyRectHitScreen(cw, depth, mx, my, rect, scr, resizeInside) {
           let visible = true;
           for (let i = 0; i < 4; i++) {
-            _projVec.set(cw[i][0], cw[i][1], BACK_Z).project(camera);
-            if (_projVec.z < -1 || _projVec.z > 1) visible = false; // 角点跑到视锥外，放弃屏幕判定
-            _vbScr[i].x = (_projVec.x * 0.5 + 0.5) * rect.width;
-            _vbScr[i].y = (-_projVec.y * 0.5 + 0.5) * rect.height;
+            _projVec.set(cw[i][0], cw[i][1], depth).project(camera);
+            if (_projVec.z < -1 || _projVec.z > 1) visible = false;
+            scr[i].x = (_projVec.x * 0.5 + 0.5) * rect.width;
+            scr[i].y = (-_projVec.y * 0.5 + 0.5) * rect.height;
           }
           if (!visible) return "none";
 
-          // 内部判定：凸四边形，四条边的叉积同号即落在其中（顺序 左上→右上→右下→左下）
           let inside = true,
             sgn = 0;
           for (let i = 0; i < 4; i++) {
-            const a = _vbScr[i],
-              b = _vbScr[(i + 1) % 4];
+            const a = scr[i],
+              b = scr[(i + 1) % 4];
             const cr = (b.x - a.x) * (my - a.y) - (b.y - a.y) * (mx - a.x);
             if (Math.abs(cr) > 1e-6) {
               const s = cr > 0 ? 1 : -1;
@@ -1283,15 +1641,15 @@
               else if (s !== sgn) inside = false;
             }
           }
-          if (inside) return "move";
+          if (inside && !resizeInside) return "move";
 
           let dEdge = Infinity,
             eIdx = -1,
             vDist = Infinity,
             vIdx = -1;
           for (let i = 0; i < 4; i++) {
-            const a = _vbScr[i],
-              b = _vbScr[(i + 1) % 4];
+            const a = scr[i],
+              b = scr[(i + 1) % 4];
             const d = distToSeg(mx, my, a.x, a.y, b.x, b.y);
             if (d < dEdge) {
               dEdge = d;
@@ -1299,17 +1657,24 @@
             }
           }
           for (let i = 0; i < 4; i++) {
-            const d = Math.hypot(mx - _vbScr[i].x, my - _vbScr[i].y);
+            const d = Math.hypot(mx - scr[i].x, my - scr[i].y);
             if (d < vDist) {
               vDist = d;
               vIdx = i;
             }
           }
-          // 顶点顺序：0 左上(nw) · 1 右上(ne) · 2 右下(se) · 3 左下(sw)
           if (vDist <= CORNER_SCREEN_PX) return ["nw", "ne", "se", "sw"][vIdx];
-          // 边顺序：0 上(n) · 1 右(e) · 2 下(s) · 3 左(w)
           if (dEdge <= EDGE_SCREEN_PX) return ["n", "e", "s", "w"][eIdx];
-          return "none";
+          return inside ? "move" : "none";
+        }
+        function classifyHitScreen(mx, my, rect) {
+          return classifyRectHitScreen(viewBoxCornersWorld(), BACK_Z, mx, my, rect, _vbScr);
+        }
+        function classifyViewportHitScreen(mx, my, rect) {
+          return classifyRectHitScreen(viewportCornersWorld(), FRONT_Z, mx, my, rect, _viewportScr);
+        }
+        function classifyImageHitScreen(mx, my, rect) {
+          return classifyRectHitScreen(imageCornersWorld(), BACK_Z, mx, my, rect, _imageScr, true);
         }
 
         // 相机是否位于取景框（上板）背面：与标注翻转判定同源 —— 框平面法线恒为 +Z，
@@ -1319,22 +1684,23 @@
           return camera.position.z < backMesh.position.z;
         }
 
-        function cursorFor(zone) {
+        function cursorFor(zone, planeZ) {
+          const backFacing = planeZ === undefined ? isViewBoxBackFacing() : camera.position.z < planeZ;
           if (zone === "n" || zone === "s") return "ns-resize";
           if (zone === "e" || zone === "w") return "ew-resize";
           if (zone === "nw" || zone === "se") {
             // 背面看：世界 nw 落在屏幕右上、se 落在屏幕左下，斜向由 \ 变为 /
-            return isViewBoxBackFacing() ? "nesw-resize" : "nwse-resize";
+            return backFacing ? "nesw-resize" : "nwse-resize";
           }
           if (zone === "ne" || zone === "sw") {
             // 背面看：世界 ne 落在屏幕左上、sw 落在屏幕右下，斜向由 / 变为 \
-            return isViewBoxBackFacing() ? "nwse-resize" : "nesw-resize";
+            return backFacing ? "nwse-resize" : "nesw-resize";
           }
           if (zone === "move") return "move";
           return "grab";
         }
 
-        // 与"无限延展"的舞台平面求交：拖拽原始框 / SVG 框时，即使鼠标快速移出框子范围，
+        // 与"无限延展"的舞台平面求交：拖拽图像框 / SVG 框时，即使鼠标快速移出框子范围，
         // 也依然落在同一平面上，拖拽不会中断（框子继续跟随鼠标）。
         function intersectStage(clientX, clientY, plane, out) {
           const rect = stageCanvas.getBoundingClientRect();
@@ -1357,8 +1723,8 @@
         const SNAP_ENTER_PX = 14;   // 未吸附：角距其锚点小于此值即吸住
         const SNAP_BREAK_PX = 30;   // 已吸附：要拖出此距离才开始挣脱（进入 < 脱离 = 滞回）
         const SNAP_RELEASE_PX = 48; // 过渡区终点：到此距离才完全跟随鼠标
-        // 原始框（用户坐标系）四角锚点，索引与取景框四角一致：0=nw 1=ne 2=se 3=sw
-        const CORNER_ANCHORS = [[0, 0], [USER_W, 0], [USER_W, USER_H], [0, USER_H]];
+        // viewBox 与图像框的四个角都吸附到同一个用户空间原点 (0,0)
+        const CORNER_ANCHORS = [[0, 0], [0, 0], [0, 0], [0, 0]];
         const CORNER_OPPOSITE = [2, 3, 0, 1]; // 各角的对角索引：0↔2、1↔3
         let vbSnapCorner = 0;       // 当前吸附的角索引，-1 表示未吸附（初始 viewBox 左上角就在原点）
         let snapBackAnim = null;    // 松手未挣脱 → 平滑回弹（对整块矩形做插值）
@@ -1373,6 +1739,19 @@
             x: (i === 1 || i === 2) ? vx + vw : vx,
             y: (i === 2 || i === 3) ? vy + vh : vy,
           };
+        }
+        function closestCornerIndex(vx, vy, vw, vh, x, y) {
+          let index = 0,
+            best = Infinity;
+          for (let i = 0; i < 4; i++) {
+            const p = cornerXY(vx, vy, vw, vh, i);
+            const d = Math.hypot(p.x - x, p.y - y);
+            if (d < best) {
+              best = d;
+              index = i;
+            }
+          }
+          return index;
         }
         // 把矩形"角 ci 落在 (tx,ty)、对角保持原位"重算成一块合法矩形
         function rectByCorner(vx, vy, vw, vh, ci, tx, ty) {
@@ -1445,9 +1824,93 @@
           // 自由角缩放：主导角落到 (tx,ty)，对角锚定
           return rectByCorner(vx, vy, vw, vh, ci, tx, ty);
         }
+
+        let imageSnapCorner = 0;
+        let imageSnapBackAnim = null;
+        function applyImageSnap(zone, skipSnap) {
+          const isMove = zone === "move";
+          const zi = cornerIndexFromZone(zone);
+          if (!isMove && (zi < 0 || skipSnap)) {
+            imageSnapCorner = -1;
+            return;
+          }
+          const rect = imageRectInUserSpace(backOffset.x, backOffset.y, imageFrame.scale);
+          let ci = zi;
+          if (isMove) {
+            if (imageSnapCorner >= 0) {
+              ci = imageSnapCorner;
+            } else {
+              let best = Infinity;
+              for (let i = 0; i < 4; i++) {
+                const p = cornerXY(rect.x, rect.y, rect.w, rect.h, i);
+                const a = CORNER_ANCHORS[i];
+                const d = Math.hypot(p.x - a[0], p.y - a[1]);
+                if (d < best) {
+                  best = d;
+                  ci = i;
+                }
+              }
+            }
+          } else if (imageSnapCorner !== ci) {
+            imageSnapCorner = -1;
+          }
+          const p = cornerXY(rect.x, rect.y, rect.w, rect.h, ci);
+          const a = CORNER_ANCHORS[ci];
+          const dPx = Math.hypot(p.x - a[0], p.y - a[1]) * K1;
+          const active = imageSnapCorner === ci;
+          let tx = p.x,
+            ty = p.y,
+            nowActive = false;
+          if (!active) {
+            if (dPx < SNAP_ENTER_PX) {
+              nowActive = true;
+              tx = a[0];
+              ty = a[1];
+            }
+          } else if (dPx <= SNAP_BREAK_PX) {
+            nowActive = true;
+            tx = a[0];
+            ty = a[1];
+          } else if (dPx < SNAP_RELEASE_PX) {
+            nowActive = true;
+            const t = (dPx - SNAP_BREAK_PX) / (SNAP_RELEASE_PX - SNAP_BREAK_PX);
+            tx = a[0] + (p.x - a[0]) * t;
+            ty = a[1] + (p.y - a[1]) * t;
+          }
+          imageSnapCorner = nowActive ? ci : -1;
+          if (!nowActive) return;
+          backOffset.x += ((tx - p.x) / USER_W) * PLANE_W;
+          backOffset.y -= ((ty - p.y) / USER_H) * PLANE_H;
+        }
+
+        function finishImageSnap() {
+          if (imageSnapCorner < 0) return;
+          const rect = imageRectInUserSpace(backOffset.x, backOffset.y, imageFrame.scale);
+          const p = cornerXY(rect.x, rect.y, rect.w, rect.h, imageSnapCorner);
+          const a = CORNER_ANCHORS[imageSnapCorner];
+          if (Math.hypot(p.x - a[0], p.y - a[1]) * K1 > SNAP_RELEASE_PX) {
+            imageSnapCorner = -1;
+            return;
+          }
+          const dx = ((a[0] - p.x) / USER_W) * PLANE_W;
+          const dy = -((a[1] - p.y) / USER_H) * PLANE_H;
+          if (Math.abs(dx) + Math.abs(dy) > 0.0001) {
+            imageSnapBackAnim = {
+              from: { x: backOffset.x, y: backOffset.y },
+              to: { x: backOffset.x + dx, y: backOffset.y + dy },
+              t0: performance.now(),
+              dur: 260,
+            };
+          }
+        }
+
         let panDrag = null; // 平移 3D 视角：Shift+左键 / 右键 / 中键
-        let originDrag = null; // 平移"原始框"（上方用户坐标系整块）
-        let frameDrag = null; // 平移"SVG 框"（下方视口矩形）
+        let objectPan = null; // 图像框 / 视口空间矩形拖拽期间临时切换到视角平移
+        const lastPointer = { x: 0, y: 0 };
+        let originDrag = null; // 平移图像框
+        let imageDrag = null; // 等比缩放图像框：边 / 角 = 对边或对角锚定 · Ctrl = 中心锚定
+        let frameDrag = null; // 平移"视口空间框"（下方视口矩形）
+        let viewportDrag = null; // 缩放视口空间框：边 = 自由缩放 · 角 + Shift = 等比 · 角 + Ctrl = 中心缩放
 
         // 平移 3D 视角：只累积屏幕位移到 panScreen 并重建 viewOffset，
         // 绝不动旋转基点 target —— 于是平移后旋转仍绕内容中心自转，且平移构图完整保留。
@@ -1455,6 +1918,22 @@
           panScreen.x += dx;
           panScreen.y += dy;
           applyViewOffset();
+        }
+
+        function beginObjectPan(x, y) {
+          if ((originDrag || frameDrag) && !objectPan) objectPan = { x: x, y: y };
+        }
+        function endObjectPan(x, y) {
+          if (!objectPan) return;
+          if (originDrag && intersectStage(x, y, pickPlane, tmpBack)) {
+            originDrag.hitX = tmpBack.x;
+            originDrag.hitY = tmpBack.y;
+          }
+          if (frameDrag && intersectStage(x, y, frontPlane, tmpFront)) {
+            frameDrag.hitX = tmpFront.x;
+            frameDrag.hitY = tmpFront.y;
+          }
+          objectPan = null;
         }
 
         // 拖拽 viewBox：边 = 改尺寸、内部 = 移位、内部 + Shift = 单轴移位、角 + Shift = 等比、角 + Ctrl = 中心缩放
@@ -1557,19 +2036,19 @@
                 const r = RATIO_W2H;
                 const dw = (sx * sizeDpx + sy * r * sizeDpy) / (1 + r * r);
                 const nw = clampNum(o.vw + dw, VW_MIN, VW_MAX);
-                const nh = clampNum(Math.round(nw * r), VH_MIN_RATIO, VH_MAX);
-                vw = clampNum(Math.round(nh / r), VW_MIN, VW_MAX);
+                const nh = clampNum(nw * r, VH_MIN_RATIO, VH_MAX);
+                vw = clampNum(nh / r, VW_MIN, VW_MAX);
                 vh = nh;
               } else if (growsE || growsW) {
                 // 边缩放：横向主导宽→高
                 const nvw = clampNum(tw, VW_MIN, VW_MAX);
                 vw = nvw;
-                vh = clampNum(Math.round(nvw * RATIO_W2H), VH_MIN_RATIO, VH_MAX);
+                vh = clampNum(nvw * RATIO_W2H, VH_MIN_RATIO, VH_MAX);
               } else {
                 // 边缩放：纵向主导高→宽
                 const nvh = clampNum(th, VH_MIN_RATIO, VH_MAX);
                 vh = nvh;
-                vw = clampNum(Math.round(nvh / RATIO_W2H), VW_MIN, VW_MAX);
+                vw = clampNum(nvh / RATIO_W2H, VW_MIN, VW_MAX);
               }
               if (isCorner) {
                 if (centerScale) {
@@ -1630,12 +2109,153 @@
           render();
         }
 
+        function syncViewportRatio() {
+          RATIO_W2H = viewport.h / viewport.w;
+          VH_MIN_RATIO = VW_MIN * RATIO_W2H;
+          if (ratioMatch) syncRatio();
+        }
+
+        // 视口与 viewBox 使用相同的边/角锚定规则；视口内部仍用于整体平移。
+        function applyViewportDrag(hitX, hitY, shift, ctrl) {
+          const z = viewportDrag.zone;
+          const isCorner = cornerIndexFromZone(z) >= 0;
+          const centerScale = isCorner && ctrl;
+          if (viewportDrag.centerScale !== centerScale) {
+            viewportDrag.origin = { w: viewport.w, h: viewport.h, x: frontOffset.x, y: frontOffset.y };
+            viewportDrag.startX = viewportDrag.lastX;
+            viewportDrag.startY = viewportDrag.lastY;
+            viewportDrag.centerScale = centerScale;
+          }
+          const o = viewportDrag.origin;
+          const dx = (hitX - viewportDrag.startX) * (USER_W / PLANE_W);
+          const dy = -(hitY - viewportDrag.startY) * (USER_H / PLANE_H);
+          const sizeDx = centerScale ? dx * 2 : dx;
+          const sizeDy = centerScale ? dy * 2 : dy;
+          const growsE = z === "e" || z === "ne" || z === "se";
+          const growsW = z === "w" || z === "nw" || z === "sw";
+          const growsS = z === "s" || z === "se" || z === "sw";
+          const growsN = z === "n" || z === "ne" || z === "nw";
+          let w = o.w,
+            h = o.h;
+
+          if (isCorner && shift) {
+            let tw = o.w,
+              th = o.h;
+            if (growsE) tw += sizeDx;
+            if (growsW) tw -= sizeDx;
+            if (growsS) th += sizeDy;
+            if (growsN) th -= sizeDy;
+            let s = Math.max(tw / o.w, th / o.h);
+            s = clampNum(
+              s,
+              Math.max(VW_MIN / o.w, VH_MIN / o.h),
+              Math.min(VW_MAX / o.w, VH_MAX / o.h),
+            );
+            w = o.w * s;
+            h = o.h * s;
+          } else {
+            if (growsE) w = o.w + sizeDx;
+            if (growsW) w = o.w - sizeDx;
+            if (growsS) h = o.h + sizeDy;
+            if (growsN) h = o.h - sizeDy;
+            w = clampNum(w, VW_MIN, VW_MAX);
+            h = clampNum(h, VH_MIN, VH_MAX);
+          }
+
+          const oldLeft = o.x - o.w / (2 * (USER_W / PLANE_W));
+          const oldRight = o.x + o.w / (2 * (USER_W / PLANE_W));
+          const oldTop = o.y + o.h / (2 * (USER_H / PLANE_H));
+          const oldBottom = o.y - o.h / (2 * (USER_H / PLANE_H));
+          const worldW = w / (USER_W / PLANE_W);
+          const worldH = h / (USER_H / PLANE_H);
+          frontOffset.x = centerScale
+            ? o.x
+            : growsW
+              ? oldRight - worldW / 2
+              : growsE
+                ? oldLeft + worldW / 2
+                : o.x;
+          frontOffset.y = centerScale
+            ? o.y
+            : growsN
+              ? oldBottom + worldH / 2
+              : growsS
+                ? oldTop - worldH / 2
+                : o.y;
+          viewport.w = w;
+          viewport.h = h;
+          syncViewportRatio();
+          render();
+        }
+
+        function applyImageDrag(hitX, hitY, ctrl) {
+          const z = imageDrag.zone;
+          const isCorner = cornerIndexFromZone(z) >= 0;
+          const centerScale = isCorner && ctrl;
+          if (imageDrag.centerScale !== centerScale) {
+            imageDrag.origin = { scale: imageFrame.scale, x: backOffset.x, y: backOffset.y };
+            imageDrag.startX = imageDrag.lastX;
+            imageDrag.startY = imageDrag.lastY;
+            imageDrag.centerScale = centerScale;
+          }
+          const o = imageDrag.origin;
+          const oldW = PLANE_W * (IMAGE_W / USER_W) * o.scale;
+          const oldH = PLANE_H * (IMAGE_H / USER_H) * o.scale;
+          const dx = hitX - imageDrag.startX;
+          const dy = -(hitY - imageDrag.startY);
+          const sizeDx = centerScale ? dx * 2 : dx;
+          const sizeDy = centerScale ? dy * 2 : dy;
+          const growsE = z === "e" || z === "ne" || z === "se";
+          const growsW = z === "w" || z === "nw" || z === "sw";
+          const growsS = z === "s" || z === "se" || z === "sw";
+          const growsN = z === "n" || z === "ne" || z === "nw";
+          let targetW = oldW,
+            targetH = oldH;
+          if (growsE) targetW += sizeDx;
+          if (growsW) targetW -= sizeDx;
+          if (growsS) targetH += sizeDy;
+          if (growsN) targetH -= sizeDy;
+
+          let scale = isCorner
+            ? Math.max(targetW / oldW, targetH / oldH)
+            : growsE || growsW
+              ? targetW / oldW
+              : targetH / oldH;
+          scale = clampNum(scale, IMAGE_SCALE_MIN, IMAGE_SCALE_MAX);
+          const newW = oldW * scale;
+          const newH = oldH * scale;
+          const oldLeft = o.x - oldW / 2;
+          const oldRight = o.x + oldW / 2;
+          const oldTop = o.y + oldH / 2;
+          const oldBottom = o.y - oldH / 2;
+          backOffset.x = centerScale
+            ? o.x
+            : growsW
+              ? oldRight - newW / 2
+              : growsE
+                ? oldLeft + newW / 2
+                : o.x;
+          backOffset.y = centerScale
+            ? o.y
+            : growsN
+              ? oldBottom + newH / 2
+              : growsS
+                ? oldTop - newH / 2
+                : o.y;
+          imageFrame.scale = scale;
+          applyImageSnap(z, centerScale);
+          render();
+        }
+
         stageCanvas.addEventListener("pointerdown", function (e) {
           stageCanvas.focus({ preventScroll: true });
+          lastPointer.x = e.clientX;
+          lastPointer.y = e.clientY;
           if (viewAnim) viewAnim = null; // 用户一操作即接管，取消重置过渡
           cancelMappingAnim(); // 手动操作画布时，结束未完成的映射过渡并立即对齐到目标
           vbRectAnim = null; // 取消未完成的"匹配比例"过渡，避免覆盖本次拖拽
           snapBackAnim = null; // 重新拖拽时取消未完成的回弹
+          imageSnapBackAnim = null;
           const scene = pickScene(e.clientX, e.clientY);
           const vbZone = scene && scene.vb ? scene.vb.zone : "none";
 
@@ -1674,6 +2294,10 @@
               centerScale: cornerIndexFromZone(vbZone) >= 0 && e.ctrlKey,
               origin: { vx: state.vx, vy: state.vy, vw: state.vw, vh: state.vh },
             };
+            vbSnapCorner =
+              vbZone === "move"
+                ? closestCornerIndex(state.vx, state.vy, state.vw, state.vh, scene.vb.px / K1, scene.vb.py / K1)
+                : cornerIndexFromZone(vbZone);
             pid = e.pointerId;
             try {
               stageCanvas.setPointerCapture(pid);
@@ -1683,9 +2307,51 @@
             return;
           }
 
-          // 3) 左键落在"SVG 框"（下方视口矩形）内 → 平移 SVG 框
+          // 3) 左键命中图像框的边或角 → 等比缩放；Ctrl 以中心为锚点
+          if (scene && scene.nearest === "image" && scene.image) {
+            imageDrag = {
+              zone: scene.image.zone,
+              startX: scene.image.hitX,
+              startY: scene.image.hitY,
+              lastX: scene.image.hitX,
+              lastY: scene.image.hitY,
+              centerScale: cornerIndexFromZone(scene.image.zone) >= 0 && e.ctrlKey,
+              origin: { scale: imageFrame.scale, x: backOffset.x, y: backOffset.y },
+            };
+            imageSnapCorner = cornerIndexFromZone(scene.image.zone);
+            pid = e.pointerId;
+            try {
+              stageCanvas.setPointerCapture(pid);
+            } catch (err) {}
+            stageCanvas.style.cursor = cursorFor(scene.image.zone, BACK_Z);
+            e.preventDefault();
+            return;
+          }
+
+          // 4) 左键命中视口空间框的边或角 → 缩放；Shift 等比，Ctrl 以中心为锚点
+          if (scene && scene.nearest === "viewport" && scene.viewport) {
+            viewportDrag = {
+              zone: scene.viewport.zone,
+              startX: scene.viewport.hitX,
+              startY: scene.viewport.hitY,
+              lastX: scene.viewport.hitX,
+              lastY: scene.viewport.hitY,
+              centerScale: cornerIndexFromZone(scene.viewport.zone) >= 0 && e.ctrlKey,
+              origin: { w: viewport.w, h: viewport.h, x: frontOffset.x, y: frontOffset.y },
+            };
+            pid = e.pointerId;
+            try {
+              stageCanvas.setPointerCapture(pid);
+            } catch (err) {}
+            stageCanvas.style.cursor = cursorFor(scene.viewport.zone, FRONT_Z);
+            e.preventDefault();
+            return;
+          }
+
+          // 5) 左键落在视口空间框内部 → 平移视口空间框
           if (scene && scene.nearest === "frame" && scene.frame) {
             frameDrag = { hitX: scene.frame.hitX, hitY: scene.frame.hitY };
+            if (e.shiftKey) beginObjectPan(e.clientX, e.clientY);
             pid = e.pointerId;
             try {
               stageCanvas.setPointerCapture(pid);
@@ -1695,9 +2361,19 @@
             return;
           }
 
-          // 4) 左键落在原始框内部（但不在 viewBox 框内 / 缩放容差内）→ 平移原始框
+          // 6) 左键落在图像框内部（但不在 viewBox 框内 / 缩放容差内）→ 平移图像框
           if (scene && scene.nearest === "origin" && scene.origin) {
             originDrag = { hitX: scene.origin.hitX, hitY: scene.origin.hitY };
+            const rect = imageRectInUserSpace();
+            imageSnapCorner = closestCornerIndex(
+              rect.x,
+              rect.y,
+              rect.w,
+              rect.h,
+              ((scene.origin.hitX + PLANE_W / 2) / PLANE_W) * USER_W,
+              ((backY() + PLANE_H / 2 - scene.origin.hitY) / PLANE_H) * USER_H,
+            );
+            if (e.shiftKey) beginObjectPan(e.clientX, e.clientY);
             pid = e.pointerId;
             try {
               stageCanvas.setPointerCapture(pid);
@@ -1707,7 +2383,7 @@
             return;
           }
 
-          // 5) 其余空白处 → 旋转视角
+          // 7) 其余空白处 → 旋转视角
           dragging = true;
           lastX = e.clientX;
           lastY = e.clientY;
@@ -1719,10 +2395,32 @@
         });
 
         stageCanvas.addEventListener("pointermove", function (e) {
+          lastPointer.x = e.clientX;
+          lastPointer.y = e.clientY;
+          if (objectPan) {
+            if (e.shiftKey) {
+              applyPan(e.clientX - objectPan.x, e.clientY - objectPan.y);
+              objectPan.x = e.clientX;
+              objectPan.y = e.clientY;
+              return;
+            }
+            endObjectPan(e.clientX, e.clientY);
+          } else if ((originDrag || frameDrag) && e.shiftKey) {
+            beginObjectPan(e.clientX, e.clientY);
+            return;
+          }
           if (panDrag) {
             applyPan(e.clientX - panDrag.x, e.clientY - panDrag.y);
             panDrag.x = e.clientX;
             panDrag.y = e.clientY;
+            return;
+          }
+          if (imageDrag) {
+            if (intersectStage(e.clientX, e.clientY, pickPlane, tmpBack)) {
+              imageDrag.lastX = tmpBack.x;
+              imageDrag.lastY = tmpBack.y;
+              applyImageDrag(tmpBack.x, tmpBack.y, e.ctrlKey);
+            }
             return;
           }
           if (originDrag) {
@@ -1731,7 +2429,16 @@
               backOffset.y += tmpBack.y - originDrag.hitY;
               originDrag.hitX = tmpBack.x;
               originDrag.hitY = tmpBack.y;
+              applyImageSnap("move", false);
               render();
+            }
+            return;
+          }
+          if (viewportDrag) {
+            if (intersectStage(e.clientX, e.clientY, frontPlane, tmpFront)) {
+              viewportDrag.lastX = tmpFront.x;
+              viewportDrag.lastY = tmpFront.y;
+              applyViewportDrag(tmpFront.x, tmpFront.y, e.shiftKey, e.ctrlKey);
             }
             return;
           }
@@ -1754,10 +2461,10 @@
             if (vbDrag.zone === "move" && e.shiftKey && !vbDrag.moveAxis && (moveX !== 0 || moveY !== 0)) {
               vbDrag.moveAxis = Math.abs(moveX) >= Math.abs(moveY) ? "x" : "y";
             }
-            // 与"无限延展"的原始框平面求交：取景框被拖出原始框范围后，框外那部分照样能继续拖拽 / 缩放
+            // 与"无限延展"的图像框平面求交：取景框被拖出图像框范围后，框外那部分照样能继续拖拽 / 缩放
             if (intersectStage(e.clientX, e.clientY, pickPlane, tmpBack)) {
-              const px = ((tmpBack.x - backMesh.position.x + PLANE_W / 2) / PLANE_W) * CV_W;
-              const py = ((PLANE_H / 2 - (tmpBack.y - backMesh.position.y)) / PLANE_H) * CV_H;
+              const px = ((tmpBack.x + PLANE_W / 2) / PLANE_W) * USER_W * K1;
+              const py = ((PLANE_H / 2 - (tmpBack.y - backY())) / PLANE_H) * USER_H * K1;
               vbDrag.lastPx = px;
               vbDrag.lastPy = py;
               applyViewBoxDrag(px, py, e.shiftKey, e.ctrlKey);
@@ -1787,16 +2494,20 @@
           const hover = pickScene(e.clientX, e.clientY);
           let cur = e.shiftKey ? "move" : "grab";
           if (hover && hover.nearest === "vb" && hover.vb) cur = cursorFor(hover.vb.zone);
+          else if (hover && hover.nearest === "image" && hover.image) cur = cursorFor(hover.image.zone, BACK_Z);
+          else if (hover && hover.nearest === "viewport" && hover.viewport)
+            cur = cursorFor(hover.viewport.zone, FRONT_Z);
           else if (hover && (hover.nearest === "frame" || hover.nearest === "origin")) cur = "move";
           stageCanvas.style.cursor = cur;
         });
 
         function endDrag() {
+          objectPan = null;
           if (vbDrag) {
             const zone = vbDrag.zone;
             vbDrag = null;
             if (vbSnapCorner >= 0) {
-              // 未挣脱就松手：把吸附角弹回它对应的原始框角
+              // 未挣脱就松手：把吸附角弹回它对应的图像框角
               const ci = vbSnapCorner;
               const A = CORNER_ANCHORS[ci];
               const P = cornerXY(state.vx, state.vy, state.vw, state.vh, ci);
@@ -1817,9 +2528,12 @@
               }
             }
           }
+          if (originDrag || imageDrag) finishImageSnap();
           if (panDrag) panDrag = null;
           if (originDrag) originDrag = null;
+          if (imageDrag) imageDrag = null;
           if (frameDrag) frameDrag = null;
+          if (viewportDrag) viewportDrag = null;
           if (dragging) dragging = false;
           if (pid !== null) {
             try {
@@ -1847,28 +2561,54 @@
           if (!vbDrag || (vbDrag.zone !== "move" && cornerIndexFromZone(vbDrag.zone) < 0)) return;
           applyViewBoxDrag(vbDrag.lastPx, vbDrag.lastPy, shift, ctrl);
         }
+        function refreshViewportDrag(ctrl, shift) {
+          if (!viewportDrag) return;
+          applyViewportDrag(viewportDrag.lastX, viewportDrag.lastY, shift, ctrl);
+        }
+        function refreshImageDrag(ctrl) {
+          if (!imageDrag) return;
+          applyImageDrag(imageDrag.lastX, imageDrag.lastY, ctrl);
+        }
         // Shift 即时切换单轴移位 / 角点等比缩放与视角光标；Ctrl 即时切换角点缩放方式，无需先移动鼠标
         window.addEventListener("keydown", function (e) {
           if (e.key === "Shift") {
             if (dragging) stageCanvas.style.cursor = "move";
+            if (originDrag || frameDrag) {
+              beginObjectPan(lastPointer.x, lastPointer.y);
+              stageCanvas.style.cursor = "grabbing";
+            }
             syncViewBoxShift(true);
             refreshViewBoxDrag(e.ctrlKey, true);
+            refreshViewportDrag(e.ctrlKey, true);
           }
-          if (e.key === "Control") refreshViewBoxDrag(true, e.shiftKey);
+          if (e.key === "Control") {
+            refreshViewBoxDrag(true, e.shiftKey);
+            refreshViewportDrag(true, e.shiftKey);
+            refreshImageDrag(true);
+          }
         });
         window.addEventListener("keyup", function (e) {
           if (e.key === "Shift") {
             if (dragging) stageCanvas.style.cursor = "grabbing";
+            endObjectPan(lastPointer.x, lastPointer.y);
             syncViewBoxShift(false);
             refreshViewBoxDrag(e.ctrlKey, false);
+            refreshViewportDrag(e.ctrlKey, false);
           }
-          if (e.key === "Control") refreshViewBoxDrag(false, e.shiftKey);
+          if (e.key === "Control") {
+            refreshViewBoxDrag(false, e.shiftKey);
+            refreshViewportDrag(false, e.shiftKey);
+            refreshImageDrag(false);
+          }
         });
         // 失焦时避免 Shift / Ctrl 状态残留
         window.addEventListener("blur", function () {
           if (dragging) stageCanvas.style.cursor = "grabbing";
+          endObjectPan(lastPointer.x, lastPointer.y);
           syncViewBoxShift(false);
           if (vbDrag) refreshViewBoxDrag(false, false);
+          if (viewportDrag) refreshViewportDrag(false, false);
+          if (imageDrag) refreshImageDrag(false);
         });
         // 右键用于平移视角，屏蔽浏览器右键菜单
         stageCanvas.addEventListener("contextmenu", function (e) {
@@ -1880,7 +2620,7 @@
           function (e) {
             e.preventDefault();
             const dir = e.deltaY > 0 ? 1 : -1;
-            orbit.radius = Math.max(5.6, Math.min(26, orbit.radius * (1 + dir * 0.09)));
+            orbit.radius = Math.max(5.6, Math.min(60, orbit.radius * (1 + dir * 0.09)));
           },
           { passive: false },
         );
@@ -1898,6 +2638,7 @@
         }
         document.getElementById("resetView").addEventListener("click", function () {
           setGap(500);
+          endTrackballDrag();
           cancelMappingAnim();
           viewAnim = {
             t0: performance.now(),
@@ -1918,8 +2659,13 @@
             py0: panScreen.y,
             bx0: backOffset.x,
             by0: backOffset.y,
+            is0: imageFrame.scale,
             fx0: frontOffset.x,
             fy0: frontOffset.y,
+            pw0: viewport.w,
+            pw1: VPORT_W,
+            portH0: viewport.h,
+            portH1: VPORT_H,
             vx0: state.vx,
             vx1: VB0.vx,
             vy0: state.vy,
@@ -1933,14 +2679,29 @@
           vbDrag = null;
           vbRectAnim = null;
           snapBackAnim = null;
-          vbSnapCorner = 0; // 重置目标即原点：左上角对齐原始框左上角
+          imageSnapBackAnim = null;
+          imageSnapCorner = 0;
+          vbSnapCorner = 0; // 重置目标即原点：左上角对齐图像框左上角
           originDrag = null;
+          imageDrag = null;
           frameDrag = null;
+          viewportDrag = null;
           panDrag = null;
+          objectPan = null;
+        });
+
+        // ── 用户空间经纬线：默认显示，可独立切换 ──
+        const userGridBtn = document.getElementById("userGrid");
+        let userGridOn = true;
+        userGrid.visible = userGridOn;
+        userGridBtn.addEventListener("click", function () {
+          userGridOn = !userGridOn;
+          userGrid.visible = userGridOn;
+          userGridBtn.setAttribute("aria-pressed", String(userGridOn));
         });
 
         // ── viewBox 映射辅助：控制 4 条绿色映射线与映射矩形（描边 + 填充）显隐 ──
-        // 与「匹配SVG比例」一样用 <button aria-pressed> 切换，样式由 .ghost-btn[aria-pressed] 提供
+        // 与「匹配视口空间比例」一样用 <button aria-pressed> 切换，样式由 .ghost-btn[aria-pressed] 提供
         const assistBtn = document.getElementById("vbAssist");
         let assistOn = true;
         function applyAssistVisibility() {
@@ -1963,7 +2724,7 @@
           assistBtn.setAttribute("aria-pressed", String(assistOn));
         }
 
-        // ── 匹配 SVG 比例：锁定 viewBox 宽高比 = 400 : 300 ──
+        // ── 匹配视口空间比例：锁定 viewBox 宽高比 = 当前视口空间宽高比 ──
         const matchBtn = document.getElementById("matchRatio");
         matchBtn.addEventListener("click", function () {
           cancelMappingAnim();
@@ -1973,14 +2734,14 @@
         // 计算"锁定比例"后的目标宽高（不改动 state）
         function ratioTarget() {
           let vw = clampNum(state.vw, VW_MIN, VW_MAX);
-          let vh = Math.round(vw * RATIO_W2H);
+          let vh = vw * RATIO_W2H;
           if (vh < VH_MIN_RATIO) {
             vh = VH_MIN_RATIO;
-            vw = Math.round(vh / RATIO_W2H);
+            vw = vh / RATIO_W2H;
           }
           if (vh > VH_MAX) {
             vh = VH_MAX;
-            vw = Math.round(vh / RATIO_W2H);
+            vw = vh / RATIO_W2H;
           }
           return { vw: vw, vh: vh };
         }
@@ -1990,7 +2751,7 @@
           state.vw = t.vw;
           state.vh = t.vh;
         }
-        /* "匹配 SVG 比例"确认/取消时，viewBox 宽高变化走 250ms 过渡：
+        /* "匹配视口空间比例"确认/取消时，viewBox 宽高变化走 250ms 过渡：
            虚线框读 state、射线起点读 state 且终点读 mapping，故同时插值 state.vw/vh
            与 mapping 的 ax/ay/tx/ty，让两者全程对齐。取消比例时目标为当前宽高自然回不到旧值，
            因此仅在"确认锁定"且确有尺寸变化时启动动画；取消锁定不改变宽高，直接同步即可。 */
@@ -2008,7 +2769,10 @@
           const fromState = { vw: state.vw, vh: state.vh };
           const target = ratioTarget();
           if (Math.abs(target.vw - fromState.vw) < 0.01 && Math.abs(target.vh - fromState.vh) < 0.01) {
-            // 当前已是合法比例：无尺寸变化，直接同步
+            // 变化很小时无需过渡，但仍写入未取整的目标值，确保映射精确填满视口
+            state.vw = target.vw;
+            state.vh = target.vh;
+            mapping = computeMapping();
             return;
           }
           const src = mapping || computeMapping();
@@ -2207,15 +2971,17 @@
             ab.el.disabled = noneMode;
             ab.el.setAttribute("aria-pressed", String(!noneMode && ab.v === state.align));
           }
-          const scaleX = m.ax / K2;
-          const scaleY = m.ay / K2;
+          const k2x = mappingWidth() / viewport.w;
+          const k2y = mappingHeight() / viewport.h;
+          const scaleX = m.ax / k2x;
+          const scaleY = m.ay / k2y;
           const mS = el("mS"),
             mSize = el("mSize"),
             mOff = el("mOff");
           if (mS)
-            mS.textContent = m.mode === "none" ? scaleX.toFixed(3) + " / " + scaleY.toFixed(3) : (m.ax / K2).toFixed(4);
+            mS.textContent = m.mode === "none" ? scaleX.toFixed(3) + " / " + scaleY.toFixed(3) : scaleX.toFixed(4);
           if (mSize) mSize.textContent = Math.round(state.vw * scaleX) + " × " + Math.round(state.vh * scaleY);
-          if (mOff) mOff.textContent = Math.round(m.tx / K2) + ", " + Math.round(m.ty / K2);
+          if (mOff) mOff.textContent = Math.round(m.tx / k2x) + ", " + Math.round(m.ty / k2y);
         }
 
         /* ═══════════════ 总刷新 ═══════════════
@@ -2232,10 +2998,12 @@
           // mappingAnim（策略/对齐切换）与 vbRectAnim（匹配比例切换）都写 mapping，任一存在时不覆盖
           if (!mappingAnim && !vbRectAnim) mapping = mappingTarget;
           updateFramePositions();
-          drawUserSpace();
+          drawImageFrame();
+          drawHighlight();
           drawViewport();
           drawTitle();
           texUser.needsUpdate = true;
+          texHighlight.needsUpdate = true;
           texView.needsUpdate = true;
           updateInfo();
         }
@@ -2373,10 +3141,15 @@
             panScreen.x = viewAnim.px0 * (1 - e);
             panScreen.y = viewAnim.py0 * (1 - e);
             applyViewOffset(); // 重置过渡中同步收起平移构图
-            backOffset.x = viewAnim.bx0 * (1 - e);
-            backOffset.y = viewAnim.by0 * (1 - e);
+            backOffset.x = viewAnim.bx0 + (imageHomeX(1) - viewAnim.bx0) * e;
+            backOffset.y = viewAnim.by0 + (imageHomeY(1) - viewAnim.by0) * e;
+            imageFrame.scale = viewAnim.is0 + (1 - viewAnim.is0) * e;
             frontOffset.x = viewAnim.fx0 * (1 - e);
             frontOffset.y = viewAnim.fy0 * (1 - e);
+            viewport.w = viewAnim.pw0 + (viewAnim.pw1 - viewAnim.pw0) * e;
+            viewport.h = viewAnim.portH0 + (viewAnim.portH1 - viewAnim.portH0) * e;
+            RATIO_W2H = viewport.h / viewport.w;
+            VH_MIN_RATIO = VW_MIN * RATIO_W2H;
             // viewBox 的位置与尺寸也一并平滑回到初始状态
             state.vx = viewAnim.vx0 + (viewAnim.vx1 - viewAnim.vx0) * e;
             state.vy = viewAnim.vy0 + (viewAnim.vy1 - viewAnim.vy0) * e;
@@ -2442,6 +3215,17 @@
             if (p >= 1) snapBackAnim = null;
             dirty = true;
           }
+          if (imageSnapBackAnim) {
+            let p = (performance.now() - imageSnapBackAnim.t0) / imageSnapBackAnim.dur;
+            if (p > 1) p = 1;
+            const e = easeOutCubic(p);
+            const f = imageSnapBackAnim.from,
+              t = imageSnapBackAnim.to;
+            backOffset.x = f.x + (t.x - f.x) * e;
+            backOffset.y = f.y + (t.y - f.y) * e;
+            dirty = true;
+            if (p >= 1) imageSnapBackAnim = null;
+          }
           if (dirty) {
             redraw();
             dirty = false;
@@ -2449,6 +3233,8 @@
           applyCamera();
           updateLabelFacing();
           updateDepthOrder();
+          updateUserGrid();
+          drawTrackball();
           renderer.render(scene, camera);
         }
 
@@ -2460,10 +3246,11 @@
             },
             function () {},
           );
-          // 字体就绪后，按真实字体重新测量文字宽度，重建三处标注的纹理与平面尺寸
-          // "SVG" 标签仍用 700；下侧/右侧尺寸数字改用 normal，需等 400 字重就绪后再量宽
+          // 字体就绪后，按真实字体重新测量文字宽度，重建各文字标注的纹理与平面尺寸
+          // "视口空间" 标签仍用 700；下侧/右侧尺寸数字改用 normal，需等 400 字重就绪后再量宽
           document.fonts.load("700 200px " + FONT_STACK).then(
             function () {
+              layoutWatermark();
               svgLabel.layout();
               widthLbl.layout();
               heightLbl.layout();
