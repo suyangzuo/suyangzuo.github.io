@@ -82,41 +82,17 @@
         line-height: 1.5;
         white-space: nowrap;
       }
-      .user-space-scale {
+      .viewport-scale {
         color: #8a9bb5;
         font-size: 13px;
         display: flex;
         gap: 8px;
       }
-      .user-space-scale .status-value {
+      .viewport-scale .status-value {
         display: inline-block;
-        width: 55px;
+        width: 45px;
         color: #b580ff;
       }
-      .user-space-offset {
-        color: #8a9bb5;
-        display: flex;
-        gap: 8px;
-      }
-      .offset-coordinates {
-        display: flex;
-        flex-direction: column;
-        width: 74px;
-      }
-      .coordinate-row {
-        font-size: 12px;
-        white-space: nowrap;
-      }
-      .user-space-offset .axis-label {
-        color: #b580ff;
-      }
-      .user-space-offset .axis-value {
-        color: #eef5ff;
-      }
-      .user-space-status .neg {
-        color: #8e9fb2;
-      }
-
       .canvas-container {
         display: flex;
         gap: 20px;
@@ -371,20 +347,9 @@
         ><span>视口空间</span>
         <button class="reset-button" id="resetButton" type="button">重置</button>
         <div class="user-space-status">
-          <span class="user-space-scale"
-            ><span>用户空间缩放</span><span class="status-value" id="scaleVal">1.00</span></span
+          <span class="viewport-scale"
+            ><span>视口缩放</span><span class="status-value" id="scaleVal">1.00</span></span
           >
-          <span class="user-space-offset">
-            <span style="align-content: center">用户空间平移</span
-            ><span class="offset-coordinates">
-              <span class="coordinate-row"
-                ><span class="axis-label">X：</span><span class="axis-value" id="offsetXVal">0</span></span
-              >
-              <span class="coordinate-row"
-                ><span class="axis-label">Y：</span><span class="axis-value" id="offsetYVal">0</span></span
-              >
-            </span>
-          </span>
         </div>
       </h1>
 
@@ -489,7 +454,7 @@
         let displayedImageOrigin = null;
         let imagePositionAnimationFrame = null;
         const exampleImage = new Image();
-        exampleImage.src = "./Images/二维示例图.png";
+        exampleImage.src = "./Images/二维示例图.jpg";
         exampleImage.addEventListener("load", draw);
 
         const initialParams = Object.freeze({
@@ -548,8 +513,8 @@
 
         function canvasToViewBoxSpace(cx, cy) {
           return {
-            x: (cx - canvasW / 2) / params.scale,
-            y: (cy - canvasH / 2) / params.scale,
+            x: (cx - canvasW / 2 - params.offsetX) / params.scale,
+            y: (cy - canvasH / 2 - params.offsetY) / params.scale,
           };
         }
 
@@ -698,7 +663,22 @@
           ctx.rotate((params.rotation * Math.PI) / 180);
           ctx.scale(params.scale, params.scale);
           const origin = getImageOrigin();
-          ctx.globalAlpha = 0.5;
+          ctx.globalAlpha = 0.25;
+          ctx.drawImage(exampleImage, origin.x, origin.y);
+          ctx.restore();
+        }
+
+        function drawViewBoxImage() {
+          if (!canDrawExampleImage()) return;
+          ctx.save();
+          ctx.translate(canvasW / 2 + params.offsetX, canvasH / 2 + params.offsetY);
+          ctx.scale(params.scale, params.scale);
+          ctx.beginPath();
+          ctx.rect(params.vbMinX, params.vbMinY, params.vbWidth, params.vbHeight);
+          ctx.clip();
+          ctx.rotate((params.rotation * Math.PI) / 180);
+          const origin = getImageOrigin();
+          ctx.globalAlpha = 1;
           ctx.drawImage(exampleImage, origin.x, origin.y);
           ctx.restore();
         }
@@ -716,17 +696,16 @@
           ctx.translate(vpX + (vpW - contentWidth) / 2, vpY + (vpH - contentHeight) / 2);
           ctx.scale(scale, scale);
           ctx.translate(-params.vbMinX, -params.vbMinY);
-          ctx.translate(params.offsetX / params.scale, params.offsetY / params.scale);
           ctx.rotate((params.rotation * Math.PI) / 180);
           const origin = getImageOrigin();
-          ctx.globalAlpha = 0.5;
+          ctx.globalAlpha = 1;
           ctx.drawImage(exampleImage, origin.x, origin.y);
           ctx.restore();
         }
 
         function drawViewBox() {
           ctx.save();
-          ctx.translate(canvasW / 2, canvasH / 2);
+          ctx.translate(canvasW / 2 + params.offsetX, canvasH / 2 + params.offsetY);
           ctx.scale(params.scale, params.scale);
 
           const x = params.vbMinX;
@@ -898,6 +877,7 @@
           drawGrid();
           drawUserOriginLabel();
           drawUserImage();
+          drawViewBoxImage();
           drawViewBox();
           drawViewport();
         }
@@ -953,9 +933,12 @@
           const verticalDirection = corner === "tl" || corner === "tr" ? -1 : 1;
           const width = startWidth + dx * horizontalDirection;
           const height = startHeight + dy * verticalDirection;
-          const widthDriven = Math.abs(width - startWidth) / startWidth >= Math.abs(height - startHeight) / startHeight;
           const aspectRatio = requiredAspect ?? (keepAspect ? startWidth / startHeight : null);
-          return constrainCornerSize(width, height, limits, aspectRatio, widthDriven);
+          if (aspectRatio !== null) {
+            const projectedHeight = (width * aspectRatio + height) / (aspectRatio * aspectRatio + 1);
+            return constrainCornerSize(projectedHeight * aspectRatio, projectedHeight, limits, aspectRatio, false);
+          }
+          return constrainCornerSize(width, height, limits, aspectRatio, false);
         }
 
         let activeDrag = null;
@@ -1126,14 +1109,27 @@
               let newOffX = (startParams.vpOffsetX || 0) + dxCanvas;
               let newOffY = (startParams.vpOffsetY || 0) + dyCanvas;
               const snapThreshold = 10;
-              const distX = newOffX - params.offsetX;
-              const distY = newOffY - params.offsetY;
+              const distLeft = newOffX - params.offsetX;
+              const distTop = newOffY - params.offsetY;
+              const distRight = distLeft + startParams.vpWidth;
+              const distBottom = distTop + startParams.vpHeight;
               if (params.rotation % 90 === 0) {
-                if (Math.abs(distX) < snapThreshold) newOffX = params.offsetX;
-                if (Math.abs(distY) < snapThreshold) newOffY = params.offsetY;
-              } else if (Math.hypot(distX, distY) < snapThreshold) {
+                if (Math.abs(distLeft) < snapThreshold) newOffX = params.offsetX;
+                else if (Math.abs(distRight) < snapThreshold) newOffX = params.offsetX - startParams.vpWidth;
+                if (Math.abs(distTop) < snapThreshold) newOffY = params.offsetY;
+                else if (Math.abs(distBottom) < snapThreshold) newOffY = params.offsetY - startParams.vpHeight;
+              } else if (Math.hypot(distLeft, distTop) < snapThreshold) {
                 newOffX = params.offsetX;
                 newOffY = params.offsetY;
+              } else if (Math.hypot(distRight, distTop) < snapThreshold) {
+                newOffX = params.offsetX - startParams.vpWidth;
+                newOffY = params.offsetY;
+              } else if (Math.hypot(distLeft, distBottom) < snapThreshold) {
+                newOffX = params.offsetX;
+                newOffY = params.offsetY - startParams.vpHeight;
+              } else if (Math.hypot(distRight, distBottom) < snapThreshold) {
+                newOffX = params.offsetX - startParams.vpWidth;
+                newOffY = params.offsetY - startParams.vpHeight;
               }
               params.vpOffsetX = Math.round(newOffX);
               params.vpOffsetY = Math.round(newOffY);
@@ -1179,6 +1175,12 @@
               params.vpHeight = Math.round(newH);
               params.vpOffsetX = Math.round(newOffX);
               params.vpOffsetY = Math.round(newOffY);
+              const isUniformResize =
+                Math.abs(newW / startParams.vpWidth - newH / startParams.vpHeight) < Number.EPSILON * 10;
+              if (aspectToggle.checked && !isUniformResize) {
+                params.vbWidth = Math.round(startParams.vbWidth * (params.vpWidth / startParams.vpWidth));
+                params.vbHeight = Math.round(startParams.vbHeight * (params.vpHeight / startParams.vpHeight));
+              }
             }
           } else if (activeDrag === "viewbox") {
             if (dragType === "move") {
@@ -1186,7 +1188,13 @@
               let newMinY = (startParams.vbMinY || 0) + dyUser;
               const snapThresholdUser = 10 / params.scale;
               if (Math.abs(newMinX) < snapThresholdUser) newMinX = 0;
+              else if (Math.abs(newMinX + startParams.vbWidth) < snapThresholdUser) {
+                newMinX = -startParams.vbWidth;
+              }
               if (Math.abs(newMinY) < snapThresholdUser) newMinY = 0;
+              else if (Math.abs(newMinY + startParams.vbHeight) < snapThresholdUser) {
+                newMinY = -startParams.vbHeight;
+              }
               params.vbMinX = Math.round(newMinX);
               params.vbMinY = Math.round(newMinY);
             } else if (dragType === "resize") {
@@ -1231,10 +1239,10 @@
                 if (dragEdge === "top") newMinY = startParams.vbMinY + (startParams.vbHeight - newH);
               }
 
-              params.vbWidth = aspectToggle.checked ? newW : Math.round(newW);
-              params.vbHeight = aspectToggle.checked ? newH : Math.round(newH);
-              params.vbMinX = aspectToggle.checked ? newMinX : Math.round(newMinX);
-              params.vbMinY = aspectToggle.checked ? newMinY : Math.round(newMinY);
+              params.vbWidth = Math.round(newW);
+              params.vbHeight = Math.round(newH);
+              params.vbMinX = Math.round(newMinX);
+              params.vbMinY = Math.round(newMinY);
             }
           } else if (activeDrag === "user") {
             params.offsetX = Math.round((startParams.offsetX || 0) + dxCanvas);
@@ -1343,21 +1351,11 @@
           return Number(value.toFixed(2)).toString();
         }
 
-        function formatValue(val) {
-          const s = val.toString();
-          if (s.startsWith("-")) {
-            return `<span class="neg">-</span>${s.substring(1)}`;
-          }
-          return s;
-        }
-
         function updateDisplays() {
           document.getElementById("rotVal").textContent = `${params.rotation}°`;
           document.getElementById("rotationIndicator").style.transform = `rotate(${params.rotation}deg)`;
           document.getElementById("rotationDial").setAttribute("aria-valuenow", params.rotation);
           document.getElementById("scaleVal").textContent = params.scale.toFixed(2);
-          document.getElementById("offsetXVal").innerHTML = formatValue(params.offsetX);
-          document.getElementById("offsetYVal").innerHTML = formatValue(params.offsetY);
 
           document.getElementById("codeWidth").textContent = formatCodeValue(params.vpWidth);
           document.getElementById("codeHeight").textContent = formatCodeValue(params.vpHeight);
@@ -1444,16 +1442,16 @@
           function animate(time) {
             const progress = Math.min((time - startTime) / 500, 1);
             const easedProgress = 1 - Math.pow(1 - progress, 3);
-            params.vbWidth = startWidth + (targetSize.width - startWidth) * easedProgress;
-            params.vbHeight = startHeight + (targetSize.height - startHeight) * easedProgress;
+            params.vbWidth = Math.round(startWidth + (targetSize.width - startWidth) * easedProgress);
+            params.vbHeight = Math.round(startHeight + (targetSize.height - startHeight) * easedProgress);
             updateDisplays();
             draw();
 
             if (progress < 1) {
               aspectAnimationFrame = requestAnimationFrame(animate);
             } else {
-              params.vbWidth = targetSize.width;
-              params.vbHeight = targetSize.height;
+              params.vbWidth = Math.round(targetSize.width);
+              params.vbHeight = Math.round(targetSize.height);
               aspectAnimationFrame = null;
               updateDisplays();
               draw();

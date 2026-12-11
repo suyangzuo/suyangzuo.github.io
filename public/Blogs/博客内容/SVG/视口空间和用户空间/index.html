@@ -73,302 +73,49 @@
     <h2 class="分区标题 分区2级标题">基础概念</h2>
 
     <h3 class="分区标题 分区3级标题">视口空间<span class="次要">和</span>用户空间</h3>
+    <p class="分区普通文本" style="padding: 10px 0">
+      <span class="行内专业名词">视口空间</span>就是<span class="行内专业名词 等宽">svg</span
+      >元素的尺寸，也是用户最终看到的元素。
+    </p>
+    <p class="分区普通文本" style="padding: 10px 0">
+      <span class="行内专业名词">用户空间</span>是一块无限延伸的画布，对用户不可见，上面可以画各种形状、文本、图像。
+    </p>
+    <p class="分区普通文本" style="padding: 10px 0">
+      <span class="行内代码">viewBox</span>是<span class="行内专业名词">用户空间</span
+      >的取景框，对用户不可见，负责将用户空间的某个矩形区域映射到视口空间。
+    </p>
     <figure class="截图容器" data-desc="视口空间<span class=次要>和</span>用户空间">
       <iframe class="视口空间和用户空间" src="./视口空间和用户空间.html" title="视口空间 和 用户空间"></iframe>
     </figure>
-
-    <h3 class="分区标题 分区3级标题">视口空间尺寸</h3>
-    <p class="分区普通文本">
-      <span class="代码">SVG</span>图形使用<span class="行内专业名词 等宽">width</span>和<span class="行内专业名词 等宽"
-        >height</span
-      >两个属性决定视口空间的尺寸：
-    </p>
-    <figure class="截图容器 SVG尺寸演示" data-desc="图形尺寸">
-      <section class="SVG尺寸控制区" aria-label="SVG 尺寸控制">
-        <label class="SVG尺寸控制项" for="SVG宽度滑块">
-          <span>宽度</span>
-          <input id="SVG宽度滑块" type="range" min="80" max="600" step="10" value="240" />
-          <output id="SVG宽度值" for="SVG宽度滑块"
-            ><span class="SVG尺寸数值">240</span><span class="SVG尺寸单位">px</span></output
-          >
-        </label>
-        <label class="SVG尺寸控制项" for="SVG高度滑块">
-          <span>高度</span>
-          <input id="SVG高度滑块" type="range" min="60" max="300" step="10" value="150" />
-          <output id="SVG高度值" for="SVG高度滑块"
-            ><span class="SVG尺寸数值">150</span><span class="SVG尺寸单位">px</span></output
-          >
-        </label>
-      </section>
-      <pre class="SVG代码区 language-markup"><code id="SVG尺寸代码" class="language-markup"></code></pre>
-      <svg
-        id="SVG尺寸图形"
-        width="240"
-        height="150"
-        viewBox="0 0 240 150"
-        style="border: 1px solid #9cb4c8"
-        role="img"
-        aria-label="居中显示 SVG 文字的画布"
-      >
-        <text
-          x="120"
-          y="75"
-          text-anchor="middle"
-          dominant-baseline="central"
-          fill="#63c7b2"
-          font-family="MiSans, 'Noto Sans SC', 微软雅黑, sans-serif"
-          font-size="55"
-          font-weight="400"
-        >
-          视口空间
-        </text>
-      </svg>
-    </figure>
-
-    <h3 class="分区标题 分区3级标题"><span class="行内专业名词 等宽">viewBox</span></h3>
-    <p class="分区普通文本">
-      <span class="代码">viewBox</span>是<span class="行内专业名词">取景框</span>，定义了在<span class="行内专业名词"
-        >用户空间</span
-      >中希望映射到<span class="行内专业名词">视口空间</span>的内容。
-    </p>
-    <figure class="截图容器 viewBox演示" data-desc="viewBox">
-      <section class="SVG尺寸控制区 viewBox控制区" aria-label="viewBox 参数控制">
-        <div class="viewBox控制标题">
-          <strong>viewBox</strong>
-          <div class="viewBox标题操作">
-            <label class="viewBox关联项" for="viewBox关联" title="保持 8:5 宽高比">
-              <input id="viewBox关联" type="checkbox" checked />
-              <span class="viewBox关联开关" aria-hidden="true"></span>
-              <span>匹配<span class="关联SVG文本">SVG</span>比例</span>
-            </label>
-            <button id="viewBox重置" type="button">重置</button>
-          </div>
-        </div>
-        <label class="SVG尺寸控制项" for="viewBox最小X滑块">
-          <span>min-x</span>
-          <input id="viewBox最小X滑块" type="range" min="-200" max="200" step="5" value="0" />
-          <output id="viewBox最小X值" for="viewBox最小X滑块"><span class="SVG尺寸数值">0</span></output>
-        </label>
-        <label class="SVG尺寸控制项" for="viewBox最小Y滑块">
-          <span>min-y</span>
-          <input id="viewBox最小Y滑块" type="range" min="-200" max="200" step="5" value="0" />
-          <output id="viewBox最小Y值" for="viewBox最小Y滑块"><span class="SVG尺寸数值">0</span></output>
-        </label>
-        <label class="SVG尺寸控制项" for="viewBox宽度滑块">
-          <span>width</span>
-          <input id="viewBox宽度滑块" type="range" min="80" max="480" step="8" value="480" />
-          <output id="viewBox宽度值" for="viewBox宽度滑块"><span class="SVG尺寸数值">480</span></output>
-        </label>
-        <label class="SVG尺寸控制项" for="viewBox高度滑块">
-          <span>height</span>
-          <input id="viewBox高度滑块" type="range" min="50" max="300" step="5" value="300" />
-          <output id="viewBox高度值" for="viewBox高度滑块"><span class="SVG尺寸数值">300</span></output>
-        </label>
-      </section>
-      <pre class="SVG代码区 language-markup"><code id="viewBox代码" class="language-markup"></code></pre>
-      <svg
-        id="viewBox图形"
-        width="480"
-        height="300"
-        viewBox="0 0 480 300"
-        role="img"
-        aria-labelledby="viewBox图形标题 viewBox图形描述"
-      >
-        <title id="viewBox图形标题">viewBox 实时效果</title>
-        <desc id="viewBox图形描述">固定画布中的坐标网格与图像会随 viewBox 参数移动和缩放</desc>
-        <defs>
-          <pattern id="viewBox网格" width="50" height="50" patternUnits="userSpaceOnUse">
-            <path d="M 50 0 H 0 V 50" fill="none" stroke="#9cb4c8" stroke-opacity="0.16" stroke-width="1" />
-          </pattern>
-        </defs>
-        <rect x="-1200" y="-1200" width="2400" height="2400" fill="#111b23" />
-        <rect x="-1200" y="-1200" width="2400" height="2400" fill="url(#viewBox网格)" />
-        <line x1="-1200" y1="0" x2="1200" y2="0" stroke="#ffca6a" stroke-opacity="0.65" stroke-width="2" />
-        <line x1="0" y1="-1200" x2="0" y2="1200" stroke="#ffca6a" stroke-opacity="0.65" stroke-width="2" />
-        <g id="viewBox横轴刻度" fill="#9cb4c8" font-family="Consolas, monospace" font-size="10"></g>
-        <g id="viewBox纵轴刻度" fill="#9cb4c8" font-family="Consolas, monospace" font-size="10"></g>
-        <circle cx="0" cy="0" r="2" fill="#ffca6a" />
-        <image href="./Images/沐小葵.jpg" x="0" y="0" width="150" height="150" opacity="0.5" />
-        <rect
-          x="0"
-          y="0"
-          width="150"
-          height="150"
-          fill="none"
-          stroke="#63c7b2"
-          stroke-opacity="0.75"
-          stroke-width="1"
-        />
-      </svg>
-    </figure>
-    <p class="分区普通文本">
-      当<span class="代码">viewBox</span>的宽高比和<span class="代码">SVG</span>的宽高比一致时，<span class="代码"
-        >viewBox</span
-      >恰好完整覆盖整个实际视口，此时无论怎么调整<span class="代码">viewBox</span>的宽和高<span class="附加说明"
-        >只要比例不变</span
-      >，只会等比缩放图形。
+    <p class="分区普通文本" style="padding: 10px 0">
+      <span class="行内代码">viewBox</span>会将自身范围的图像映射到<span class="行内专业名词">视口空间</span>。
     </p>
 
     <h3 class="分区标题 分区3级标题"><span class="行内专业名词 等宽">preserveAspectRatio</span></h3>
     <p class="分区普通文本">
-      只有在<span class="行内专业名词 等宽">SVG</span>的宽高比和<span class="行内专业名词 等宽">viewBox</span
-      >的宽高比<span class="强调">不一致</span>时，<span class="行内代码">preserveAspectRatio</span
-      >才有意义。如果二者宽高比一致，则无论怎么设置<span class="行内代码">preserveAspectRatio</span>都没有变化。
+      如果你足够细心，会发现<span class="行内代码">viewBox</span>内部的图像并非总是恰好完全匹配<span
+        class="行内专业名词"
+        >视口空间</span
+      >里的图像。有时二者内容一致；有时<span class="行内代码">viewBox</span>的内容比<span class="行内专业名词"
+        >视口空间</span
+      >多；有时<span class="行内代码">viewBox</span>的内容比<span class="行内专业名词">视口空间</span
+      >少。具体如何映射，取决于<span class="行内代码">preserveAspectRatio</span>属性。
     </p>
-    <figure class="截图容器 preserveAspectRatio演示" data-desc="对齐和缩放">
-      <section class="preserveAspectRatio控制区" aria-label="preserveAspectRatio 参数控制">
-        <div class="viewBox控制标题">
-          <strong style="display: flex; flex-direction: column"
-            ><span class="等宽" style="font-size: 1em">preserveAspectRatio</span></strong
-          >
-          <button id="preserveAspectRatio重置" type="button">重置</button>
-        </div>
-        <div class="preserveAspectRatio控制组">
-          <span class="preserveAspectRatio控制标签">画布形状</span>
-          <div class="preserveAspectRatio选项组" role="group" aria-label="画布形状">
-            <button type="button" data-preserve-viewport="wide" aria-pressed="true">
-              宽高比 <span class="比较符号">&gt;</span> <span class="比较数值 等宽">1</span>
-            </button>
-            <button type="button" data-preserve-viewport="tall" aria-pressed="false">
-              宽高比 <span class="比较符号">&lt;</span> <span class="比较数值 等宽">1</span>
-            </button>
-          </div>
-        </div>
-        <div class="preserveAspectRatio控制组">
-          <span class="preserveAspectRatio控制标签">缩放行为</span>
-          <div class="preserveAspectRatio选项组" role="group" aria-label="缩放行为">
-            <button type="button" data-preserve-mode="meet" aria-pressed="true">meet</button>
-            <button type="button" data-preserve-mode="slice" aria-pressed="false">slice</button>
-            <button type="button" data-preserve-mode="none" aria-pressed="false">none</button>
-          </div>
-        </div>
-        <div class="preserveAspectRatio控制组 对齐控制组">
-          <span class="preserveAspectRatio控制标签">对齐位置</span>
-          <div class="preserveAspectRatio对齐组" role="group" aria-label="九种对齐位置">
-            <button type="button" data-preserve-align="xMinYMin" aria-pressed="false">xMinYMin</button>
-            <button type="button" data-preserve-align="xMidYMin" aria-pressed="false">xMidYMin</button>
-            <button type="button" data-preserve-align="xMaxYMin" aria-pressed="false">xMaxYMin</button>
-            <button type="button" data-preserve-align="xMinYMid" aria-pressed="false">xMinYMid</button>
-            <button type="button" data-preserve-align="xMidYMid" aria-pressed="true">xMidYMid</button>
-            <button type="button" data-preserve-align="xMaxYMid" aria-pressed="false">xMaxYMid</button>
-            <button type="button" data-preserve-align="xMinYMax" aria-pressed="false">xMinYMax</button>
-            <button type="button" data-preserve-align="xMidYMax" aria-pressed="false">xMidYMax</button>
-            <button type="button" data-preserve-align="xMaxYMax" aria-pressed="false">xMaxYMax</button>
-          </div>
-        </div>
-        <p id="preserveAspectRatio状态" class="preserveAspectRatio状态" aria-live="polite"></p>
-      </section>
-      <div class="preserveAspectRatio代码与viewBox区">
-        <pre class="SVG代码区 language-markup"><code id="preserveAspectRatio代码" class="language-markup"></code></pre>
-        <section class="preserveAspectRatio-viewBox控制区" aria-label="viewBox 参数控制">
-          <div class="viewBox控制标题">
-            <strong><span class="行内专业名词 等宽" style="font-size: 1em; margin: 0">viewBox</span></strong>
-            <div class="viewBox标题操作">
-              <label class="viewBox关联项" for="preserveAspectRatio关联" title="保持 viewBox 与 SVG 宽高比一致">
-                <input id="preserveAspectRatio关联" type="checkbox" checked />
-                <span class="viewBox关联开关" aria-hidden="true"></span>
-                <span>匹配<span class="关联SVG文本">SVG</span>比例</span>
-              </label>
-            </div>
-          </div>
-          <label class="SVG尺寸控制项" for="preserveAspectRatio最小X滑块">
-            <span>min-x</span>
-            <input id="preserveAspectRatio最小X滑块" type="range" min="-500" max="500" step="5" value="0" />
-            <output id="preserveAspectRatio最小X值" for="preserveAspectRatio最小X滑块"
-              ><span class="SVG尺寸数值 等宽">0</span></output
-            >
-          </label>
-          <label class="SVG尺寸控制项" for="preserveAspectRatio最小Y滑块">
-            <span>min-y</span>
-            <input id="preserveAspectRatio最小Y滑块" type="range" min="-500" max="500" step="5" value="0" />
-            <output id="preserveAspectRatio最小Y值" for="preserveAspectRatio最小Y滑块"
-              ><span class="SVG尺寸数值 等宽">0</span></output
-            >
-          </label>
-          <label class="SVG尺寸控制项" for="preserveAspectRatio宽度滑块">
-            <span>width</span>
-            <input id="preserveAspectRatio宽度滑块" type="range" min="3" max="800" step="3" value="720" />
-            <output id="preserveAspectRatio宽度值" for="preserveAspectRatio宽度滑块"
-              ><span class="SVG尺寸数值 等宽">720</span></output
-            >
-          </label>
-          <label class="SVG尺寸控制项" for="preserveAspectRatio高度滑块">
-            <span>height</span>
-            <input id="preserveAspectRatio高度滑块" type="range" min="2" max="800" step="2" value="480" />
-            <output id="preserveAspectRatio高度值" for="preserveAspectRatio高度滑块"
-              ><span class="SVG尺寸数值 等宽">480</span></output
-            >
-          </label>
-        </section>
-      </div>
-      <svg
-        id="preserveAspectRatio图形"
-        width="720"
-        height="480"
-        viewBox="0 0 720 480"
-        preserveAspectRatio="xMidYMid meet"
-        role="img"
-        aria-labelledby="preserveAspectRatio图形标题 preserveAspectRatio图形描述"
-      >
-        <title id="preserveAspectRatio图形标题">preserveAspectRatio 实时效果</title>
-        <desc id="preserveAspectRatio图形描述">viewBox 与 SVG 的宽高比一致，画面完整填满视口</desc>
-        <defs>
-          <pattern id="preserveAspectRatio网格" width="30" height="30" patternUnits="userSpaceOnUse">
-            <path d="M 30 0 H 0 V 30" fill="none" stroke="#9cb4c8" stroke-opacity="0.16" stroke-width="1" />
-          </pattern>
-        </defs>
-        <g id="preserveAspectRatio内容">
-          <rect x="-1200" y="-1200" width="2400" height="2400" fill="#111b23" />
-          <rect x="-1200" y="-1200" width="2400" height="2400" fill="url(#preserveAspectRatio网格)" />
-          <line x1="-1800" y1="0" x2="1800" y2="0" stroke="#ffca6a" stroke-opacity="0.65" stroke-width="2" />
-          <line x1="0" y1="-1800" x2="0" y2="1800" stroke="#ffca6a" stroke-opacity="0.65" stroke-width="2" />
-          <g
-            id="preserveAspectRatio横轴刻度"
-            class="等宽"
-            fill="#9cb4c8"
-            font-family="Consolas, monospace"
-            font-size="10"
-          ></g>
-          <g
-            id="preserveAspectRatio纵轴刻度"
-            class="等宽"
-            fill="#9cb4c8"
-            font-family="Consolas, monospace"
-            font-size="10"
-          ></g>
-          <circle cx="0" cy="0" r="3" fill="#ffca6a" />
-          <rect
-            id="preserveAspectRatio-viewBox矩形"
-            x="0"
-            y="0"
-            width="720"
-            height="480"
-            fill="#63c7b2"
-            fill-opacity="0.25"
-            stroke="#63c7b2"
-            stroke-width="2"
-          />
-          <text
-            id="preserveAspectRatio-viewBox文本"
-            x="360"
-            y="240"
-            text-anchor="middle"
-            dominant-baseline="central"
-            fill="#e8f5f1"
-            font-family="Consolas, monospace"
-            font-size="100"
-            font-weight="700"
-          >
-            viewBox
-          </text>
-        </g>
-      </svg>
-    </figure>
     <p class="分区普通文本">
-      不同的<span class="行内专业名词">缩放</span>和<span class="行内专业名词">对齐</span>设置，会产生不同的效果。
+      只有在<span class="行内专业名词 等宽">视口空间</span>的宽高比和<span class="行内专业名词 等宽">viewBox</span
+      >的宽高比<span class="强调">不一致</span>时，<span class="行内代码">preserveAspectRatio</span
+      >才有意义。如果二者宽高比一致，则无论怎么设置<span class="行内代码">preserveAspectRatio</span
+      >，最终映射效果都不会变化。
     </p>
     <figure class="截图容器" data-desc="viewBox映射">
       <iframe class="viewBox映射" src="./viewBox三维映射.html" title="viewBox映射"></iframe>
     </figure>
+    <p class="分区普通文本">
+      取消选择<span class="行内专业名词">匹配视口空间比例</span>，将<span class="行内专业名词">视口空间</span>和<span
+        class="行内专业名词 等宽"
+        >viewBox</span
+      >改成不同的比例，选择不同的<span class="行内专业名词">缩放</span>和<span class="行内专业名词">对齐</span
+      >设置，会产生不同的效果。
+    </p>
   </article>
 </div>

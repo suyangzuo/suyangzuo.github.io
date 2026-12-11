@@ -1,36 +1,9 @@
-const SVG图形 = document.getElementById("SVG尺寸图形");
-const SVG代码 = document.getElementById("SVG尺寸代码");
-const 宽度滑块 = document.getElementById("SVG宽度滑块");
-const 高度滑块 = document.getElementById("SVG高度滑块");
-const 宽度值 = document.getElementById("SVG宽度值");
-const 高度值 = document.getElementById("SVG高度值");
-
 function 更新滑块填充(滑块) {
   const 最小值 = Number(滑块.min);
   const 最大值 = Number(滑块.max);
   const 填充比例 = ((Number(滑块.value) - 最小值) / (最大值 - 最小值)) * 100;
   滑块.style.setProperty("--填充比例", `${填充比例}%`);
 }
-
-function 更新SVG尺寸() {
-  const 宽度 = 宽度滑块.value;
-  const 高度 = 高度滑块.value;
-
-  SVG图形.setAttribute("width", 宽度);
-  SVG图形.setAttribute("height", 高度);
-  宽度值.querySelector(".SVG尺寸数值").textContent = 宽度;
-  高度值.querySelector(".SVG尺寸数值").textContent = 高度;
-  更新滑块填充(宽度滑块);
-  更新滑块填充(高度滑块);
-
-  const 代码文本 = `<svg width="${宽度}" height="${高度}"></svg>`;
-
-  SVG代码.innerHTML = Prism.highlight(代码文本, Prism.languages.markup, "markup");
-}
-
-宽度滑块.addEventListener("input", 更新SVG尺寸);
-高度滑块.addEventListener("input", 更新SVG尺寸);
-更新SVG尺寸();
 
 const viewBox图形 = document.getElementById("viewBox图形");
 const viewBox代码 = document.getElementById("viewBox代码");

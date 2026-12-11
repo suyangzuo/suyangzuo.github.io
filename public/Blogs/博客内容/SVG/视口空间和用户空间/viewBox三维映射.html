@@ -863,9 +863,29 @@
               float circleRadius = uSpacing * 0.4;
               float circleAA = max(fwidth(originDistance), 0.00001);
               float circle = 1.0 - smoothstep(circleRadius - circleAA, circleRadius + circleAA, originDistance);
+              vec4 centerViewPoint = uInvProjection * vec4(0.0, 0.0, 1.0, 1.0);
+              centerViewPoint /= centerViewPoint.w;
+              vec3 centerRay = normalize((uCameraWorld * centerViewPoint).xyz - cameraPosition);
+              vec3 forward = normalize(-uCameraWorld[2].xyz);
+              vec3 fadeCameraPosition = cameraPosition;
+              float fadeBaseDistance = distance(cameraPosition, vec3(uOrigin, uPlaneZ));
+              if (abs(forward.z) > 0.000001 && abs(centerRay.z) > 0.000001) {
+                float baseDistance = (uPlaneZ - cameraPosition.z) / forward.z;
+                float centerDistance = (uPlaneZ - cameraPosition.z) / centerRay.z;
+                if (baseDistance > 0.0 && centerDistance > 0.0) {
+                  vec2 basePoint = (cameraPosition + forward * baseDistance).xy;
+                  vec2 centerPoint = (cameraPosition + centerRay * centerDistance).xy;
+                  fadeCameraPosition += vec3(centerPoint - basePoint, 0.0);
+                  fadeBaseDistance = baseDistance;
+                }
+              }
+              float observerDistance = distance(fadeCameraPosition, vec3(point, uPlaneZ));
+              float fadeDistance = max(observerDistance / max(fadeBaseDistance, 0.000001) - 1.0, 0.0);
+              float distanceFade = 1.0 / (1.0 + 0.12 * fadeDistance);
+              float horizonFade = smoothstep(0.01, 0.35, abs(ray.z));
               float alpha = max(max(line / 10.0, axisLine / 3.5), circle / 3.5);
               if (alpha < 0.001) discard;
-              gl_FragColor = vec4(1.0, 1.0, 1.0, alpha);
+              gl_FragColor = vec4(1.0, 1.0, 1.0, alpha * distanceFade * horizonFade);
             }
           `,
         });
@@ -1318,23 +1338,10 @@
         const orbit = { theta: -0.2, phi: 1.32, radius: 19.6 };
         const HOME = { theta: -0.2, phi: 1.32, radius: 19.6, tx: 0, ty: 0, tz: (BACK_Z + FRONT_Z) / 2 };
 
-        // 画面平移偏移（屏幕 CSS 像素，右/下为正）。
-        // 关键：平移视图只改变"取景构图"，绝不改动旋转基点 target。
-        // 这样平移后旋转仍是两框绕自身内容中心自转（观感与没平移时完全一样），
-        // 而平移造成的画面偏移通过 viewOffset 始终保留。
-        const panScreen = { x: 0, y: 0 };
-        function applyViewOffset() {
-          const w = Math.max(1, stageWrap.clientWidth);
-          const h = Math.max(1, stageWrap.clientHeight);
-          if (Math.abs(panScreen.x) < 0.01 && Math.abs(panScreen.y) < 0.01) {
-            camera.clearViewOffset();
-          } else {
-            // offsetX/offsetY 取负值：鼠标右/下移动 dx/dy 时画面内容同向跟手移动
-            camera.setViewOffset(w, h, -panScreen.x, -panScreen.y, w, h);
-          }
-        }
+        const panRight = new THREE.Vector3();
+        const panUp = new THREE.Vector3();
 
-        // 旋转基点固定为内容中心 target（不随平移改变）；平移效果由 applyViewOffset 叠加在投影上。
+        // target 是轨道旋转中心；平移时与相机一起移动，旋转始终围绕平移后的画面中心。
         function applyCamera() {
           const r = orbit.radius,
             th = orbit.theta,
@@ -1353,7 +1360,6 @@
           renderer.setSize(w, h, false);
           camera.aspect = w / h;
           camera.updateProjectionMatrix();
-          applyViewOffset(); // 视口尺寸变化时按新尺寸重建 viewOffset，保持平移构图
         }
 
         /* ═══════════════ 2D 球形视角控制器 ═══════════════ */
@@ -1912,12 +1918,17 @@
         let frameDrag = null; // 平移"视口空间框"（下方视口矩形）
         let viewportDrag = null; // 缩放视口空间框：边 = 自由缩放 · 角 + Shift = 等比 · 角 + Ctrl = 中心缩放
 
-        // 平移 3D 视角：只累积屏幕位移到 panScreen 并重建 viewOffset，
-        // 绝不动旋转基点 target —— 于是平移后旋转仍绕内容中心自转，且平移构图完整保留。
+        // 按目标平面的世界尺度平移相机与旋转中心，让画面内容保持跟手。
         function applyPan(dx, dy) {
-          panScreen.x += dx;
-          panScreen.y += dy;
-          applyViewOffset();
+          const height = Math.max(1, stageWrap.clientHeight);
+          const visibleHeight = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * orbit.radius;
+          const worldPerPixel = visibleHeight / height;
+          camera.updateMatrixWorld();
+          panRight.setFromMatrixColumn(camera.matrixWorld, 0);
+          panUp.setFromMatrixColumn(camera.matrixWorld, 1);
+          target.addScaledVector(panRight, -dx * worldPerPixel);
+          target.addScaledVector(panUp, dy * worldPerPixel);
+          applyCamera();
         }
 
         function beginObjectPan(x, y) {
@@ -2480,10 +2491,7 @@
               // 按住 Shift：平移视图（与右键 / 中键一致）
               applyPan(dx, dy);
             } else {
-              // 松开 Shift：旋转视角
-              // 只改 theta/phi，target 恒为内容中心不参与平移；画面平移由 panScreen/viewOffset
-              // 独立承担。于是旋转永远是两框绕自身中心自转（与没平移时观感一致），
-              // 而平移造成的构图偏移在旋转全程保持不变。
+              // 松开 Shift：围绕当前 target 旋转；平移已经同步移动了该旋转中心。
               orbit.theta -= dx * 0.0085;
               orbit.phi -= dy * 0.0065;
               orbit.phi = Math.max(0.09, Math.min(Math.PI - 0.09, orbit.phi));
@@ -2655,8 +2663,6 @@
             ty1: HOME.ty,
             tz0: target.z,
             tz1: HOME.tz,
-            px0: panScreen.x, // 平移构图一并平滑归零
-            py0: panScreen.y,
             bx0: backOffset.x,
             by0: backOffset.y,
             is0: imageFrame.scale,
@@ -3138,9 +3144,6 @@
               viewAnim.ty0 + (viewAnim.ty1 - viewAnim.ty0) * e,
               viewAnim.tz0 + (viewAnim.tz1 - viewAnim.tz0) * e,
             );
-            panScreen.x = viewAnim.px0 * (1 - e);
-            panScreen.y = viewAnim.py0 * (1 - e);
-            applyViewOffset(); // 重置过渡中同步收起平移构图
             backOffset.x = viewAnim.bx0 + (imageHomeX(1) - viewAnim.bx0) * e;
             backOffset.y = viewAnim.by0 + (imageHomeY(1) - viewAnim.by0) * e;
             imageFrame.scale = viewAnim.is0 + (1 - viewAnim.is0) * e;
