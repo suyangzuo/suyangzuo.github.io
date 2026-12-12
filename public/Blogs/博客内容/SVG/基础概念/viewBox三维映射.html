@@ -727,7 +727,13 @@
             (-state.vy * m.ay + m.ty) * sy,
           );
           const imageRect = imageRectInUserSpace();
+          // 先移除图片区域的视口背景，再以 95% 不透明度绘制图片；
+          // 避免图片与背景预合成后得到接近 100% 的纹理，挡住后面的场景内容。
+          ctx.save();
+          ctx.globalCompositeOperation = "destination-out";
           drawOriginalImage(ctx, 1, imageRect.x, imageRect.y, imageRect.w, imageRect.h);
+          ctx.restore();
+          drawOriginalImage(ctx, 0.95, imageRect.x, imageRect.y, imageRect.w, imageRect.h);
           ctx.setTransform(1, 0, 0, 1, 0, 0);
         }
 
@@ -1106,6 +1112,7 @@
           color: 0x4ade80,
           transparent: true,
           opacity: 0.85,
+          depthTest: false,
           depthWrite: false,
         });
         const beamLines = new THREE.LineSegments(new THREE.BufferGeometry(), beamMat);
@@ -1299,16 +1306,10 @@
           updateViewBoxFrame();
         }
 
-        /* ── 深度层次（renderOrder）显式管理 ──
-           three.js 对 transparent 对象默认按"对象中心到相机的距离"从远到近排序。
-           但 4 条光束线是同一个 LineSegments 对象：起点在上板(z=BACK_Z)、终点在下板
-           (z=FRONT_Z)，其整体中心距离无法代表每条线真实的前后关系。当相机转到某些
-           角度（或拖开图像框）使上板中心比光束中心更靠近相机时，上板会被排到光束之后
-           绘制，从而错误地盖住本应显示在前面的光束 —— 这正是"有时被图像框挡住"的根因。
-           这里改为按相机相对位置显式分层，让光束恒定夹在两块平面之间：
-             · 相机在中面前方 → 上板(远) → 光束(中) → 下板(近)
-             · 相机在中面后方 → 下板(远) → 光束(中) → 上板(近)
-           遮挡关系随视角正确翻转，不再依赖对象的中心距离。 */
+        /* ── 透明层次（renderOrder）显式管理 ──
+           两块平面按相机位置调整透明混合顺序。相机位于用户空间平面正面
+           （camera.z > BACK_Z）时，四条光束绘制在用户空间图像之上、近处视口图像之下；
+           越过该平面后，光束恢复到用户空间图像之下，由近处图像正确遮挡。 */
         let backIsFarState = true; // 记住上次分层；加入滞后，避免相机贴近中面时来回抖动
         function updateDepthOrder() {
           const midZ = (BACK_Z + FRONT_Z) / 2;
@@ -1319,7 +1320,9 @@
 
           const backBase = backFar ? 0 : 20; // 上板组起始层
           const frontBase = backFar ? 20 : 0; // 下板组起始层
-          const BEAM = 10; // 光束恒定位于两板之间
+          // 射线以用户空间平面自身为正背面边界，不能使用两板中面或平面的滞后状态
+          // 正面：在用户空间图像之上、近处视口图像之下；背面：夹在两板之间
+          const BEAM = camera.position.z > BACK_Z ? (backFar ? 19.5 : 22.5) : 10;
 
           // 上板组：水印 → 暗图 → 固定 viewBox 高亮 → 用户空间经纬线 → 标题 → 取景框 → 四角标记
           watermarkLabel.mesh.renderOrder = backBase - 1;
@@ -1330,7 +1333,7 @@
           vbLine.renderOrder = backBase + 4;
           vbCorners.renderOrder = backBase + 5;
 
-          // 光束（夹在两板之间）
+          // 光束自身不做深度测试，正背面的遮挡由上述绘制顺序控制
           beamLines.renderOrder = BEAM;
 
           // 下板组：板 → 映射填充 → 映射描边 → 三处标注
