@@ -1,0 +1,1325 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SVG 矩形配置器</title>
+    <style>
+      :root {
+        --bg: #121212;
+        --panel-bg: rgba(28, 28, 30, 0.25);
+        --border: #3a3a3c;
+        --text: #e8e8ea;
+        --muted: #9a9a9e;
+        --accent: #4fc3f7;
+        --track: #2c2c30;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "JetBrains Mono", "Google Sans Code", Consolas, "Noto Sans SC", 微软雅黑, sans-serif;
+      }
+      #canvas {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+      }
+      #shape {
+        cursor: move;
+      }
+      #panel {
+        position: absolute;
+        top: 30px;
+        left: 40px;
+        z-index: 10;
+        width: 300px;
+        padding: 12px 14px 14px;
+        background: var(--panel-bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      }
+      .row {
+        margin-bottom: 14px;
+      }
+      .row:last-child {
+        margin-bottom: 0;
+      }
+      .row > label {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+        margin-bottom: 2px;
+      }
+      .row label .val {
+        font-variant-numeric: tabular-nums;
+        color: var(--accent);
+        font-size: 12px;
+      }
+      .row label .val .u-w,
+      .row label .val .u-h,
+      .row label .val .u-rx,
+      .row label .val .u-sw {
+        color: var(--muted);
+        margin-left: 2px;
+      }
+      .dual,
+      .colors {
+        display: flex;
+        gap: 16px;
+      }
+      .dual .field,
+      .colors .field {
+        flex: 1;
+        min-width: 0;
+      }
+      .dual .field > span,
+      .colors .field > span {
+        display: block;
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+
+      /* ---- 数字输入：去原生 spinner，自定义加减按钮 ---- */
+      .num-field {
+        display: flex;
+        gap: 3px;
+        position: relative;
+      }
+      .num-field .axis-label {
+        position: absolute;
+        left: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 12px;
+        color: var(--muted);
+        pointer-events: none;
+      }
+      input[type="number"] {
+        -moz-appearance: textfield;
+        appearance: textfield;
+        font-family: inherit;
+        width: 0;
+        flex: 1;
+        min-width: 0;
+        padding: 7px 8px 7px 44px;
+        background: #1c1c1e;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        color: transparent;
+        caret-color: var(--text);
+        font-size: 13px;
+        outline: none;
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+        line-height: 18px;
+      }
+      input[type="number"]::placeholder {
+        color: var(--muted);
+        opacity: 1;
+      }
+      /* 覆盖层与 input 采用完全相同的盒模型，保证文本基线一致（兼容 Firefox） */
+      .num-display {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        right: 23px;
+        padding: 7px 8px 7px 44px;
+        border: 1px solid transparent;
+        text-align: right;
+        pointer-events: none;
+        overflow: hidden;
+        white-space: nowrap;
+        color: #fff;
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+        line-height: 18px;
+      }
+      .num-display .minus {
+        color: #aaa;
+        margin-right: 2px;
+      }
+      .num-display .digits {
+        color: #fff;
+      }
+      input[type="number"]::-webkit-inner-spin-button,
+      input[type="number"]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        appearance: none;
+        margin: 0;
+      }
+      input[type="number"]:focus {
+        border-color: var(--accent);
+      }
+      .stepper {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        width: 20px;
+        flex: 0 0 20px;
+      }
+      .step-btn {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        background: #242428;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        color: var(--muted);
+        cursor: pointer;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: none;
+      }
+      .step-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .step-btn:active,
+      .step-btn.pressing {
+        background: #343439;
+        color: var(--accent);
+      }
+      .step-btn svg {
+        display: block;
+      }
+
+      /* ---- 单位切换（水平居中） ---- */
+      .unit-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+      .unit-row .unit-title {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .unit-switch {
+        display: flex;
+        gap: 0;
+      }
+      .unit-btn {
+        min-width: 34px;
+        padding: 4px 8px;
+        background: #1c1c1e;
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        color: var(--muted);
+        font-size: 14px;
+        cursor: pointer;
+      }
+      .unit-btn:first-child {
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+      }
+      .unit-btn:last-child {
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+      }
+      .unit-btn:hover {
+        border-color: var(--accent);
+      }
+      .unit-btn.active {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: #222a30;
+      }
+
+      /* ---- 滑块：4px 轨道 + 整圈描边、拇指无描边、深色未填充 ---- */
+      input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 4px;
+        background: transparent;
+        outline: none;
+        cursor: pointer;
+      }
+      input[type="range"]::-webkit-slider-runnable-track {
+        height: 4px;
+        box-sizing: border-box;
+        border: 1px solid #e8e8ea55;
+        border-radius: 2px;
+        background: linear-gradient(to right, var(--accent) 0 var(--fill, 0%), var(--track) var(--fill, 0%) 100%);
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--accent);
+        border: none;
+        margin-top: -6px;
+        cursor: pointer;
+      }
+      input[type="range"]::-moz-range-track {
+        height: 4px;
+        box-sizing: border-box;
+        border: 1px solid #e8e8ea55;
+        border-radius: 2px;
+        background: var(--track);
+      }
+      input[type="range"]::-moz-range-progress {
+        height: 4px;
+        border-radius: 2px;
+        background: var(--accent);
+      }
+      input[type="range"]::-moz-range-thumb {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--accent);
+        border: none;
+        cursor: pointer;
+      }
+
+      /* ---- 非侵入式颜色拾取器 ---- */
+      .color-trigger {
+        width: 100%;
+        height: 34px;
+        padding: 0;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        cursor: pointer;
+        display: block;
+      }
+      .color-trigger:hover {
+        border-color: var(--accent);
+      }
+      .color-popover {
+        position: fixed;
+        z-index: 30;
+        display: none;
+        width: 232px;
+        padding: 12px;
+        background: #1e1e21;
+        border: 1px solid #444;
+        border-radius: 10px;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      }
+      .sv-panel {
+        position: relative;
+        width: 100%;
+        height: 120px;
+        border-radius: 6px;
+        cursor: crosshair;
+        touch-action: none;
+        background:
+          linear-gradient(to top, #000, rgba(0, 0, 0, 0)),
+          linear-gradient(to right, #fff, hsl(var(--hue, 200), 100%, 50%));
+      }
+      .sv-cursor {
+        position: absolute;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        border: 2px solid #fff;
+        box-shadow:
+          0 0 0 1px #000,
+          0 1px 3px rgba(0, 0, 0, 0.6);
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+      }
+      .hue-bar {
+        position: relative;
+        width: 100%;
+        height: 14px;
+        margin-top: 10px;
+        border-radius: 7px;
+        cursor: pointer;
+        touch-action: none;
+        background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+      }
+      .hue-cursor {
+        position: absolute;
+        top: 50%;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        border: 2px solid #fff;
+        box-shadow: 0 0 0 1px #000;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+      }
+      .color-presets {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-top: 12px;
+      }
+      .preset {
+        width: 18px;
+        height: 18px;
+        border-radius: 4px;
+        border: 1px solid #555;
+        cursor: pointer;
+        padding: 0;
+      }
+      .preset:hover {
+        outline: 1px solid var(--accent);
+      }
+      .color-hex {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 12px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .color-hex input {
+        flex: 1;
+        min-width: 0;
+        padding: 6px 8px;
+        background: #141416;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        color: var(--text);
+        font-family: inherit;
+        font-size: 13px;
+        outline: none;
+        text-transform: uppercase;
+      }
+      .color-hex input:focus {
+        border-color: var(--accent);
+      }
+
+      .center-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 14px;
+      }
+      .center-actions .colors {
+        flex: 1;
+        min-width: 0;
+        margin-bottom: 0;
+      }
+      .center-actions .colors .field {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .center-actions .colors .field > span {
+        flex-shrink: 0;
+        margin-bottom: 0;
+      }
+      .center-actions .color-trigger {
+        min-width: 0;
+      }
+      .center-btn {
+        width: fit-content;
+        flex-shrink: 0;
+        margin-left: 10px;
+        padding: 4px 7px;
+        background: #242428;
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        color: var(--accent);
+        font-size: 14px;
+        cursor: pointer;
+      }
+      .center-btn:hover {
+        background: #2c2c30;
+        border-color: var(--accent);
+      }
+
+      /* 左下角：实时 SVG 代码面板 */
+      #codeBox {
+        position: absolute;
+        bottom: 20px;
+        left: 40px;
+        z-index: 10;
+        max-width: calc(100vw - 40px);
+        background: var(--panel-bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        overflow: hidden;
+      }
+      #copyBtn {
+        position: absolute;
+        right: 10px;
+        bottom: 8px;
+        z-index: 1;
+        padding: 4px 10px;
+        background: #242428;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        color: var(--text);
+        font-size: 13px;
+        cursor: pointer;
+      }
+      #copyBtn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      #codeOut {
+        margin: 0;
+        padding: 12px 14px;
+        overflow: auto;
+        font-family: inherit;
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--text);
+        white-space: pre;
+        tab-size: 2;
+      }
+      #codeOut::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      #codeOut::-webkit-scrollbar-thumb {
+        background: #3a3a3c;
+        border-radius: 4px;
+      }
+      .tok-tag {
+        color: #4fc3f7;
+      }
+      .tok-attr {
+        color: #c792ea;
+      }
+      .tok-str {
+        color: #c3e88d;
+      }
+      .tok-comment {
+        color: #7a7a7e;
+      }
+    </style>
+  </head>
+  <body>
+    <svg id="canvas" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="labelShadow" x="-50%" y="-50%" width="200%" height="200%">
+          <feDropShadow dx="1" dy="1" stdDeviation="1.5" flood-color="#000000" flood-opacity="0.9" />
+        </filter>
+      </defs>
+      <rect id="shape" x="0" y="0" width="0" height="0" rx="0" stroke-width="0" fill="none" stroke="none" />
+      <g id="ticksTop" pointer-events="none"></g>
+      <g id="ticksLeft" pointer-events="none"></g>
+      <g id="guide" style="display: none" pointer-events="none">
+        <line id="guideV" stroke="#fff" stroke-width="1.5" stroke-dasharray="6 5" />
+        <line id="guideH" stroke="#fff" stroke-width="1.5" stroke-dasharray="6 5" />
+        <text id="coordLabel" font-size="14" font-family="inherit" text-anchor="end" filter="url(#labelShadow)"><tspan id="coordX" fill="#fff"></tspan><tspan fill="#aaa">,</tspan><tspan id="coordY" dx="4" fill="#fff"></tspan></text>
+      </g>
+    </svg>
+
+    <div id="panel">
+      <div class="row unit-row">
+        <span class="unit-title">坐标单位</span>
+        <div class="unit-switch" id="unitSwitch">
+          <button type="button" class="unit-btn active" data-unit="px">px</button>
+          <button type="button" class="unit-btn" data-unit="percent">%</button>
+        </div>
+        <button class="center-btn" id="recenter">矩形居中</button>
+      </div>
+
+      <div class="row" id="posRow">
+        <div class="dual">
+          <div class="field">
+            <div class="num-field">
+              <span class="axis-label">水平</span>
+              <input type="number" id="x" step="1" placeholder="X" />
+              <span class="num-display" id="xDisplay"></span>
+              <div class="stepper">
+                <button type="button" class="step-btn" data-dir="1" aria-label="X 增加">
+                  <svg viewBox="0 0 10 6" width="9" height="6">
+                    <path
+                      d="M1 5 L5 1 L9 5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </button>
+                <button type="button" class="step-btn" data-dir="-1" aria-label="X 减少">
+                  <svg viewBox="0 0 10 6" width="9" height="6">
+                    <path
+                      d="M1 1 L5 5 L9 1"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <div class="num-field">
+              <span class="axis-label">垂直</span>
+              <input type="number" id="y" step="1" placeholder="Y" />
+              <span class="num-display" id="yDisplay"></span>
+              <div class="stepper">
+                <button type="button" class="step-btn" data-dir="1" aria-label="Y 增加">
+                  <svg viewBox="0 0 10 6" width="9" height="6">
+                    <path
+                      d="M1 5 L5 1 L9 5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </button>
+                <button type="button" class="step-btn" data-dir="-1" aria-label="Y 减少">
+                  <svg viewBox="0 0 10 6" width="9" height="6">
+                    <path
+                      d="M1 1 L5 5 L9 1"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <label
+          >宽度 <span class="val"><span id="wVal">240</span><span class="u-w">px</span></span></label
+        >
+        <input type="range" id="w" min="10" max="500" step="1" value="240" />
+      </div>
+
+      <div class="row">
+        <label
+          >高度 <span class="val"><span id="hVal">160</span><span class="u-h">px</span></span></label
+        >
+        <input type="range" id="h" min="10" max="500" step="1" value="160" />
+      </div>
+
+      <div class="row">
+        <label
+          >圆角半径 <span class="val"><span id="rxVal">0</span><span class="u-rx">px</span></span></label
+        >
+        <input type="range" id="rx" min="0" max="250" step="1" value="0" />
+      </div>
+
+      <div class="row">
+        <label
+          >描边宽度 <span class="val"><span id="swVal">4</span><span class="u-sw">px</span></span></label
+        >
+        <input type="range" id="sw" min="0" max="40" step="1" value="4" />
+      </div>
+
+      <div class="center-actions">
+        <div class="row colors">
+          <div class="field">
+            <span>描边颜色</span
+            ><button type="button" class="color-trigger" id="strokeTrigger" data-target="stroke"></button>
+          </div>
+          <div class="field">
+            <span>填充颜色</span
+            ><button type="button" class="color-trigger" id="fillTrigger" data-target="fill"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="colorPopover" class="color-popover">
+      <div class="sv-panel" id="svPanel"><div class="sv-cursor" id="svCursor"></div></div>
+      <div class="hue-bar" id="hueBar"><div class="hue-cursor" id="hueCursor"></div></div>
+      <div class="color-presets" id="colorPresets"></div>
+      <div class="color-hex"><span>HEX</span><input type="text" id="hexInput" spellcheck="false" /></div>
+    </div>
+
+    <div id="codeBox">
+      <pre id="codeOut"><code></code></pre>
+      <button id="copyBtn" type="button">复制</button>
+    </div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const shape = $("shape");
+      const els = {
+        x: $("x"),
+        y: $("y"),
+        w: $("w"),
+        h: $("h"),
+        rx: $("rx"),
+        sw: $("sw"),
+        xDisplay: $("xDisplay"),
+        yDisplay: $("yDisplay"),
+        wVal: $("wVal"),
+        hVal: $("hVal"),
+        rxVal: $("rxVal"),
+        swVal: $("swVal"),
+        recenter: $("recenter"),
+      };
+      const codeOut = $("codeOut");
+      const copyBtn = $("copyBtn");
+      const unitBtns = Array.from(document.querySelectorAll(".unit-btn"));
+      const ticksTop = $("ticksTop"),
+        ticksLeft = $("ticksLeft");
+      const guide = $("guide"),
+        guideV = $("guideV"),
+        guideH = $("guideH");
+      const coordX = $("coordX"),
+        coordY = $("coordY"),
+        coordLabel = $("coordLabel");
+      const posRow = $("posRow");
+
+      const SPIN_DELAY = 400;
+      const SPIN_INTERVAL = 33;
+      const COLOR_TICK = "#4fc3f7";
+      const COLOR_TICK_TEXT = "#9a9a9e";
+
+      let followPos = true;
+      let unit = "px";
+      let posAnim = null;
+      // 显示值（按当前单位）与几何值（像素）
+      const dispVal = { x: 0, y: 0, w: 240, h: 160, rx: 0, sw: 4 };
+      const geo = { x: 0, y: 0, w: 240, h: 160, rx: 0, sw: 4 };
+      const colors = { stroke: "#4b788c", fill: "#26234E" };
+
+      function viewport() {
+        return { w: window.innerWidth, h: window.innerHeight };
+      }
+      function metrics() {
+        const { w, h } = viewport();
+        return { w, h, diag: Math.sqrt((w * w + h * h) / 2) };
+      }
+      function baseOf(key, m) {
+        if (key === "x" || key === "w" || key === "rx") return m.w;
+        if (key === "y" || key === "h") return m.h;
+        return m.diag; // 描边宽度以对角线为百分比基准
+      }
+      function fromDisplay(val, key, m) {
+        return unit === "px" ? val : (val / 100) * baseOf(key, m);
+      }
+      function recalcGeo() {
+        const m = metrics();
+        geo.x = fromDisplay(dispVal.x, "x", m);
+        geo.y = fromDisplay(dispVal.y, "y", m);
+        geo.w = fromDisplay(dispVal.w, "w", m);
+        geo.h = fromDisplay(dispVal.h, "h", m);
+        geo.rx = fromDisplay(dispVal.rx, "rx", m);
+        geo.sw = fromDisplay(dispVal.sw, "sw", m);
+      }
+      function unitText() {
+        return unit === "px" ? "px" : "%";
+      }
+      function intOf(v) {
+        return Math.round(Number(v)) || 0;
+      }
+
+      /* ---------- 视口刻度 ---------- */
+      function drawTicks() {
+        const { w, h } = viewport();
+        let top = "",
+          left = "";
+        for (let x = 100; x < w; x += 100) {
+          top += '<line x1="' + x + '" y1="0" x2="' + x + '" y2="10" stroke="' + COLOR_TICK + '" stroke-width="1"/>';
+          top +=
+            '<text x="' +
+            x +
+            '" y="24" fill="' +
+            COLOR_TICK_TEXT +
+            '" font-size="11" text-anchor="middle" font-family="inherit">' +
+            x +
+            "</text>";
+        }
+        for (let y = 100; y < h; y += 100) {
+          left += '<line x1="0" y1="' + y + '" x2="10" y2="' + y + '" stroke="' + COLOR_TICK + '" stroke-width="1"/>';
+          left +=
+            '<text x="14" y="' +
+            (y + 4) +
+            '" fill="' +
+            COLOR_TICK_TEXT +
+            '" font-size="11" font-family="inherit">' +
+            y +
+            "</text>";
+        }
+        ticksTop.innerHTML = top;
+        ticksLeft.innerHTML = left;
+      }
+
+      /* ---------- 左上角悬停辅助虚线 ---------- */
+      function guideVal(v, key, m) {
+        return unit === "px" ? Math.round(v) : Math.round((v / baseOf(key, m)) * 100);
+      }
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      // 在给定 tspan 内渲染带样式的坐标：负号用 #aaa，且与数字间距 2px
+      function setCoordTspan(tspan, value) {
+        const s = String(value);
+        tspan.textContent = "";
+        if (s.charAt(0) === "-") {
+          const minus = document.createElementNS(SVG_NS, "tspan");
+          minus.setAttribute("fill", "#aaa");
+          minus.textContent = "-";
+          const num = document.createElementNS(SVG_NS, "tspan");
+          num.setAttribute("dx", "2");
+          num.textContent = s.slice(1);
+          tspan.appendChild(minus);
+          tspan.appendChild(num);
+        } else {
+          tspan.textContent = s;
+        }
+      }
+      function updateGuide() {
+        const m = metrics();
+        guideV.setAttribute("x1", geo.x);
+        guideV.setAttribute("y1", 0);
+        guideV.setAttribute("x2", geo.x);
+        guideV.setAttribute("y2", geo.y);
+        guideH.setAttribute("x1", 0);
+        guideH.setAttribute("y1", geo.y);
+        guideH.setAttribute("x2", geo.x);
+        guideH.setAttribute("y2", geo.y);
+        setCoordTspan(coordX, guideVal(geo.x, "x", m));
+        setCoordTspan(coordY, guideVal(geo.y, "y", m));
+        // 坐标文本绘制到虚线角点的左上方（text-anchor=end 时 x 为文本右端）
+        coordLabel.setAttribute("x", geo.x - 10);
+        coordLabel.setAttribute("y", geo.y - 10);
+      }
+      posRow.addEventListener("mouseenter", () => {
+        guide.style.display = "";
+        updateGuide();
+      });
+      posRow.addEventListener("mouseleave", () => {
+        guide.style.display = "none";
+      });
+
+      /* ---------- 滑块深色轨道填充 ---------- */
+      function updateFill(el) {
+        const min = +el.min,
+          max = +el.max,
+          val = +el.value;
+        el.style.setProperty("--fill", (max > min ? ((val - min) / (max - min)) * 100 : 0) + "%");
+      }
+
+      /* ---------- 写入控件 ---------- */
+      function writeInputs() {
+        const m = metrics();
+        const swMaxPx = Math.round(baseOf("sw", m) * 0.1);
+        const rxMaxPx = Math.round(baseOf("rx", m) * 0.5);
+        if (unit === "px") {
+          setRange(els.w, 10, Math.max(20, Math.round(m.w * 0.9)), 1);
+          setRange(els.h, 10, Math.max(20, Math.round(m.h * 0.9)), 1);
+          setRange(els.rx, 0, Math.max(1, rxMaxPx), 1);
+          setRange(els.sw, 0, swMaxPx, 1);
+        } else {
+          setRange(els.w, 1, 90, 1);
+          setRange(els.h, 1, 90, 1);
+          setRange(els.rx, 0, 50, 1);
+          setRange(els.sw, 1, 10, 1);
+        }
+        els.x.value = dispVal.x;
+        els.y.value = dispVal.y;
+        els.w.value = dispVal.w;
+        els.h.value = dispVal.h;
+        els.rx.value = dispVal.rx;
+        els.sw.value = dispVal.sw;
+        document.querySelector(".u-w").textContent = unitText();
+        document.querySelector(".u-h").textContent = unitText();
+        document.querySelector(".u-rx").textContent = unitText();
+        document.querySelector(".u-sw").textContent = unitText();
+        unitBtns.forEach((b) => b.classList.toggle("active", b.dataset.unit === unit));
+      }
+      function setRange(el, min, max, step) {
+        el.min = min;
+        el.max = max;
+        el.step = step;
+      }
+
+      /* ---------- 渲染 ---------- */
+      function applyShape() {
+        shape.setAttribute("x", geo.x);
+        shape.setAttribute("y", geo.y);
+        shape.setAttribute("width", geo.w);
+        shape.setAttribute("height", geo.h);
+        shape.setAttribute("rx", geo.rx);
+        shape.setAttribute("stroke-width", geo.sw);
+        shape.setAttribute("stroke", colors.stroke);
+        shape.setAttribute("fill", colors.fill);
+      }
+      // 输入框局部着色：真实文本透明，用覆盖层显示数值（负号 #aaa + 2px 间距）
+      function syncNumDisplays() {
+        [
+          ["x", els.xDisplay],
+          ["y", els.yDisplay],
+        ].forEach(([key, disp]) => {
+          const raw = String(els[key].value);
+          disp.textContent = "";
+          if (raw.charAt(0) === "-") {
+            const minus = document.createElement("span");
+            minus.className = "minus";
+            minus.textContent = "-";
+            const digits = document.createElement("span");
+            digits.className = "digits";
+            digits.textContent = raw.slice(1);
+            disp.appendChild(minus);
+            disp.appendChild(digits);
+          } else {
+            const digits = document.createElement("span");
+            digits.className = "digits";
+            digits.textContent = raw;
+            disp.appendChild(digits);
+          }
+        });
+      }
+      function render(syncValues) {
+        applyShape();
+        updateFill(els.w);
+        updateFill(els.h);
+        updateFill(els.rx);
+        updateFill(els.sw);
+        els.wVal.textContent = dispVal.w;
+        els.hVal.textContent = dispVal.h;
+        els.rxVal.textContent = dispVal.rx;
+        els.swVal.textContent = dispVal.sw;
+        updateCode();
+        if (guide.style.display !== "none") updateGuide();
+        if (syncValues) writeInputs();
+        syncNumDisplays();
+      }
+
+      function setPosFromPx(x, y) {
+        const m = metrics();
+        if (unit === "px") {
+          dispVal.x = Math.round(x);
+          dispVal.y = Math.round(y);
+        } else {
+          dispVal.x = Math.round((x / baseOf("x", m)) * 100);
+          dispVal.y = Math.round((y / baseOf("y", m)) * 100);
+        }
+        followPos = false;
+        recalcGeo();
+        render(true);
+      }
+      function finishPos(tx, ty) {
+        dispVal.x = tx;
+        dispVal.y = ty;
+        followPos = true;
+        recalcGeo();
+        render(true);
+      }
+      function center(instant) {
+        const m = metrics();
+        // 让矩形几何中心与视口中心重合 => 左上角 = (视口中心 - 尺寸/2)
+        const leftPx = (m.w - geo.w) / 2;
+        const topPx = (m.h - geo.h) / 2;
+        const tx = unit === "px" ? Math.round(leftPx) : Math.round((leftPx / baseOf("x", m)) * 100);
+        const ty = unit === "px" ? Math.round(topPx) : Math.round((topPx / baseOf("y", m)) * 100);
+        if (instant) {
+          finishPos(tx, ty);
+          return;
+        }
+        if (posAnim !== null) cancelAnimationFrame(posAnim);
+        const startX = geo.x,
+          startY = geo.y;
+        const targetX = leftPx,
+          targetY = topPx;
+        followPos = true;
+        const t0 = performance.now();
+        const tick = (now) => {
+          const p = Math.min(1, (now - t0) / 500);
+          const e = 1 - Math.pow(1 - p, 3);
+          geo.x = startX + (targetX - startX) * e;
+          geo.y = startY + (targetY - startY) * e;
+          applyShape();
+          if (guide.style.display !== "none") updateGuide();
+          if (p < 1) posAnim = requestAnimationFrame(tick);
+          else {
+            posAnim = null;
+            finishPos(tx, ty);
+          }
+        };
+        posAnim = requestAnimationFrame(tick);
+      }
+
+      /* ---------- 左下角代码 ---------- */
+      function escapeHtml(s) {
+        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+      function highlight(code) {
+        return code.replace(
+          /(&lt;!--[\s\S]*?--&gt;)|(&lt;\/?[a-zA-Z][\w-]*)|(\/?&gt;)|([a-zA-Z][\w-]*)(=)("[^"]*")/g,
+          (m, comment, tag, close, attr, eq, val) => {
+            if (comment) return '<span class="tok-comment">' + comment + "</span>";
+            if (tag) return '<span class="tok-tag">' + tag + "</span>";
+            if (close) return '<span class="tok-tag">' + close + "</span>";
+            return '<span class="tok-attr">' + attr + "</span>" + eq + '<span class="tok-str">' + val + "</span>";
+          },
+        );
+      }
+      function buildSVGCode() {
+        const val = (key) => (unit === "px" ? String(dispVal[key]) : dispVal[key] + "%");
+        const cmt = (text) => "  <!-- " + text + " -->";
+        return [
+          '<svg xmlns="http://www.w3.org/2000/svg">',
+          "  <rect",
+          '    x="' + val("x") + '"' + cmt("左上角水平坐标"),
+          '    y="' + val("y") + '"' + cmt("左上角垂直坐标"),
+          '    width="' + val("w") + '"' + cmt("宽度"),
+          '    height="' + val("h") + '"' + cmt("高度"),
+          '    rx="' + val("rx") + '"' + cmt("圆角半径"),
+          '    stroke="' + colors.stroke + '"' + cmt("描边颜色"),
+          '    stroke-width="' + val("sw") + '"' + cmt("描边宽度"),
+          '    fill="' + colors.fill + '"' + cmt("填充颜色"),
+          "  />",
+          "</svg>",
+        ].join("\n");
+      }
+      function updateCode() {
+        codeOut.innerHTML = highlight(escapeHtml(buildSVGCode()));
+      }
+      function copyCode(text) {
+        const done = () => {
+          copyBtn.textContent = "已复制";
+          setTimeout(() => {
+            copyBtn.textContent = "复制";
+          }, 1500);
+        };
+        const fallback = () => {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand("copy");
+            done();
+          } catch (e) {}
+          document.body.removeChild(ta);
+        };
+        if (navigator.clipboard && window.isSecureContext)
+          navigator.clipboard.writeText(text).then(done).catch(fallback);
+        else fallback();
+      }
+      copyBtn.addEventListener("click", () => copyCode(buildSVGCode()));
+
+      /* ---------- 非侵入式颜色拾取器 ---------- */
+      const popover = $("colorPopover");
+      const svPanel = $("svPanel"),
+        svCursor = $("svCursor");
+      const hueBar = $("hueBar"),
+        hueCursor = $("hueCursor");
+      const hexInput = $("hexInput"),
+        presetsBox = $("colorPresets");
+      const triggers = Array.from(document.querySelectorAll(".color-trigger"));
+      let colorTarget = "stroke";
+      let curHsv = { h: 0, s: 0, v: 0 };
+
+      function hexToRgb(hex) {
+        hex = hex.replace("#", "");
+        if (hex.length === 3)
+          hex = hex
+            .split("")
+            .map((c) => c + c)
+            .join("");
+        return { r: parseInt(hex.slice(0, 2), 16), g: parseInt(hex.slice(2, 4), 16), b: parseInt(hex.slice(4, 6), 16) };
+      }
+      function rgbToHex(r, g, b) {
+        return "#" + [r, g, b].map((x) => Math.round(x).toString(16).padStart(2, "0")).join("");
+      }
+      function rgbToHsv(r, g, b) {
+        r /= 255;
+        g /= 255;
+        b /= 255;
+        const max = Math.max(r, g, b),
+          min = Math.min(r, g, b),
+          d = max - min;
+        let h = 0;
+        if (d) {
+          if (max === r) h = ((g - b) / d) % 6;
+          else if (max === g) h = (b - r) / d + 2;
+          else h = (r - g) / d + 4;
+          h *= 60;
+          if (h < 0) h += 360;
+        }
+        return { h, s: max ? d / max : 0, v: max };
+      }
+      function hsvToRgb(h, s, v) {
+        const c = v * s,
+          x = c * (1 - Math.abs(((h / 60) % 2) - 1)),
+          m = v - c;
+        let r = 0,
+          g = 0,
+          b = 0;
+        if (h < 60) {
+          r = c;
+          g = x;
+        } else if (h < 120) {
+          r = x;
+          g = c;
+        } else if (h < 180) {
+          g = c;
+          b = x;
+        } else if (h < 240) {
+          g = x;
+          b = c;
+        } else if (h < 300) {
+          r = x;
+          b = c;
+        } else {
+          r = c;
+          b = x;
+        }
+        return { r: (r + m) * 255, g: (g + m) * 255, b: (b + m) * 255 };
+      }
+      function updateTriggers() {
+        triggers.forEach((t) => {
+          t.style.background = colors[t.dataset.target];
+        });
+      }
+      function updateColorUI() {
+        svPanel.style.setProperty("--hue", curHsv.h);
+        svCursor.style.left = curHsv.s * 100 + "%";
+        svCursor.style.top = (1 - curHsv.v) * 100 + "%";
+        hueCursor.style.left = (curHsv.h / 360) * 100 + "%";
+        hexInput.value = colors[colorTarget];
+      }
+      function commitHsv(hsv) {
+        curHsv = hsv;
+        const rgb = hsvToRgb(hsv.h, hsv.s, hsv.v);
+        colors[colorTarget] = rgbToHex(rgb.r, rgb.g, rgb.b);
+        updateColorUI();
+        updateTriggers();
+        render(false);
+      }
+      function openColor(target, trigger) {
+        colorTarget = target;
+        const rgb = hexToRgb(colors[target]);
+        curHsv = rgbToHsv(rgb.r, rgb.g, rgb.b);
+        popover.style.display = "block";
+        const r = trigger.getBoundingClientRect();
+        let left = r.left,
+          top = r.bottom + 6;
+        const pw = popover.offsetWidth,
+          ph = popover.offsetHeight;
+        if (left + pw > window.innerWidth - 8) left = window.innerWidth - pw - 8;
+        if (top + ph > window.innerHeight - 8) top = r.top - ph - 6;
+        popover.style.left = Math.max(8, left) + "px";
+        popover.style.top = Math.max(8, top) + "px";
+        updateColorUI();
+      }
+      function closeColor() {
+        popover.style.display = "none";
+      }
+
+      function bindDrag(el, onMove) {
+        let dragging = false;
+        const move = (e) => {
+          const r = el.getBoundingClientRect();
+          const x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+          const y = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+          onMove(x, y);
+        };
+        el.addEventListener("pointerdown", (e) => {
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          e.preventDefault();
+          dragging = true;
+          el.setPointerCapture(e.pointerId);
+          move(e);
+        });
+        el.addEventListener("pointermove", (e) => {
+          if (dragging) move(e);
+        });
+        el.addEventListener("pointerup", () => {
+          dragging = false;
+        });
+        el.addEventListener("pointercancel", () => {
+          dragging = false;
+        });
+      }
+      bindDrag(svPanel, (x, y) => commitHsv({ h: curHsv.h, s: x, v: 1 - y }));
+      bindDrag(hueBar, (x) => commitHsv({ h: x * 360, s: curHsv.s, v: curHsv.v }));
+
+      const PRESETS = [
+        "#ffffff",
+        "#9a9a9e",
+        "#4fc3f7",
+        "#4d6bd6",
+        "#ff5b5b",
+        "#ffd166",
+        "#c792ea",
+        "#4fd1c5",
+        "#e07b39",
+        "#000000",
+      ];
+      PRESETS.forEach((c) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "preset";
+        b.style.background = c;
+        b.title = c;
+        b.addEventListener("click", () => {
+          const rgb = hexToRgb(c);
+          commitHsv(rgbToHsv(rgb.r, rgb.g, rgb.b));
+        });
+        presetsBox.appendChild(b);
+      });
+      hexInput.addEventListener("change", () => {
+        const m = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(hexInput.value.trim());
+        if (m) {
+          const rgb = hexToRgb(m[1]);
+          commitHsv(rgbToHsv(rgb.r, rgb.g, rgb.b));
+        } else {
+          updateColorUI();
+        }
+      });
+      triggers.forEach((t) =>
+        t.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (popover.style.display === "block" && colorTarget === t.dataset.target) closeColor();
+          else openColor(t.dataset.target, t);
+        }),
+      );
+      document.addEventListener("pointerdown", (e) => {
+        if (popover.style.display === "block" && !popover.contains(e.target) && !e.target.closest(".color-trigger"))
+          closeColor();
+      });
+
+      /* ---------- 交互 ---------- */
+      function onCoordInput(key) {
+        const raw = parseInt(els[key].value, 10);
+        if (!isFinite(raw)) return;
+        dispVal[key] = raw;
+        geo[key] = fromDisplay(raw, key, metrics());
+        followPos = false;
+        render(false);
+      }
+      els.x.addEventListener("input", () => onCoordInput("x"));
+      els.y.addEventListener("input", () => onCoordInput("y"));
+      els.w.addEventListener("input", () => {
+        dispVal.w = intOf(els.w.value);
+        geo.w = fromDisplay(dispVal.w, "w", metrics());
+        render(false);
+      });
+      els.h.addEventListener("input", () => {
+        dispVal.h = intOf(els.h.value);
+        geo.h = fromDisplay(dispVal.h, "h", metrics());
+        render(false);
+      });
+      els.rx.addEventListener("input", () => {
+        dispVal.rx = intOf(els.rx.value);
+        geo.rx = fromDisplay(dispVal.rx, "rx", metrics());
+        render(false);
+      });
+      els.sw.addEventListener("input", () => {
+        dispVal.sw = intOf(els.sw.value);
+        geo.sw = fromDisplay(dispVal.sw, "sw", metrics());
+        render(false);
+      });
+      els.recenter.addEventListener("click", () => center());
+
+      unitBtns.forEach((b) =>
+        b.addEventListener("click", () => {
+          if (b.dataset.unit === unit) return;
+          const m = metrics();
+          const conv = (px, key) => (unit === "px" ? Math.round(px) : Math.round((px / baseOf(key, m)) * 100));
+          unit = b.dataset.unit;
+          dispVal.x = intOf(conv(geo.x, "x"));
+          dispVal.y = intOf(conv(geo.y, "y"));
+          dispVal.w = Math.max(1, intOf(conv(geo.w, "w")));
+          dispVal.h = Math.max(1, intOf(conv(geo.h, "h")));
+          dispVal.rx = Math.max(0, intOf(conv(geo.rx, "rx")));
+          dispVal.sw = Math.max(1, intOf(conv(geo.sw, "sw")));
+          recalcGeo();
+          render(true);
+        }),
+      );
+
+      function applyStepper(input, dir) {
+        const cur = parseInt(input.value, 10);
+        const next = (isFinite(cur) ? cur : 0) + dir;
+        input.value = next;
+        onCoordInput(input.id);
+      }
+      document.querySelectorAll(".step-btn").forEach((btn) => {
+        const dir = +btn.dataset.dir;
+        // 修正：真正的数字输入框在 .num-field 内，而不是 .stepper 的相邻兄弟
+        const input = btn.closest(".num-field").querySelector('input[type="number"]');
+        let delayTimer = null,
+          repeatTimer = null;
+        const stop = () => {
+          clearTimeout(delayTimer);
+          clearInterval(repeatTimer);
+          delayTimer = repeatTimer = null;
+          btn.classList.remove("pressing");
+        };
+        btn.addEventListener("pointerdown", (e) => {
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          e.preventDefault();
+          input.focus();
+          btn.classList.add("pressing");
+          applyStepper(input, dir);
+          delayTimer = setTimeout(() => {
+            repeatTimer = setInterval(() => applyStepper(input, dir), SPIN_INTERVAL);
+          }, SPIN_DELAY);
+        });
+        btn.addEventListener("pointerleave", stop);
+        btn.addEventListener("pointercancel", stop);
+        window.addEventListener("pointerup", stop);
+        btn.addEventListener("contextmenu", (e) => e.preventDefault());
+      });
+
+      /* ---------- 拖拽矩形改变左上角坐标 ---------- */
+      let draggingShape = false,
+        dragOffset = { x: 0, y: 0 };
+      function endShapeDrag() {
+        draggingShape = false;
+        if (!posRow.matches(":hover")) guide.style.display = "none";
+      }
+      shape.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        e.preventDefault();
+        draggingShape = true;
+        guide.style.display = "";
+        updateGuide();
+        dragOffset.x = e.clientX - geo.x;
+        dragOffset.y = e.clientY - geo.y;
+        shape.setPointerCapture(e.pointerId);
+      });
+      shape.addEventListener("pointermove", (e) => {
+        if (!draggingShape) return;
+        setPosFromPx(e.clientX - dragOffset.x, e.clientY - dragOffset.y);
+      });
+      shape.addEventListener("pointerup", endShapeDrag);
+      shape.addEventListener("pointercancel", endShapeDrag);
+
+      window.addEventListener("resize", () => {
+        drawTicks();
+        if (followPos) center(true);
+        else {
+          recalcGeo();
+          render(true);
+        }
+      });
+
+      updateTriggers();
+      drawTicks();
+      center(true);
+    </script>
+  </body>
+</html>

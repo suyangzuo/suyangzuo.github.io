@@ -1783,7 +1783,7 @@ body:has(.图像对话框[open], #收藏栏[open], .技术栈对话框[open]) .�
 }
 
 .截图容器 > img:hover {
-  cursor: url("/Images/Common/鼠标-指向.cur"), pointer;
+  cursor: 'url("/Images/Common/鼠标-指向.cur"), pointer';
 }
 
 .截图容器:has(.video-js) {
@@ -1876,6 +1876,14 @@ body:has(.图像对话框[open], #收藏栏[open], .技术栈对话框[open]) .�
 
 .表格标题 .行内专业名词 {
   mix-blend-mode: color-dodge;
+}
+
+.行内标题 {
+  border: solid 1px #fff4;
+  border-radius: 5px;
+  padding: 4px 8px;
+  margin-right: 5px;
+  background-color: #0002;
 }
 
 .代码 {

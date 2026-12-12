@@ -1,0 +1,10 @@
+figure[data-desc*="绘制"] {
+  width: 100%;
+  height: 800px;
+}
+
+figure[data-desc*="绘制"] > iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
