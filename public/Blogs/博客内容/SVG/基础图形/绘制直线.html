@@ -36,6 +36,16 @@
       #shapeHit {
         cursor: move;
       }
+      /* 端点手柄：默认透明度 0，仅鼠标悬停时显现（参照折线顶点手柄） */
+      #vertexHandles circle {
+        opacity: 0;
+        transition: opacity 0.15s ease;
+        cursor: grab;
+      }
+      #vertexHandles circle:hover,
+      #vertexHandles circle.is-dragging {
+        opacity: 1;
+      }
       #panel {
         position: absolute;
         top: 30px;
@@ -550,6 +560,7 @@
       </defs>
       <line id="shape" x1="0" y1="0" x2="0" y2="0" stroke-width="0" fill="none" stroke="none" />
       <line id="shapeHit" x1="0" y1="0" x2="0" y2="0" stroke="transparent" stroke-width="20" fill="none" />
+      <g id="vertexHandles"></g>
       <g id="guideStart" style="display: none" pointer-events="none">
         <line id="guideStartV" stroke="#fff" stroke-width="1.5" stroke-dasharray="6 5" />
         <line id="guideStartH" stroke="#fff" stroke-width="1.5" stroke-dasharray="6 5" />
@@ -714,6 +725,7 @@
       const $ = (id) => document.getElementById(id);
       const shape = $("shape");
       const shapeHit = $("shapeHit");
+      const vertexHandles = $("vertexHandles");
       const els = {
         x1: $("x1"),
         y1: $("y1"),
@@ -749,12 +761,14 @@
       const SPIN_INTERVAL = 33;
       const COLOR_TICK = "#4fc3f7";
       const COLOR_TICK_TEXT = "#9a9a9e";
+      const VERTEX_HANDLE_R = 7;
 
       const COORD_KEYS = ["x1", "y1", "x2", "y2"];
       let followCenter = true;
       let unit = "px";
       let lineCap = "butt"; // 线头样式：butt 平头 / round 圆头 / square 方头
       let centerAnim = null;
+      let draggingVertex = -1; // 正在拖拽的端点：0=起点，1=终点
       // 显示值（按当前单位）与几何值（像素）
       const dispVal = { x1: 440, y1: 400, x2: 840, y2: 400, sw: 4, dashSolid: 0, dashGap: 0 };
       const geo = { x1: 440, y1: 400, x2: 840, y2: 400, sw: 4, dashSolid: 0, dashGap: 0 };
@@ -907,7 +921,78 @@
         } else {
           shape.removeAttribute("stroke-dasharray");
         }
+        renderHandles();
       }
+      /* ---------- 端点拖拽手柄 ---------- */
+      function renderHandles() {
+        while (vertexHandles.children.length < 2) {
+          const c = document.createElementNS(SVG_NS, "circle");
+          c.setAttribute("r", VERTEX_HANDLE_R);
+          c.setAttribute("fill", "#1c1c1e");
+          c.setAttribute("stroke", COLOR_TICK);
+          c.setAttribute("stroke-width", "2.5");
+          c.style.cursor = "grab";
+          bindHandle(c);
+          vertexHandles.appendChild(c);
+        }
+        [["x1", "y1"], ["x2", "y2"]].forEach((keys, i) => {
+          const c = vertexHandles.children[i];
+          c.setAttribute("cx", geo[keys[0]]);
+          c.setAttribute("cy", geo[keys[1]]);
+          c.dataset.index = i;
+        });
+      }
+      function showVertexGuide(i) {
+        if (i === 0) guideStart.style.display = "";
+        else guideEnd.style.display = "";
+        updateGuides();
+      }
+      function hideVertexGuide(i) {
+        if (i === 0) {
+          if (!posRowStart.matches(":hover")) guideStart.style.display = "none";
+        } else if (!posRowEnd.matches(":hover")) {
+          guideEnd.style.display = "none";
+        }
+      }
+      function bindHandle(c) {
+        c.addEventListener("pointerdown", (e) => {
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          e.preventDefault();
+          e.stopPropagation();
+          draggingVertex = +c.dataset.index;
+          c.style.cursor = "grabbing";
+          c.classList.add("is-dragging");
+          c.setPointerCapture(e.pointerId);
+          showVertexGuide(draggingVertex);
+        });
+        c.addEventListener("pointermove", (e) => {
+          const i = +c.dataset.index;
+          if (draggingVertex !== i) return;
+          const m = metrics();
+          const kx = i === 0 ? "x1" : "x2";
+          const ky = i === 0 ? "y1" : "y2";
+          geo[kx] = e.clientX;
+          geo[ky] = e.clientY;
+          dispVal[kx] = toDisplay(e.clientX, kx, m);
+          dispVal[ky] = toDisplay(e.clientY, ky, m);
+          followCenter = false;
+          render(true);
+        });
+        const end = () => {
+          if (draggingVertex === +c.dataset.index) draggingVertex = -1;
+          c.style.cursor = "grab";
+          c.classList.remove("is-dragging");
+        };
+        c.addEventListener("pointerup", end);
+        c.addEventListener("pointercancel", end);
+        c.addEventListener("pointerenter", () => {
+          if (draggingVertex < 0) showVertexGuide(+c.dataset.index);
+        });
+        c.addEventListener("pointerleave", () => {
+          if (draggingVertex < 0) hideVertexGuide(+c.dataset.index);
+        });
+      }
+
       // 输入框局部着色：真实文本透明，用覆盖层显示数值（负号 #aaa + 2px 间距）
       function renderNumDisplay(inp, dispEl) {
         const raw = String(inp.value);
