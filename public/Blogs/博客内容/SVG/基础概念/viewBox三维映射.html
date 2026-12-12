@@ -571,7 +571,7 @@
         // 纹理面积降为原来的 1/4 —— 拖拽时它每帧都要 clearRect + 重绘 + 上传，这是最直接的提速点。
         const TITLE_TEX_H = 150; // 标题离屏纹理高度（px，原 300 减半）
         const TITLE_TEX_W = 2304; // 标题离屏纹理宽度（px，原 4608 减半，宽高比不变）
-        const TITLE_FONT_PX = 90; // 标题文字字号（纹理 px，normal 字重），同比减半，世界字号不变
+        const TITLE_FONT_PX = 120; // 标题文字字号（纹理 px，normal 字重），同比减半，世界字号不变
 
         // 取景框默认贴在图像框左上角（标准 0,0,400,300）；代码标注已独立悬浮，无需再为它留顶部空间
         const VB0 = { vx: 0, vy: 0, vw: 400, vh: 300 }; // viewBox 初始状态：重置视角时回到这里
@@ -933,7 +933,7 @@
 
         // 生成一块文本标注平面：纹理尺寸随文字实测宽度紧贴（横纵同比例，不会被压扁），
         // 平面按 worldH 等比缩放，始终保持字形比例。
-        function createTextLabel(text, color, worldH, fontPx, fontWeight) {
+        function createTextLabel(text, color, worldH, fontPx, fontWeight, centerInk) {
           const weight = fontWeight || "700"; // 默认粗体；下侧/右侧尺寸数字传 "normal"
           const canvas = document.createElement("canvas");
           const ctx = canvas.getContext("2d");
@@ -946,7 +946,8 @@
           );
           function layout() {
             ctx.font = weight + " " + fontPx + "px " + LBL_FAMILY;
-            const tw = Math.ceil(ctx.measureText(text).width);
+            const metrics = ctx.measureText(text);
+            const tw = Math.ceil(metrics.width);
             const padX = Math.ceil(fontPx * 0.45);
             const texW = tw + padX * 2;
             const texH = Math.ceil(fontPx * 1.6);
@@ -961,7 +962,13 @@
             ctx.shadowColor = "rgba(0,0,0,.85)";
             ctx.shadowBlur = 16;
             ctx.fillStyle = color;
-            ctx.fillText(text, texW / 2, texH / 2 + fontPx * 0.05);
+            const textX = centerInk
+              ? texW / 2 + (metrics.actualBoundingBoxLeft - metrics.actualBoundingBoxRight) / 2
+              : texW / 2;
+            const textY = centerInk
+              ? texH / 2 + (metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2
+              : texH / 2 + fontPx * 0.05;
+            ctx.fillText(text, textX, textY);
             ctx.restore();
             tex.needsUpdate = true;
             const baseScaleX = (worldH * texW) / texH; // 世界宽 = 世界高 × 纹理宽高比，比例一致
@@ -979,7 +986,7 @@
           return { mesh: mesh, layout: layout, setText: setText, place: null };
         }
 
-        const watermarkLabel = createTextLabel("用户空间", "rgba(255,255,255,0.04)", 1.2, 300);
+        const watermarkLabel = createTextLabel("用户空间", "rgba(255,255,255,0.04)", 1.2, 300, "700", true);
         function layoutWatermark() {
           watermarkLabel.layout();
           const data = watermarkLabel.mesh.userData;
@@ -1272,6 +1279,7 @@
         function updateFramePositions() {
           backMesh.position.set(backOffset.x, backOffset.y, BACK_Z);
           backMesh.scale.set(backWidth(), backHeight(), 1);
+          watermarkLabel.mesh.position.set(-PLANE_W / 2, backY() + PLANE_H / 2, BACK_Z);
           highlightMesh.position.copy(backMesh.position);
           highlightMesh.scale.copy(backMesh.scale);
           highlightMat.uniforms.uViewBox.value.set(state.vx, state.vy, state.vw, state.vh);
@@ -2232,9 +2240,9 @@
             : growsE || growsW
               ? targetW / oldW
               : targetH / oldH;
-          scale = clampNum(scale, IMAGE_SCALE_MIN, IMAGE_SCALE_MAX);
-          const newW = oldW * scale;
-          const newH = oldH * scale;
+          scale = clampNum(o.scale * scale, IMAGE_SCALE_MIN, IMAGE_SCALE_MAX);
+          const newW = oldW * (scale / o.scale);
+          const newH = oldH * (scale / o.scale);
           const oldLeft = o.x - oldW / 2;
           const oldRight = o.x + oldW / 2;
           const oldTop = o.y + oldH / 2;

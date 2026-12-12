@@ -1,7 +1,5 @@
 <article class="专题简介">
-  <h1 class="简介标题">
-    <span>视口空间<span class="次要">和</span>用户空间</span><span class="原创">原创</span>
-  </h1>
+  <h1 class="简介标题"><span>基础概念</span><span class="原创">原创</span></h1>
   <div class="简介信息">
     <section class="简介信息文本">
       <p class="作者">
@@ -13,7 +11,7 @@
         <span class="日期文本"
           ><span class="日期文本-数字 日期文本-年">2026</span>年<span class="日期文本-数字 日期文本-月">12</span>月<span
             class="日期文本-数字 日期文本-日"
-            >待定</span
+            >12</span
           >日</span
         >
       </p>
@@ -72,23 +70,28 @@
   <article class="正文分区">
     <h2 class="分区标题 分区2级标题">基础概念</h2>
 
-    <h3 class="分区标题 分区3级标题">视口空间<span class="次要">和</span>用户空间</h3>
+    <h3 class="分区标题 分区3级标题">将<span class="行内专业名词 等宽">SVG</span>想象成数码相机</h3>
     <p class="分区普通文本" style="padding: 10px 0">
       <span class="行内专业名词">视口空间</span>就是<span class="行内专业名词 等宽">svg</span
-      >元素的尺寸，也是用户最终看到的元素。
+      >元素的尺寸，相当于数码相机的取景器。
     </p>
     <p class="分区普通文本" style="padding: 10px 0">
-      <span class="行内专业名词">用户空间</span>是一块无限延伸的画布，对用户不可见，上面可以画各种形状、文本、图像。
+      <span class="行内专业名词">用户空间</span
+      >是一块无限延伸的画布，上面可以画各种形状、文本、图像。相当于拍照时的现实世界。
     </p>
     <p class="分区普通文本" style="padding: 10px 0">
-      <span class="行内代码">viewBox</span>是<span class="行内专业名词">用户空间</span
-      >的取景框，对用户不可见，负责将用户空间的某个矩形区域映射到视口空间。
+      <span class="行内代码">viewBox</span
+      >负责将用户空间的某个矩形区域映射到视口空间。相当于摄影师通过取景器看到的取景范围。
     </p>
     <figure class="截图容器" data-desc="视口空间<span class=次要>和</span>用户空间">
       <iframe class="视口空间和用户空间" src="./视口空间和用户空间.html" title="视口空间 和 用户空间"></iframe>
     </figure>
     <p class="分区普通文本" style="padding: 10px 0">
-      <span class="行内代码">viewBox</span>会将自身范围的图像映射到<span class="行内专业名词">视口空间</span>。
+      <span class="行内代码">viewBox</span>会将自身范围的图像映射到<span class="行内专业名词">视口空间</span
+      >，相当于摄影师透过取景器，调整取景范围。唯一的区别是，数码相机取景范围的宽高比，永远和取景器一致，但<span
+        class="行内专业名词 等宽"
+        >SVG</span
+      >并非如此。
     </p>
 
     <h3 class="分区标题 分区3级标题"><span class="行内专业名词 等宽">preserveAspectRatio</span></h3>
@@ -117,5 +120,26 @@
       >改成不同的比例，选择不同的<span class="行内专业名词">缩放</span>和<span class="行内专业名词">对齐</span
       >设置，会产生不同的效果。
     </p>
+    <p class="分区普通文本"><span class="行内专业名词">3</span>种缩放策略的含义分别是：</p>
+    <ul class="分区列表">
+      <li class="分区列表项">
+        <span class="代码">meet</span>：<span class="行内专业名词">视口空间</span>包含完整的<span
+          class="行内专业名词 等宽"
+          >viewBox</span
+        >
+      </li>
+      <li class="分区列表项">
+        <span class="代码">slice</span>：<span class="行内专业名词 等宽">viewBox</span>包含完整的<span
+          class="行内专业名词"
+          >视口空间</span
+        >
+      </li>
+      <li class="分区列表项">
+        <span class="代码">none</span>：将<span class="行内专业名词 等宽">viewBox</span>强行拉伸到和<span
+          class="行内专业名词"
+          >视口空间</span
+        >尺寸一致。
+      </li>
+    </ul>
   </article>
 </div>
