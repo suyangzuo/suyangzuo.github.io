@@ -92,6 +92,46 @@
               scale: 1.25;
             }
 
+            #顶点数量滑块,
+            #起始弧度滑块 {
+              height: 4px;
+              appearance: none;
+              border-radius: 999px;
+              background: linear-gradient(to right, rgb(102, 153, 25) var(--填充比例), #444 var(--填充比例));
+            }
+
+            #顶点数量滑块::-webkit-slider-runnable-track,
+            #起始弧度滑块::-webkit-slider-runnable-track {
+              height: 4px;
+              background: transparent;
+            }
+
+            #顶点数量滑块::-moz-range-track,
+            #起始弧度滑块::-moz-range-track {
+              height: 4px;
+              background: transparent;
+            }
+
+            #顶点数量滑块::-webkit-slider-thumb,
+            #起始弧度滑块::-webkit-slider-thumb {
+              appearance: none;
+              width: 16px;
+              height: 16px;
+              margin-top: -6px;
+              border: 2px solid rgb(102, 153, 25);
+              border-radius: 50%;
+              background-color: #222;
+            }
+
+            #顶点数量滑块::-moz-range-thumb,
+            #起始弧度滑块::-moz-range-thumb {
+              width: 16px;
+              height: 16px;
+              border: 2px solid rgb(102, 153, 25);
+              border-radius: 50%;
+              background-color: #222;
+            }
+
             #顶点数量显示,
             #起始弧度显示 {
               color: darkgoldenrod;

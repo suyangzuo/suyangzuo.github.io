@@ -263,6 +263,492 @@ class CanvasDrawer {
 // 创建Canvas绘制器实例并绘制直线
 new CanvasDrawer("canvas-直线");
 
+class 弧线演示 {
+  constructor() {
+    this.canvas = document.getElementById("canvas-arcTo");
+    this.ctx = this.canvas.getContext("2d");
+    this.dpr = window.devicePixelRatio || 1;
+    this.坐标 = [];
+    this.圆弧颜色 = ["#79c0ff", "#7ee787", "#ffa657"];
+    this.悬停坐标索引 = -1;
+    this.拖拽坐标索引 = -1;
+    this.悬停滑块索引 = -1;
+    this.拖拽滑块索引 = -1;
+    this.滑块 = [40, 40, 40].map((数值, 索引) => ({
+      x: 16,
+      y: 32 + 索引 * 59,
+      宽度: 150,
+      高度: 24,
+      轨道高度: 24,
+      thumb宽度: 8,
+      thumb高度: 24,
+      最小值: 0,
+      最大值: 100,
+      数值,
+    }));
+
+    this.初始化画布();
+    this.绑定事件();
+    this.绘制();
+  }
+
+  初始化画布() {
+    const 旧宽度 = this.画布宽度;
+    const 旧高度 = this.画布高度;
+    this.画布宽度 = this.canvas.offsetWidth;
+    this.画布高度 = this.canvas.offsetHeight;
+    this.dpr = window.devicePixelRatio || 1;
+    this.canvas.width = this.画布宽度 * this.dpr;
+    this.canvas.height = this.画布高度 * this.dpr;
+    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+
+    if (this.坐标.length === 0) {
+      const 位置比例 = [
+        [0.15, 0.58],
+        [0.37, 0.23],
+        [0.51, 0.75],
+        [0.67, 0.38],
+        [0.87, 0.72],
+      ];
+      this.坐标 = 位置比例.map(([x, y]) => ({ x: x * this.画布宽度, y: y * this.画布高度 }));
+      return;
+    }
+
+    const 水平比例 = this.画布宽度 / 旧宽度;
+    const 垂直比例 = this.画布高度 / 旧高度;
+    this.坐标.forEach((点) => {
+      点.x *= 水平比例;
+      点.y *= 垂直比例;
+    });
+  }
+
+  绑定事件() {
+    this.canvas.addEventListener("pointerdown", (事件) => this.处理指针按下(事件));
+    this.canvas.addEventListener("pointermove", (事件) => this.处理指针移动(事件));
+    this.canvas.addEventListener("pointerup", (事件) => this.处理指针抬起(事件));
+    this.canvas.addEventListener("pointercancel", () => this.处理指针取消());
+    this.canvas.addEventListener("pointerleave", () => this.处理指针离开());
+    window.addEventListener("resize", () => {
+      this.初始化画布();
+      this.绘制();
+    });
+  }
+
+  获取指针位置(事件) {
+    const 边界 = this.canvas.getBoundingClientRect();
+    return {
+      x: ((事件.clientX - 边界.left) * this.画布宽度) / 边界.width,
+      y: ((事件.clientY - 边界.top) * this.画布高度) / 边界.height,
+    };
+  }
+
+  限制数值(数值, 最小值, 最大值) {
+    return Math.max(最小值, Math.min(最大值, 数值));
+  }
+
+  获取坐标索引(x, y) {
+    for (let 索引 = this.坐标.length - 1; 索引 >= 0; 索引 -= 1) {
+      const 点 = this.坐标[索引];
+      if (Math.hypot(x - 点.x, y - 点.y) <= 13) {
+        return 索引;
+      }
+    }
+    return -1;
+  }
+
+  获取滑块索引(x, y) {
+    return this.滑块.findIndex(
+      (滑块) => x >= 滑块.x && x <= 滑块.x + 滑块.宽度 && y >= 滑块.y && y <= 滑块.y + 滑块.高度,
+    );
+  }
+
+  获取thumb中心x(滑块) {
+    const 比例 = (滑块.数值 - 滑块.最小值) / (滑块.最大值 - 滑块.最小值);
+    return 滑块.x + 滑块.thumb宽度 / 2 + 比例 * (滑块.宽度 - 滑块.thumb宽度);
+  }
+
+  更新滑块数值(索引, x) {
+    const 滑块 = this.滑块[索引];
+    const 可移动宽度 = 滑块.宽度 - 滑块.thumb宽度;
+    const 相对位置 = this.限制数值(x - 滑块.x - 滑块.thumb宽度 / 2, 0, 可移动宽度);
+    滑块.数值 = Math.round(滑块.最小值 + (相对位置 / 可移动宽度) * (滑块.最大值 - 滑块.最小值));
+  }
+
+  处理指针按下(事件) {
+    const { x, y } = this.获取指针位置(事件);
+    const 滑块索引 = this.获取滑块索引(x, y);
+    const 坐标索引 = 滑块索引 === -1 ? this.获取坐标索引(x, y) : -1;
+
+    if (滑块索引 === -1 && 坐标索引 === -1) {
+      return;
+    }
+
+    事件.preventDefault();
+    this.canvas.setPointerCapture(事件.pointerId);
+    this.悬停滑块索引 = 滑块索引;
+    this.拖拽滑块索引 = 滑块索引;
+    this.悬停坐标索引 = 坐标索引;
+    this.拖拽坐标索引 = 坐标索引;
+
+    if (滑块索引 !== -1) {
+      this.更新滑块数值(滑块索引, x);
+      this.canvas.style.cursor = "ew-resize";
+    } else {
+      this.canvas.style.cursor = "grabbing";
+    }
+    this.绘制();
+  }
+
+  处理指针移动(事件) {
+    const { x, y } = this.获取指针位置(事件);
+
+    if (this.拖拽滑块索引 !== -1) {
+      this.更新滑块数值(this.拖拽滑块索引, x);
+      this.绘制();
+      return;
+    }
+
+    if (this.拖拽坐标索引 !== -1) {
+      const 点 = this.坐标[this.拖拽坐标索引];
+      点.x = this.限制数值(x, 0, this.画布宽度);
+      点.y = this.限制数值(y, 0, this.画布高度);
+      this.绘制();
+      return;
+    }
+
+    this.悬停滑块索引 = this.获取滑块索引(x, y);
+    this.悬停坐标索引 = this.悬停滑块索引 === -1 ? this.获取坐标索引(x, y) : -1;
+    if (this.悬停滑块索引 !== -1) {
+      this.canvas.style.cursor = "ew-resize";
+    } else if (this.悬停坐标索引 !== -1) {
+      this.canvas.style.cursor = "pointer";
+    } else {
+      this.canvas.style.cursor = 'url("/Images/Common/鼠标-默认.cur"), auto';
+    }
+    this.绘制();
+  }
+
+  处理指针抬起(事件) {
+    const { x, y } = this.获取指针位置(事件);
+    if (this.canvas.hasPointerCapture(事件.pointerId)) {
+      this.canvas.releasePointerCapture(事件.pointerId);
+    }
+    this.拖拽滑块索引 = -1;
+    this.拖拽坐标索引 = -1;
+    this.悬停滑块索引 = this.获取滑块索引(x, y);
+    this.悬停坐标索引 = this.悬停滑块索引 === -1 ? this.获取坐标索引(x, y) : -1;
+    if (this.悬停滑块索引 !== -1) {
+      this.canvas.style.cursor = "ew-resize";
+    } else {
+      this.canvas.style.cursor = this.悬停坐标索引 === -1 ? "default" : "pointer";
+    }
+    this.绘制();
+  }
+
+  处理指针取消() {
+    this.拖拽滑块索引 = -1;
+    this.拖拽坐标索引 = -1;
+    this.悬停滑块索引 = -1;
+    this.悬停坐标索引 = -1;
+    this.canvas.style.cursor = 'url("/Images/Common/鼠标-默认.cur"), auto';
+    this.绘制();
+  }
+
+  处理指针离开() {
+    if (this.拖拽滑块索引 === -1 && this.拖拽坐标索引 === -1) {
+      this.悬停滑块索引 = -1;
+      this.悬停坐标索引 = -1;
+      this.canvas.style.cursor = 'url("/Images/Common/鼠标-默认.cur"), auto';
+      this.绘制();
+    }
+  }
+
+  计算圆弧(索引) {
+    let 起点 = this.坐标[0];
+
+    for (let 当前索引 = 0; 当前索引 <= 索引; 当前索引 += 1) {
+      const 顶点 = this.坐标[当前索引 + 1];
+      const 终点 = this.坐标[当前索引 + 2];
+      const 向量1 = { x: 起点.x - 顶点.x, y: 起点.y - 顶点.y };
+      const 向量2 = { x: 终点.x - 顶点.x, y: 终点.y - 顶点.y };
+      const 长度1 = Math.hypot(向量1.x, 向量1.y);
+      const 长度2 = Math.hypot(向量2.x, 向量2.y);
+
+      if (长度1 < 0.001 || 长度2 < 0.001) {
+        if (当前索引 === 索引) {
+          return null;
+        }
+        起点 = 顶点;
+        continue;
+      }
+
+      const 单位向量1 = { x: 向量1.x / 长度1, y: 向量1.y / 长度1 };
+      const 单位向量2 = { x: 向量2.x / 长度2, y: 向量2.y / 长度2 };
+      const 点积 = this.限制数值(单位向量1.x * 单位向量2.x + 单位向量1.y * 单位向量2.y, -1, 1);
+      const 夹角 = Math.acos(点积);
+
+      if (夹角 < 0.001 || Math.PI - 夹角 < 0.001) {
+        if (当前索引 === 索引) {
+          return null;
+        }
+        起点 = 顶点;
+        continue;
+      }
+
+      const 半径 = this.滑块[当前索引].数值;
+      const 切线距离 = 半径 / Math.tan(夹角 / 2);
+      const 圆心距离 = 半径 / Math.sin(夹角 / 2);
+      const 角平分线 = { x: 单位向量1.x + 单位向量2.x, y: 单位向量1.y + 单位向量2.y };
+      const 角平分线长度 = Math.hypot(角平分线.x, 角平分线.y);
+      const 圆弧 = {
+        圆心: {
+          x: 顶点.x + (角平分线.x / 角平分线长度) * 圆心距离,
+          y: 顶点.y + (角平分线.y / 角平分线长度) * 圆心距离,
+        },
+        切点1: { x: 顶点.x + 单位向量1.x * 切线距离, y: 顶点.y + 单位向量1.y * 切线距离 },
+        切点2: { x: 顶点.x + 单位向量2.x * 切线距离, y: 顶点.y + 单位向量2.y * 切线距离 },
+        半径,
+      };
+
+      if (当前索引 === 索引) {
+        return 圆弧;
+      }
+      起点 = 圆弧.切点2;
+    }
+
+    return null;
+  }
+
+  绘制() {
+    this.ctx.clearRect(0, 0, this.画布宽度, this.画布高度);
+    if (this.悬停坐标索引 !== -1 || this.悬停滑块索引 !== -1) {
+      this.绘制折线();
+    }
+    if (this.悬停滑块索引 !== -1) {
+      this.绘制圆弧辅助线(this.悬停滑块索引);
+    }
+    this.绘制圆弧();
+    this.绘制坐标();
+    this.绘制滑块区域();
+    this.绘制代码();
+  }
+
+  绘制折线() {
+    const 上下文 = this.ctx;
+    上下文.save();
+    上下文.beginPath();
+    上下文.moveTo(this.坐标[0].x, this.坐标[0].y);
+    this.坐标.slice(1).forEach((点) => 上下文.lineTo(点.x, 点.y));
+    上下文.strokeStyle = "rgba(139, 148, 158, 0.55)";
+    上下文.lineWidth = 1.5;
+    上下文.setLineDash([5, 5]);
+    上下文.stroke();
+    上下文.restore();
+  }
+
+  绘制圆弧() {
+    const 上下文 = this.ctx;
+    上下文.save();
+    上下文.lineWidth = 3;
+    上下文.lineCap = "round";
+    上下文.lineJoin = "round";
+    上下文.strokeStyle = "silver";
+    上下文.beginPath();
+    上下文.moveTo(this.坐标[0].x, this.坐标[0].y);
+
+    for (let 索引 = 0; 索引 < 3; 索引 += 1) {
+      const 顶点 = this.坐标[索引 + 1];
+      const 终点 = this.坐标[索引 + 2];
+      上下文.arcTo(顶点.x, 顶点.y, 终点.x, 终点.y, this.滑块[索引].数值);
+    }
+
+    const 终点 = this.坐标[this.坐标.length - 1];
+    上下文.lineTo(终点.x, 终点.y);
+    上下文.stroke();
+    上下文.restore();
+  }
+
+  创建代码行(函数名, 参数组) {
+    const 片段组 = [
+      { 文本: "ctx", 颜色: "#e6edf3" },
+      { 文本: ".", 颜色: "#8b949e" },
+      { 文本: 函数名, 颜色: "#79c0ff" },
+      { 文本: "(", 颜色: "#7ee787" },
+    ];
+    参数组.forEach((参数, 索引) => {
+      if (索引 > 0) {
+        片段组.push({ 文本: ", ", 颜色: "#8b949e" });
+      }
+      片段组.push({ 文本: `${参数}`, 颜色: "#ffd166" });
+    });
+    片段组.push({ 文本: ")", 颜色: "#7ee787" }, { 文本: ";", 颜色: "silver" });
+    return 片段组;
+  }
+
+  绘制代码() {
+    const 坐标 = this.坐标.map((点) => ({ x: Math.round(点.x), y: Math.round(点.y) }));
+    const 代码行组 = [
+      this.创建代码行("moveTo", [坐标[0].x, 坐标[0].y]),
+      this.创建代码行("arcTo", [坐标[1].x, 坐标[1].y, 坐标[2].x, 坐标[2].y, this.滑块[0].数值]),
+      this.创建代码行("arcTo", [坐标[2].x, 坐标[2].y, 坐标[3].x, 坐标[3].y, this.滑块[1].数值]),
+      this.创建代码行("arcTo", [坐标[3].x, 坐标[3].y, 坐标[4].x, 坐标[4].y, this.滑块[2].数值]),
+      this.创建代码行("lineTo", [坐标[4].x, 坐标[4].y]),
+    ];
+    const 上下文 = this.ctx;
+    const 行高 = 22;
+    上下文.save();
+    上下文.font = "14px 'Google Sans Code', Consolas, monospace";
+    上下文.textAlign = "left";
+    上下文.textBaseline = "middle";
+
+    代码行组.forEach((片段组, 行索引) => {
+      const y = this.画布高度 - 22 - (代码行组.length - 1 - 行索引) * 行高;
+      let 当前x = 16;
+      片段组.forEach((片段) => {
+        上下文.fillStyle = 片段.颜色;
+        上下文.fillText(片段.文本, 当前x, y);
+        当前x += 上下文.measureText(片段.文本).width;
+      });
+    });
+    上下文.restore();
+  }
+
+  绘制圆弧辅助线(索引) {
+    const 圆弧 = this.计算圆弧(索引);
+    if (!圆弧) {
+      return;
+    }
+
+    const 上下文 = this.ctx;
+    const 颜色 = this.圆弧颜色[索引];
+    上下文.save();
+    上下文.globalAlpha = 0.5;
+    上下文.strokeStyle = 颜色;
+    上下文.fillStyle = 颜色;
+    上下文.lineWidth = 2;
+
+    上下文.beginPath();
+    上下文.arc(圆弧.圆心.x, 圆弧.圆心.y, 圆弧.半径, 0, Math.PI * 2);
+    上下文.stroke();
+
+    上下文.setLineDash([7, 6]);
+    上下文.beginPath();
+    上下文.moveTo(圆弧.圆心.x, 圆弧.圆心.y);
+    上下文.lineTo(圆弧.切点1.x, 圆弧.切点1.y);
+    上下文.moveTo(圆弧.圆心.x, 圆弧.圆心.y);
+    上下文.lineTo(圆弧.切点2.x, 圆弧.切点2.y);
+    上下文.stroke();
+
+    上下文.setLineDash([]);
+    上下文.beginPath();
+    上下文.arc(圆弧.圆心.x, 圆弧.圆心.y, 3, 0, Math.PI * 2);
+    上下文.fill();
+    上下文.restore();
+  }
+
+  绘制坐标() {
+    const 上下文 = this.ctx;
+    this.坐标.forEach((点, 索引) => {
+      const 悬停 = 索引 === this.悬停坐标索引;
+      上下文.save();
+      上下文.beginPath();
+      上下文.arc(点.x, 点.y, 悬停 ? 9 : 6, 0, Math.PI * 2);
+      上下文.fillStyle = 悬停 ? "#ffd166" : "#222";
+      上下文.strokeStyle = 悬停 ? "#ffd166" : "#e6edf3";
+      上下文.lineWidth = 2;
+      上下文.fill();
+      上下文.stroke();
+
+      const 下一个点 = this.坐标[索引 + 1];
+      const 纵向趋势 = 下一个点 ? 下一个点.y - 点.y : 点.y - this.坐标[索引 - 1].y;
+      const 标签y = 纵向趋势 >= 0 ? 点.y - 18 : 点.y + 22;
+      const 高亮序号 =
+        this.悬停滑块索引 !== -1 && 索引 >= this.悬停滑块索引 && 索引 <= this.悬停滑块索引 + 2;
+      上下文.font = "13px 'Google Sans Code', 'Consolas', monospace";
+      上下文.textAlign = "center";
+      上下文.textBaseline = "middle";
+      上下文.fillStyle = 高亮序号 ? "greenyellow" : "#68a";
+      上下文.fillText(`${索引 + 1}`, 点.x, 标签y);
+      上下文.restore();
+    });
+  }
+
+  绘制滑块区域() {
+    const 上下文 = this.ctx;
+    上下文.save();
+    上下文.beginPath();
+
+    this.滑块.forEach((滑块, 索引) => {
+      const 激活 = 索引 === this.悬停滑块索引 || 索引 === this.拖拽滑块索引;
+      const 轨道y = 滑块.y + (滑块.高度 - 滑块.轨道高度) / 2;
+      const thumb中心x = this.获取thumb中心x(滑块);
+
+      上下文.font = "12px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+      上下文.textBaseline = "bottom";
+      上下文.textAlign = "left";
+      const 文字颜色 = 激活 ? "#f0f6fc" : "#abb4be";
+      const 标点颜色 = "#8b949e";
+      const 数字颜色 = this.圆弧颜色[索引];
+      const 标签片段 = [
+        { 文本: "弧线", 颜色: 文字颜色 },
+        { 文本: "：", 颜色: 标点颜色 },
+        { 文本: `${索引 + 1}`, 颜色: 数字颜色 },
+        { 文本: "-", 颜色: 标点颜色 },
+        { 文本: `${索引 + 2}`, 颜色: 数字颜色 },
+        { 文本: "-", 颜色: 标点颜色 },
+        { 文本: `${索引 + 3}`, 颜色: 数字颜色 },
+      ];
+      let 标签x = 滑块.x;
+      标签片段.forEach((片段, 片段索引) => {
+        上下文.fillStyle = 片段.颜色;
+        上下文.fillText(片段.文本, 标签x, 滑块.y - 6);
+        标签x += 上下文.measureText(片段.文本).width;
+        if (片段.文本 === "-" || 标签片段[片段索引 + 1]?.文本 === "-") {
+          标签x += 2;
+        }
+      });
+      上下文.font = "12px 'Google Sans Code', Consolas, monospace";
+      上下文.textAlign = "right";
+      上下文.fillStyle = 数字颜色;
+      上下文.fillText(`${滑块.数值}`, 滑块.x + 滑块.宽度, 滑块.y - 6);
+
+      上下文.beginPath();
+      上下文.roundRect(滑块.x, 轨道y, 滑块.宽度, 滑块.轨道高度, 滑块.轨道高度 / 2);
+      上下文.fillStyle = "#30363d";
+      上下文.fill();
+
+      const 进度比例 = (滑块.数值 - 滑块.最小值) / (滑块.最大值 - 滑块.最小值);
+      const 进度宽度 = this.限制数值(进度比例 * 滑块.宽度, 0, 滑块.宽度);
+      if (进度宽度 > 0) {
+        上下文.save();
+        上下文.beginPath();
+        上下文.rect(滑块.x, 轨道y, 进度宽度, 滑块.轨道高度);
+        上下文.clip();
+        上下文.globalAlpha = 0.65;
+        上下文.fillStyle = "#59a0df";
+        上下文.beginPath();
+        上下文.roundRect(滑块.x, 轨道y, 滑块.宽度, 滑块.轨道高度, 滑块.轨道高度 / 2);
+        上下文.fill();
+        上下文.restore();
+      }
+
+      上下文.beginPath();
+      上下文.roundRect(
+        thumb中心x - 滑块.thumb宽度 / 2,
+        滑块.y/*  + (滑块.高度 - 滑块.thumb高度) / 2 */,
+        滑块.thumb宽度,
+        滑块.thumb高度,
+        2,
+      );
+      上下文.fillStyle = 激活 ? "#ffffff" : "#c9d1d9";
+      上下文.fill();
+    });
+    上下文.restore();
+  }
+}
+
+new 弧线演示();
+
 const canvas_矩形说明 = document.getElementById("canvas-矩形说明");
 const widthNum = document.querySelector(".canvas-width .num");
 const heightNum = document.querySelector(".canvas-height .num");
@@ -1538,8 +2024,17 @@ class 正多边形范例 {
     const 顶点数量显示 = document.getElementById("顶点数量显示");
     const 起始弧度显示 = document.getElementById("起始弧度显示");
 
+    const 更新滑块填充 = (滑块) => {
+      const 填充比例 = ((Number(滑块.value) - Number(滑块.min)) / (Number(滑块.max) - Number(滑块.min))) * 100;
+      滑块.style.setProperty("--填充比例", `${填充比例}%`);
+    };
+
+    更新滑块填充(顶点数量滑块);
+    更新滑块填充(起始弧度滑块);
+
     // 顶点数量滑块事件
     顶点数量滑块.addEventListener("input", (e) => {
+      更新滑块填充(e.currentTarget);
       const 新值 = parseInt(e.target.value);
       this.正多边形.顶点数量 = 新值;
       顶点数量显示.textContent = 新值;
@@ -1549,6 +2044,7 @@ class 正多边形范例 {
 
     // 起始弧度滑块事件
     起始弧度滑块.addEventListener("input", (e) => {
+      更新滑块填充(e.currentTarget);
       const 新值 = parseInt(e.target.value) / 100; // 转换为弧度
       this.正多边形.起始弧度 = 新值;
       // 更新显示文本

@@ -117,7 +117,7 @@
       <code class="lang-javascript">
         // 先获取canvas元素
         const canvas = document.getElementById("canvas的id");
-        
+
         // 获取2D渲染上下文
         // 上下文的英文是"context"，编程中经常简写为"ctx"
         const ctx = canvas.getContext("2d");
@@ -138,8 +138,9 @@
     <p class="分区普通文本">
       现在很多显示器的分辨率都很高，尤其是笔记本电脑，比如我的笔记本是<span class="行内专业名词"
         >Redmi Book Pro 16 2024</span
-      >，其屏幕分辨率为<span class="专业名词 等宽">3072<span class="次要">×</span>1920</span
-      >，但是屏幕的尺寸只有<span class="行内专业名词 等宽">16</span
+      >，其屏幕分辨率为<span class="专业名词 等宽">3072<span class="次要">×</span>1920</span>，但是屏幕的尺寸只有<span
+        class="行内专业名词 等宽"
+        >16</span
       >英寸，导致的结果就是屏幕的像素密度很高，如果分辨率缩放设置为<span class="行内专业名词 等宽">1</span
       >，屏幕上所有的图片、文字会非常小，看着很累。因此我将分辨率缩放设置为<span class="行内专业名词 等宽">150%</span
       >，把<span class="行内专业名词 等宽">3</span>个像素当作<span class="行内专业名词 等宽">2</span
@@ -311,6 +312,24 @@
     <figure class="截图容器" style="width: 100%; aspect-ratio: 1.75" data-desc="绘制直线">
       <canvas id="canvas-直线" style="width: 100%; height: calc(100% - 42px); background-color: #222"></canvas>
     </figure>
+
+    <h3 class="分区标题 分区3级标题">绘制<span class="行内专业名词">弧线</span></h3>
+    <p class="分区普通文本">要绘制弧线，至少需要<span class="行内专业名词">3</span>个坐标，其绘制过程为：</p>
+    <pre class="line-numbers">
+      <code class="lang-javascript">
+        //假设有N个坐标
+        ctx.moveTo(起始坐标.x, 起始坐标.y);
+        ctx.arcTo(坐标2.x, 坐标2.y, 坐标3.x, 坐标3.y, 圆弧半径);
+        ctx.arcTo(坐标3.x, 坐标3.y, 坐标4.x, 坐标4.y, 圆弧半径);
+        //........................依次向后
+        ctx.arcTo(倒数第2坐标.x, 倒数第2坐标.y, 最后坐标.x, 最后坐标.y, 圆弧半径);
+        ctx.lineTo(最后坐标.x, 最后坐标.y);
+      </code>
+    </pre>
+    <figure class="截图容器" style="width: 100%; aspect-ratio: 1.5">
+      <canvas id="canvas-arcTo" style="width: 100%; height: calc(100% - 42px); background-color: #222"></canvas>
+    </figure>
+    <p class="分区普通文本">弧线半径要设置合适的值，过大的半径会导致诡异的线条。</p>
 
     <h3 class="分区标题 分区3级标题">绘制<span class="行内专业名词">矩形</span></h3>
     <p class="分区普通文本">要绘制矩形，需要知道<span class="行内专业名词">2</span>个必要条件：</p>
@@ -705,7 +724,7 @@
               // 上面4个属性其实都是为了确定顶点坐标
               顶点坐标组: [],
             };
-  
+
             requestAnimationFrame(this.绘制全部.bind(this));
           }
 
@@ -722,23 +741,23 @@
               this.正多边形.顶点坐标组.push(顶点坐标);
             }
           }
-  
+
           绘制圆周() {
             this.ctx.save();
             this.ctx.lineWidth = 2;
             this.ctx.strokeStyle = "#5af3";
             this.ctx.beginPath();
             this.ctx.arc(
-              this.正多边形.圆心.x, 
-              this.正多边形.圆心.y, 
-              this.正多边形.半径, 
-              0, 
+              this.正多边形.圆心.x,
+              this.正多边形.圆心.y,
+              this.正多边形.半径,
+              0,
               2 * Math.PI
             );
             this.ctx.stroke();
             this.ctx.restore();
           }
-  
+
           绘制圆心() {
             this.ctx.save();
             this.ctx.beginPath();
@@ -747,43 +766,43 @@
             this.ctx.fill();
             this.ctx.restore();
           }
-            
+
           绘制多边形() {
             this.ctx.save();
             this.ctx.lineWidth = 2;
             this.ctx.strokeStyle = "lightskyblue";
             this.ctx.fillStyle = "#87cefa25";
             this.ctx.beginPath();
-  
+
             // 移动到第一个顶点
             this.ctx.moveTo(this.正多边形.顶点坐标组[0].x, this.正多边形.顶点坐标组[0].y);
-  
+
             // 连接所有顶点
             for (let i = 1; i < this.正多边形.顶点坐标组.length; i++) {
               this.ctx.lineTo(this.正多边形.顶点坐标组[i].x, this.正多边形.顶点坐标组[i].y);
             }
-  
+
             // 闭合路径
             this.ctx.closePath();
             this.ctx.fill();
             this.ctx.stroke();
             this.ctx.restore();
           }
-  
+
           绘制顶点() {
             this.ctx.save();
             this.ctx.lineWidth = 2;
-  
+
             for (let i = 0; i < this.正多边形.顶点坐标组.length; i++) {
               const 顶点坐标 = this.正多边形.顶点坐标组[i];
-  
+
               this.ctx.beginPath();
               this.ctx.arc(顶点坐标.x, 顶点坐标.y, 5, 0, Math.PI * 2);
               this.ctx.fillStyle = "gold";
               this.ctx.fill();
               this.ctx.strokeStyle = "#fff";
               this.ctx.stroke();
-  
+
               // 绘制顶点索引
               this.ctx.font = "14px 'Google Sans Code', 'Consolas', sans-serif";
               this.ctx.fillStyle = "#fffa";
@@ -792,7 +811,7 @@
 
               this.绘制索引(i);
             }
-  
+
             this.ctx.restore();
           }
 
@@ -806,17 +825,17 @@
               x: this.正多边形.圆心.x + 水平偏移,
               y: this.正多边形.圆心.y + 垂直偏移,
             };
-  
+
             this.ctx.fillText(i.toString(), 索引坐标.x, 索引坐标.y);
           }
-  
+
           绘制全部() {
             // 清空画布
             this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-  
+
             // 初始化顶点
             this.生成正多边形顶点坐标();
-  
+
             // 绘制各个元素
             this.绘制圆周();
             this.绘制多边形();
@@ -824,8 +843,8 @@
             this.绘制顶点();
           }
         }
-  
-        new 正六边形范例();  
+
+        new 正六边形范例();
       </code>
     </pre>
     <figure class="截图容器" style="width: 100%; aspect-ratio: 1.75">
@@ -920,8 +939,8 @@
 
         //---------------- ↓ 绘制正圆 ↓ ----------------
         const 半径 = 100;
-        const 圆心 = { 
-          x: canvas.offsetWidth / 2, 
+        const 圆心 = {
+          x: canvas.offsetWidth / 2,
           y: canvas.offsetHeight / 2
         };
         const 弧度 = {
