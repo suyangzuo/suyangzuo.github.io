@@ -42,13 +42,25 @@
         top: 30px;
         left: 40px;
         z-index: 10;
-        width: 300px;
+        width: min(300px, calc(100vw - 20px));
+        max-height: calc(100vh - 20px);
         padding: 12px 14px 14px;
+        overflow: auto;
         background: var(--panel-bg);
         border: 1px solid var(--border);
         border-radius: 12px;
         backdrop-filter: blur(10px);
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        transition: box-shadow 100ms ease;
+      }
+      #panel.is-padding-drag-active {
+        cursor: move;
+        box-shadow:
+          0 8px 24px rgba(0, 0, 0, 0.4),
+          inset 0 12px #fff1,
+          inset 0 -14px #fff1,
+          inset 14px 0 #fff1,
+          inset -14px 0 #fff1;
       }
       .row {
         margin-bottom: 14px;
@@ -446,6 +458,7 @@
         left: 40px;
         z-index: 10;
         max-width: calc(100vw - 40px);
+        max-height: calc(100vh - 20px);
         background: var(--panel-bg);
         border: 1px solid var(--border);
         border-radius: 12px;
@@ -473,6 +486,7 @@
       #codeOut {
         margin: 0;
         padding: 12px 14px;
+        max-height: calc(100vh - 48px);
         overflow: auto;
         font-family: inherit;
         font-size: 14px;
@@ -480,6 +494,15 @@
         color: var(--text);
         white-space: pre;
         tab-size: 2;
+        transition: box-shadow 100ms ease;
+      }
+      #codeOut.is-padding-drag-active {
+        cursor: move;
+        box-shadow:
+          inset 0 12px #fff1,
+          inset 0 -12px #fff1,
+          inset 14px 0 #fff1,
+          inset -14px 0 #fff1;
       }
       #codeOut::-webkit-scrollbar {
         width: 8px;
@@ -514,8 +537,8 @@
       <g id="ticksTop" pointer-events="none"></g>
       <g id="ticksLeft" pointer-events="none"></g>
       <g id="guide" style="display: none" pointer-events="none">
-        <line id="guideV" stroke="#fff" stroke-width="1.5" stroke-dasharray="6 5" />
-        <line id="guideH" stroke="#fff" stroke-width="1.5" stroke-dasharray="6 5" />
+        <line id="guideV" stroke="#888" stroke-width="1.5" stroke-dasharray="6 5" />
+        <line id="guideH" stroke="#888" stroke-width="1.5" stroke-dasharray="6 5" />
         <text id="coordLabel" font-size="14" font-family="inherit" text-anchor="end" filter="url(#labelShadow)"><tspan id="coordX" fill="#fff"></tspan><tspan fill="#aaa">,</tspan><tspan id="coordY" dx="4" fill="#fff"></tspan></text>
       </g>
     </svg>
@@ -674,6 +697,7 @@
       const COLOR_TICK_TEXT = "#9a9a9e";
 
       let followCenter = true;
+      let guideDirection = null;
       let unit = "px";
       let centerAnim = null;
       const dispVal = { cx: 0, cy: 0, r: 100, sw: 4 };
@@ -764,6 +788,10 @@
       }
       function updateGuide() {
         const m = metrics();
+        guideV.setAttribute("stroke", guideDirection === "vertical" ? "#f8da63" : "#888");
+        guideH.setAttribute("stroke", guideDirection === "horizontal" ? "#f8da63" : "#888");
+        coordX.setAttribute("fill", guideDirection === "horizontal" ? "#f8da63" : "#fff");
+        coordY.setAttribute("fill", guideDirection === "vertical" ? "#f8da63" : "#fff");
         guideV.setAttribute("x1", geo.cx);
         guideV.setAttribute("y1", 0);
         guideV.setAttribute("x2", geo.cx);
@@ -784,6 +812,17 @@
       });
       centerRow.addEventListener("mouseleave", () => {
         guide.style.display = "none";
+      });
+      centerRow.querySelectorAll(".field").forEach((field) => {
+        const direction = field.querySelector(".axis-label").textContent === "垂直" ? "vertical" : "horizontal";
+        field.addEventListener("mouseenter", () => {
+          guideDirection = direction;
+          updateGuide();
+        });
+        field.addEventListener("mouseleave", () => {
+          guideDirection = null;
+          updateGuide();
+        });
       });
 
       /* ---------- 滑块深色轨道填充 ---------- */
@@ -1255,6 +1294,95 @@
       shape.addEventListener("pointerup", endShapeDrag);
       shape.addEventListener("pointercancel", endShapeDrag);
 
+      /* ---------- 内边距拖拽与视口边界校正 ---------- */
+      const PANEL_VIEWPORT_MARGIN = 10;
+      function isPaddingPoint(e, el) {
+        if (e.target !== el) return false;
+        const rect = el.getBoundingClientRect();
+        const style = getComputedStyle(el);
+        const innerLeft = rect.left + parseFloat(style.borderLeftWidth);
+        const innerRight = rect.right - parseFloat(style.borderRightWidth);
+        const innerTop = rect.top + parseFloat(style.borderTopWidth);
+        const innerBottom = rect.bottom - parseFloat(style.borderBottomWidth);
+        if (e.clientX < innerLeft || e.clientX >= innerRight || e.clientY < innerTop || e.clientY >= innerBottom)
+          return false;
+        const contentLeft = innerLeft + parseFloat(style.paddingLeft);
+        const contentRight = innerRight - parseFloat(style.paddingRight);
+        const contentTop = innerTop + parseFloat(style.paddingTop);
+        const contentBottom = innerBottom - parseFloat(style.paddingBottom);
+        return (
+          e.clientX < contentLeft || e.clientX >= contentRight || e.clientY < contentTop || e.clientY >= contentBottom
+        );
+      }
+      function bindViewportDrag(el, dragArea = el) {
+        let drag = null;
+        let returnTimer = null;
+        const setPosition = (left, top) => {
+          el.style.right = "auto";
+          el.style.bottom = "auto";
+          el.style.left = left + "px";
+          el.style.top = top + "px";
+        };
+        const returnToViewport = (animate = true) => {
+          clearTimeout(returnTimer);
+          const rect = el.getBoundingClientRect();
+          const maxLeft = Math.max(PANEL_VIEWPORT_MARGIN, window.innerWidth - rect.width - PANEL_VIEWPORT_MARGIN);
+          const maxTop = Math.max(PANEL_VIEWPORT_MARGIN, window.innerHeight - rect.height - PANEL_VIEWPORT_MARGIN);
+          const left = Math.max(PANEL_VIEWPORT_MARGIN, Math.min(maxLeft, rect.left));
+          const top = Math.max(PANEL_VIEWPORT_MARGIN, Math.min(maxTop, rect.top));
+          if (rect.left === left && rect.top === top) return;
+          el.style.transition = animate
+            ? "left 250ms ease, top 250ms ease, box-shadow 100ms ease"
+            : "left 0s, top 0s, box-shadow 100ms ease";
+          setPosition(left, top);
+          returnTimer = setTimeout(() => {
+            el.style.transition = "";
+          }, animate ? 250 : 0);
+        };
+
+        dragArea.addEventListener("pointerdown", (e) => {
+          if (!isPaddingPoint(e, dragArea) || e.pointerType !== "mouse" || e.button !== 0) return;
+          e.preventDefault();
+          clearTimeout(returnTimer);
+          const rect = el.getBoundingClientRect();
+          el.style.transition = "left 0s, top 0s, box-shadow 100ms ease";
+          setPosition(rect.left, rect.top);
+          drag = {
+            pointerId: e.pointerId,
+            offsetX: e.clientX - rect.left,
+            offsetY: e.clientY - rect.top,
+          };
+          dragArea.classList.add("is-padding-drag-active");
+          dragArea.setPointerCapture(e.pointerId);
+        });
+        dragArea.addEventListener("pointermove", (e) => {
+          if (drag && drag.pointerId === e.pointerId) {
+            setPosition(e.clientX - drag.offsetX, e.clientY - drag.offsetY);
+            return;
+          }
+          dragArea.classList.toggle("is-padding-drag-active", isPaddingPoint(e, dragArea));
+        });
+        dragArea.addEventListener("pointerleave", () => {
+          if (!drag) dragArea.classList.remove("is-padding-drag-active");
+        });
+        const finishDrag = (e) => {
+          if (!drag || drag.pointerId !== e.pointerId) return;
+          drag = null;
+          returnToViewport();
+          dragArea.classList.toggle(
+            "is-padding-drag-active",
+            e.type === "pointerup" && isPaddingPoint(e, dragArea),
+          );
+        };
+        dragArea.addEventListener("pointerup", finishDrag);
+        dragArea.addEventListener("pointercancel", finishDrag);
+        return returnToViewport;
+      }
+      const panelReturnHandlers = [
+        bindViewportDrag($("panel")),
+        bindViewportDrag($("codeBox"), $("codeOut")),
+      ];
+
       window.addEventListener("resize", () => {
         drawTicks();
         if (followCenter) center(true);
@@ -1262,6 +1390,7 @@
           recalcGeo();
           render(true);
         }
+        panelReturnHandlers.forEach((returnToViewport) => returnToViewport());
       });
 
       updateTriggers();
