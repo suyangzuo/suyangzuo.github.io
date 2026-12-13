@@ -9,6 +9,8 @@
   const 单选框组 = 型号选择器.querySelectorAll('input[type="radio"]');
   const 型号存储键 = "Gamepad API.手柄型号";
   const 设置载入状态 = (载入中) => {
+    展示区.inert = 载入中;
+    展示区.setAttribute("aria-busy", String(载入中));
     for (const 单选框 of 单选框组) {
       单选框.disabled = 载入中;
     }
@@ -23,7 +25,8 @@
     预览.title = `${选项.value}手柄`;
   };
 
-  预览.addEventListener("load", () => {
+  window.addEventListener("message", (event) => {
+    if (event.source !== 预览.contentWindow || event.data?.type !== "Gamepad API.场景初始化结束") return;
     设置载入状态(false);
   });
 

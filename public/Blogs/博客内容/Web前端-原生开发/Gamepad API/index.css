@@ -16,6 +16,15 @@ figure[data-desc="游戏手柄"] {
   color-scheme: dark;
 }
 
+figure[data-desc="游戏手柄"][aria-busy="true"] {
+  cursor: wait;
+  user-select: none;
+}
+
+figure[data-desc="游戏手柄"][aria-busy="true"] > iframe {
+  pointer-events: none;
+}
+
 figure[data-desc="游戏手柄"] > .截图信息包装器 {
   width: 100%;
   flex-wrap: wrap;

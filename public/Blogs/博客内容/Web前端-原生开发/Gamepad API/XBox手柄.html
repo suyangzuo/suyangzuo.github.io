@@ -15640,7 +15640,7 @@ void main() {
             (this._equirectMaterial = null),
             this._compileMaterial(this._blurMaterial));
         }
-        fromScene(t, e = 0, n = 0.1, s = 100, r = {}) {
+        async fromScene(t, e = 0, n = 0.1, s = 100, r = {}) {
           const { size: o = 256, position: a = fm } = r;
           ((Jr = this._renderer.getRenderTarget()),
             ($r = this._renderer.getActiveCubeFace()),
@@ -15649,14 +15649,14 @@ void main() {
             (this._renderer.xr.enabled = !1),
             this._setSize(o));
           const l = this._allocateTargets();
-          return (
-            (l.depthBuffer = !0),
-            this._sceneToCubeUV(t, n, s, l, a),
-            e > 0 && this._blur(l, 0, 0, e),
-            this._applyPMREM(l),
-            this._cleanup(l),
-            l
-          );
+          l.depthBuffer = !0;
+          await 让出主线程();
+          await this._sceneToCubeUV(t, n, s, l, a);
+          if (e > 0) await this._blur(l, 0, 0, e);
+          await 让出主线程();
+          await this._applyPMREM(l);
+          this._cleanup(l);
+          return l;
         }
         fromEquirectangular(t, e = null) {
           return this._fromTexture(t, e);
@@ -15691,7 +15691,7 @@ void main() {
             (t.scissorTest = !1),
             qs(t, 0, 0, t.width, t.height));
         }
-        _fromTexture(t, e) {
+        async _fromTexture(t, e) {
           (t.mapping === Ui || t.mapping === Ni
             ? this._setSize(t.image.length === 0 ? 16 : t.image[0].width || t.image[0].image.width)
             : this._setSize(t.image.width / 4),
@@ -15701,7 +15701,10 @@ void main() {
             (Qr = this._renderer.xr.enabled),
             (this._renderer.xr.enabled = !1));
           const n = e || this._allocateTargets();
-          return (this._textureToCubeUV(t, n), this._applyPMREM(n), this._cleanup(n), n);
+          this._textureToCubeUV(t, n);
+          await this._applyPMREM(n);
+          this._cleanup(n);
+          return n;
         }
         _allocateTargets() {
           const t = 3 * Math.max(this._cubeSize, 112),
@@ -15732,7 +15735,7 @@ void main() {
           const e = new xe(this._lodPlanes[0], t);
           this._renderer.compile(e, Kr);
         }
-        _sceneToCubeUV(t, e, n, s, r) {
+        async _sceneToCubeUV(t, e, n, s, r) {
           const l = new Ge(90, 1, e, n),
             c = [1, -1, 1, 1, 1, 1],
             h = [1, 1, 1, -1, -1, -1],
@@ -15757,6 +15760,7 @@ void main() {
                 : (l.up.set(0, c[E], 0), l.position.set(r.x, r.y, r.z), l.lookAt(r.x, r.y, r.z + h[E]));
             const A = this._cubeSize;
             (qs(s, v * A, E > 2 ? A : 0, A, A), u.setRenderTarget(s), f && u.render(m, l), u.render(t, l));
+            await 让出主线程();
           }
           (m.geometry.dispose(), m.material.dispose(), (u.toneMapping = p), (u.autoClear = d), (t.background = T));
         }
@@ -15774,7 +15778,7 @@ void main() {
           const l = this._cubeSize;
           (qs(e, 0, 0, 3 * l, 2 * l), n.setRenderTarget(e), n.render(o, Kr));
         }
-        _applyPMREM(t) {
+        async _applyPMREM(t) {
           const e = this._renderer,
             n = e.autoClear;
           e.autoClear = !1;
@@ -15782,13 +15786,16 @@ void main() {
           for (let r = 1; r < s; r++) {
             const o = Math.sqrt(this._sigmas[r] * this._sigmas[r] - this._sigmas[r - 1] * this._sigmas[r - 1]),
               a = Mc[(s - r - 1) % Mc.length];
-            this._blur(t, r - 1, r, o, a);
+            await this._blur(t, r - 1, r, o, a);
+            await 让出主线程();
           }
           e.autoClear = n;
         }
-        _blur(t, e, n, s, r) {
+        async _blur(t, e, n, s, r) {
           const o = this._pingPongRenderTarget;
-          (this._halfBlur(t, o, e, n, s, "latitudinal", r), this._halfBlur(o, t, n, n, s, "longitudinal", r));
+          this._halfBlur(t, o, e, n, s, "latitudinal", r);
+          await 让出主线程();
+          this._halfBlur(o, t, n, n, s, "longitudinal", r);
         }
         _halfBlur(t, e, n, s, r, o, a) {
           const l = this._renderer,
@@ -23664,7 +23671,8 @@ void main() {
         const n = new bl(t);
         return ((n.colorSpace = Ie), n);
       }
-      function D0({ registerVisual: i, interactiveMeshes: t }) {
+      const 让出主线程 = () => new Promise((resolve) => setTimeout(resolve, 0));
+      async function D0({ registerVisual: i, interactiveMeshes: t }) {
         const e = new De();
         ((e.name = "reference_xbox_series_controller"), (e.rotation.x = -Math.PI / 3));
         const n = new De();
@@ -23695,7 +23703,12 @@ void main() {
           l = new ni({ color: 1842973, roughness: 0.55, metalness: 0.02, dithering: !0 }),
           c = new ni({ color: 1053200, roughness: 0.88, bumpMap: s, bumpScale: 0.018 }),
           h = new ni({ color: 461064, roughness: 0.8 });
-        n.add(Wc(!1, r), Wc(!0, r), P0(r));
+        n.add(Wc(!1, r));
+        await 让出主线程();
+        n.add(Wc(!0, r));
+        await 让出主线程();
+        n.add(P0(r));
+        await 让出主线程();
         const u = Dn.map(({ x: v, y: A, nx: w, ny: R, radius: D }) => new ln(v + w * D, A + R * D, -0.47)),
           d = new Rl(u, !0, "centripetal", 0.3);
         ue(new xa(d, 600, 0.012, 5, !0), h, n);
@@ -23903,38 +23916,47 @@ void main() {
           return { knob: P, labelMaterial: S };
         }
         const V = B();
-        return (
-          m("l3", -1.655, 0.99),
-          m("r3", 0.825, 0.04),
-          f("y", "Y", "#e6ed22", 1.655, 1.425),
-          f("x", "X", "#20a9df", 1.225, 0.995),
-          f("b", "B", "#ef4548", 2.105, 0.995),
-          f("a", "A", "#48bf4a", 1.655, 0.56),
-          T("view", "view", -0.48, 1.425),
-          T("menu", "menu", 0.48, 1.425),
-          E(),
-          ["lb", "rb"].forEach((v, A) => {
-            const w = A === 0 ? -1 : 1,
-              R = new De();
-            (R.position.set(w * 1.35, 2.36, 0.2),
-              n.add(R),
-              ue(Xc(1.58, 0.38, 0.36, w, "shoulder"), a, R),
-              g([v], R, "shoulder"));
-          }),
-          ["lt", "rt"].forEach((v, A) => {
-            const w = A === 0 ? -1 : 1,
-              R = new De();
-            (R.position.set(w * 1.38, 2.44, -0.36), n.add(R), ue(Xc(0.79, 0.48, 0.46, w, "trigger"), l, R));
-            const D = ue(
-              new ii(0.26, 0.12),
-              new ns({ map: Yc(v.toUpperCase(), "#c8cdc6", 100), transparent: !0, depthWrite: !1, alphaTest: 0.02 }),
-              R,
-              [0, -0.06, -0.236],
-            );
-            ((D.castShadow = !1), (D.receiveShadow = !1), (D.rotation.y = Math.PI), g([v], R, "trigger"));
-          }),
-          { asset: e, controller: n, powerKnob: V.knob, powerLabelMaterial: V.labelMaterial }
-        );
+        await 让出主线程();
+        m("l3", -1.655, 0.99);
+        await 让出主线程();
+        m("r3", 0.825, 0.04);
+        await 让出主线程();
+        f("y", "Y", "#e6ed22", 1.655, 1.425);
+        await 让出主线程();
+        f("x", "X", "#20a9df", 1.225, 0.995);
+        await 让出主线程();
+        f("b", "B", "#ef4548", 2.105, 0.995);
+        await 让出主线程();
+        f("a", "A", "#48bf4a", 1.655, 0.56);
+        await 让出主线程();
+        T("view", "view", -0.48, 1.425);
+        T("menu", "menu", 0.48, 1.425);
+        await 让出主线程();
+        E();
+        await 让出主线程();
+        for (const [A, v] of ["lb", "rb"].entries()) {
+          const w = A === 0 ? -1 : 1,
+            R = new De();
+          (R.position.set(w * 1.35, 2.36, 0.2),
+            n.add(R),
+            ue(Xc(1.58, 0.38, 0.36, w, "shoulder"), a, R),
+            g([v], R, "shoulder"));
+          await 让出主线程();
+        }
+        for (const [A, v] of ["lt", "rt"].entries()) {
+          const w = A === 0 ? -1 : 1,
+            R = new De();
+          (R.position.set(w * 1.38, 2.44, -0.36), n.add(R), ue(Xc(0.79, 0.48, 0.46, w, "trigger"), l, R));
+          const D = ue(
+            new ii(0.26, 0.12),
+            new ns({ map: Yc(v.toUpperCase(), "#c8cdc6", 100), transparent: !0, depthWrite: !1, alphaTest: 0.02 }),
+            R,
+            [0, -0.06, -0.236],
+          );
+          ((D.castShadow = !1), (D.receiveShadow = !1), (D.rotation.y = Math.PI), g([v], R, "trigger"));
+          await 让出主线程();
+        }
+        return { asset: e, controller: n, powerKnob: V.knob, powerLabelMaterial: V.labelMaterial };
       }
       const ce = (i) => document.getElementById(i),
         Gt = {
@@ -24503,31 +24525,37 @@ void main() {
       function O0() {
         ce("reset-view").addEventListener("click", () => Kl());
       }
-      function B0() {
+      async function B0() {
         O0();
         try {
-          ((le = new o0({ antialias: !0, alpha: !1, preserveDrawingBuffer: !0, powerPreference: "high-performance" })),
-            le.setPixelRatio(Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2)),
-            (le.outputColorSpace = Ie),
-            (le.toneMapping = il),
-            (le.toneMappingExposure = 1),
-            (le.shadowMap.enabled = !0),
-            (le.shadowMap.type = nl),
-            Gt.host.appendChild(le.domElement),
-            (Ve = new Sl()),
-            (Ve.background = new Wt(1119247)),
-            (ve = new Ge(32, 1, 0.02, 100)),
-            (fe = new Gc(ve, le.domElement)),
-            (fe.rotateSpeed = 2),
-            (fe.zoomSpeed = 1.1),
-            (fe.noPan = !1),
-            (fe.staticMoving = !0),
-            (fe.minDistance = 5),
-            (fe.maxDistance = 24));
+          await 让出主线程();
+          le = new o0({ antialias: !0, alpha: !1, preserveDrawingBuffer: !0, powerPreference: "high-performance" });
+          le.setPixelRatio(Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2));
+          le.outputColorSpace = Ie;
+          le.toneMapping = il;
+          le.toneMappingExposure = 1;
+          le.shadowMap.enabled = !0;
+          le.shadowMap.type = nl;
+          Gt.host.appendChild(le.domElement);
+          Ve = new Sl();
+          Ve.background = new Wt(1119247);
+          ve = new Ge(32, 1, 0.02, 100);
+          fe = new Gc(ve, le.domElement);
+          fe.rotateSpeed = 2;
+          fe.zoomSpeed = 1.1;
+          fe.noPan = !1;
+          fe.staticMoving = !0;
+          fe.minDistance = 5;
+          fe.maxDistance = 24;
+          await 让出主线程();
           const i = new Zo(le),
             t = new S0(),
-            e = i.fromScene(t, 0.04);
-          ((Ve.environment = e.texture), t.dispose(), i.dispose(), Ve.add(new mf(14543068, 1448469, 1.15)));
+            e = await i.fromScene(t, 0.04);
+          Ve.environment = e.texture;
+          t.dispose();
+          i.dispose();
+          await 让出主线程();
+          Ve.add(new mf(14543068, 1448469, 1.15));
           const n = new Xs(15922668, 2.5);
           (n.position.set(-3.5, 6, 5), Ve.add(n));
           const s = new Xs(12178626, 1.25);
@@ -24535,43 +24563,45 @@ void main() {
           const r = new Xs(13165519, 2);
           (r.position.set(0, 2, -4.5), Ve.add(r));
           const o = new Xs(14936287, 0.75);
-          (o.position.set(1, 7, 4),
-            Ve.add(o),
-            or(),
-            Kl(!1),
-            le.render(Ve, ve),
-            ($powerKnob = D0({ registerVisual: N0, interactiveMeshes: Yl })),
-            ($o = $powerKnob.asset),
-            ($powerLabel = $powerKnob.powerLabelMaterial),
-            ($powerKnob = $powerKnob.powerKnob),
-            ($i = new De()),
-            ($i.name = "controller_placement"),
-            $i.add($o),
-            Ve.add($i),
-            $i.updateMatrixWorld(!0),
-            F0(),
-            new ResizeObserver(() => or()).observe(Gt.host),
-            window.addEventListener("resize", or),
-            le.setAnimationLoop(() => {
-              const c = Math.min(Zc.getDelta(), 0.05);
-              (Un &&
-                !me &&
-                ($c
-                  .copy(ve.position)
-                  .sub(fe.target)
-                  .applyAxisAngle(I0, c * 0.55),
-                ve.position.copy(fe.target).add($c),
-                ve.lookAt(fe.target)),
-                fe.update(),
-                jc(c),
-                le.render(Ve, ve));
-            }),
-            le.render(Ve, ve),
-            Gt.loading.classList.add("is-hidden"),
-            setTimeout(() => {
-              Gt.loading.hidden = !0;
-            }, 260),
-            (window.__SCENE_READY__ = !0),
+          o.position.set(1, 7, 4);
+          Ve.add(o);
+          or();
+          Kl(!1);
+          await 让出主线程();
+          const 电源模型 = await D0({ registerVisual: N0, interactiveMeshes: Yl });
+          $o = 电源模型.asset;
+          $powerLabel = 电源模型.powerLabelMaterial;
+          $powerKnob = 电源模型.powerKnob;
+          $i = new De();
+          $i.name = "controller_placement";
+          $i.add($o);
+          Ve.add($i);
+          $i.updateMatrixWorld(!0);
+          F0();
+          new ResizeObserver(() => or()).observe(Gt.host);
+          window.addEventListener("resize", or);
+          le.setAnimationLoop(() => {
+            const c = Math.min(Zc.getDelta(), 0.05);
+            (Un &&
+              !me &&
+              ($c
+                .copy(ve.position)
+                .sub(fe.target)
+                .applyAxisAngle(I0, c * 0.55),
+              ve.position.copy(fe.target).add($c),
+              ve.lookAt(fe.target)),
+              fe.update(),
+              jc(c),
+              le.render(Ve, ve));
+          });
+          await le.compileAsync(Ve, ve);
+          await 让出主线程();
+          le.render(Ve, ve);
+          Gt.loading.classList.add("is-hidden");
+          setTimeout(() => {
+            Gt.loading.hidden = !0;
+          }, 260);
+          window.__SCENE_READY__ = !0;
             (window.__seek = () => {
               ((Un = !1), jc(1), le.render(Ve, ve));
             }),
@@ -24683,7 +24713,7 @@ void main() {
                   Number.isFinite(f) ? { x: (f + p) / 2, y: (g + b) / 2, width: p - f, height: b - g } : null
                 );
               },
-            }));
+            });
           const l = new URLSearchParams(location.search).get("t");
           l !== null && window.__seek(Number(l));
         } catch (i) {
@@ -24698,7 +24728,9 @@ void main() {
         xs("left");
         xs("right");
       });
-      B0();
+      B0().then(() => {
+        window.parent.postMessage({ type: "Gamepad API.场景初始化结束" }, "*");
+      });
     </script>
 
     <style>
