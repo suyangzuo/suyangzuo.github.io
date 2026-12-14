@@ -33,6 +33,10 @@
         width: 100vw;
         height: 100vh;
       }
+      #ticksTop,
+      #ticksLeft {
+        user-select: none;
+      }
       #shapeHit {
         cursor: move;
       }
@@ -70,6 +74,26 @@
           inset 0 -14px #fff1,
           inset 14px 0 #fff1,
           inset -14px 0 #fff1;
+      }
+      #panelOrb {
+        position: fixed;
+        z-index: 40;
+        display: none;
+        width: 24px;
+        height: 24px;
+        cursor: pointer;
+        touch-action: none;
+        user-select: none;
+        opacity: 0.55;
+        filter: drop-shadow(0 3px 4px #0008);
+        transition: opacity 150ms ease;
+      }
+      #panelOrb:hover,
+      #panelOrb.is-dragging {
+        opacity: 1;
+      }
+      #panelOrb.is-dragging {
+        cursor: grabbing;
       }
       .row {
         margin-bottom: 14px;
@@ -596,6 +620,21 @@
       </g>
       <g id="ticksTop" pointer-events="none"></g>
       <g id="ticksLeft" pointer-events="none"></g>
+    </svg>
+
+    <svg id="panelOrb" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="button" aria-label="将面板移回视口">
+      <defs>
+        <radialGradient id="panelOrbBody" cx="30%" cy="24%" r="76%">
+          <stop offset="0" stop-color="#f5fdff" />
+          <stop offset="0.2" stop-color="#a9e7ff" />
+          <stop offset="0.55" stop-color="#4fc3f7" />
+          <stop offset="0.82" stop-color="#237a9b" />
+          <stop offset="1" stop-color="#12384b" />
+        </radialGradient>
+      </defs>
+      <circle cx="12" cy="12" r="11.3" fill="url(#panelOrbBody)" stroke="#c8f1ff" stroke-opacity="0.65" stroke-width="0.6" />
+      <ellipse cx="8.7" cy="7.2" rx="4.1" ry="2.5" fill="#fff" opacity="0.38" transform="rotate(-35 8.7 7.2)" />
+      <circle cx="7.4" cy="5.8" r="1.2" fill="#fff" opacity="0.85" />
     </svg>
 
     <div id="panel">
@@ -1506,6 +1545,115 @@
           e.clientX < contentLeft || e.clientX >= contentRight || e.clientY < contentTop || e.clientY >= contentBottom
         );
       }
+      const panelOrb = $("panelOrb");
+      const PANEL_ORB_RADIUS = 12;
+      const PANEL_ORB_VIEWPORT_MARGIN = 10;
+      let panelOrbDrag = null;
+      function isOutsideViewport(el) {
+        const rect = el.getBoundingClientRect();
+        return rect.right <= 0 || rect.bottom <= 0 || rect.left >= window.innerWidth || rect.top >= window.innerHeight;
+      }
+      function setPanelOrbPosition(x, y) {
+        const margin = PANEL_ORB_RADIUS + PANEL_ORB_VIEWPORT_MARGIN;
+        x = Math.max(margin, Math.min(window.innerWidth - margin, x));
+        y = Math.max(margin, Math.min(window.innerHeight - margin, y));
+        panelOrb.style.left = x - PANEL_ORB_RADIUS + "px";
+        panelOrb.style.top = y - PANEL_ORB_RADIUS + "px";
+      }
+      function hidePanelOrb() {
+        panelOrb.style.display = "none";
+      }
+      function updatePanelOrb() {
+        if (!isOutsideViewport($("panel"))) {
+          hidePanelOrb();
+          return;
+        }
+        if (panelOrbDrag) return;
+        const rect = $("panel").getBoundingClientRect();
+        const viewportCenter = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+        const panelCenter = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+        const dx = panelCenter.x - viewportCenter.x;
+        const dy = panelCenter.y - viewportCenter.y;
+        const margin = PANEL_ORB_RADIUS + PANEL_ORB_VIEWPORT_MARGIN;
+        let scale = Infinity;
+        if (dx > 0) scale = Math.min(scale, (window.innerWidth - margin - viewportCenter.x) / dx);
+        if (dx < 0) scale = Math.min(scale, (margin - viewportCenter.x) / dx);
+        if (dy > 0) scale = Math.min(scale, (window.innerHeight - margin - viewportCenter.y) / dy);
+        if (dy < 0) scale = Math.min(scale, (margin - viewportCenter.y) / dy);
+        if (!isFinite(scale)) return;
+        panelOrb.style.display = "block";
+        setPanelOrbPosition(viewportCenter.x + dx * scale, viewportCenter.y + dy * scale);
+      }
+      function returnPanelFromOrb() {
+        const panel = $("panel");
+        const orbRect = panelOrb.getBoundingClientRect();
+        const side = [
+          { name: "left", distance: orbRect.left },
+          { name: "top", distance: orbRect.top },
+          { name: "right", distance: window.innerWidth - orbRect.right },
+          { name: "bottom", distance: window.innerHeight - orbRect.bottom },
+        ].sort((a, b) => a.distance - b.distance)[0].name;
+        const rect = panel.getBoundingClientRect();
+        const maxLeft = Math.max(PANEL_VIEWPORT_MARGIN, window.innerWidth - rect.width - PANEL_VIEWPORT_MARGIN);
+        const maxTop = Math.max(PANEL_VIEWPORT_MARGIN, window.innerHeight - rect.height - PANEL_VIEWPORT_MARGIN);
+        const orbCenterX = orbRect.left + orbRect.width / 2;
+        const orbCenterY = orbRect.top + orbRect.height / 2;
+        const targetLeft = Math.max(PANEL_VIEWPORT_MARGIN, Math.min(maxLeft, orbCenterX - rect.width / 2));
+        const targetTop = Math.max(PANEL_VIEWPORT_MARGIN, Math.min(maxTop, orbCenterY - rect.height / 2));
+        let startLeft = targetLeft;
+        let startTop = targetTop;
+        if (side === "left") startLeft = -rect.width;
+        if (side === "right") startLeft = window.innerWidth;
+        if (side === "top") startTop = -rect.height;
+        if (side === "bottom") startTop = window.innerHeight;
+        panel.style.transition = "left 0s, top 0s, box-shadow 100ms ease";
+        panel.style.right = "auto";
+        panel.style.bottom = "auto";
+        panel.style.left = startLeft + "px";
+        panel.style.top = startTop + "px";
+        panel.getBoundingClientRect();
+        panelReturnToViewport(true, { left: targetLeft, top: targetTop });
+      }
+      panelOrb.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const rect = panelOrb.getBoundingClientRect();
+        panelOrbDrag = {
+          pointerId: e.pointerId,
+          offsetX: e.clientX - (rect.left + rect.width / 2),
+          offsetY: e.clientY - (rect.top + rect.height / 2),
+          startX: e.clientX,
+          startY: e.clientY,
+          moved: false,
+        };
+        panelOrb.classList.add("is-dragging");
+        panelOrb.setPointerCapture(e.pointerId);
+      });
+      panelOrb.addEventListener("pointermove", (e) => {
+        if (!panelOrbDrag || panelOrbDrag.pointerId !== e.pointerId) return;
+        e.stopPropagation();
+        if (Math.hypot(e.clientX - panelOrbDrag.startX, e.clientY - panelOrbDrag.startY) > 3) {
+          panelOrbDrag.moved = true;
+        }
+        setPanelOrbPosition(e.clientX - panelOrbDrag.offsetX, e.clientY - panelOrbDrag.offsetY);
+      });
+      panelOrb.addEventListener("pointerup", (e) => {
+        if (!panelOrbDrag || panelOrbDrag.pointerId !== e.pointerId) return;
+        e.stopPropagation();
+        const shouldReturnPanel = !panelOrbDrag.moved;
+        panelOrbDrag = null;
+        panelOrb.classList.remove("is-dragging");
+        if (shouldReturnPanel) {
+          returnPanelFromOrb();
+          hidePanelOrb();
+        }
+      });
+      panelOrb.addEventListener("pointercancel", () => {
+        panelOrbDrag = null;
+        panelOrb.classList.remove("is-dragging");
+      });
+
       function bindViewportDrag(el, dragArea = el) {
         let drag = null;
         let returnTimer = null;
@@ -1515,13 +1663,13 @@
           el.style.left = left + "px";
           el.style.top = top + "px";
         };
-        const returnToViewport = (animate = true) => {
+        const returnToViewport = (animate = true, target = null) => {
           clearTimeout(returnTimer);
           const rect = el.getBoundingClientRect();
           const maxLeft = Math.max(PANEL_VIEWPORT_MARGIN, window.innerWidth - rect.width - PANEL_VIEWPORT_MARGIN);
           const maxTop = Math.max(PANEL_VIEWPORT_MARGIN, window.innerHeight - rect.height - PANEL_VIEWPORT_MARGIN);
-          const left = Math.max(PANEL_VIEWPORT_MARGIN, Math.min(maxLeft, rect.left));
-          const top = Math.max(PANEL_VIEWPORT_MARGIN, Math.min(maxTop, rect.top));
+          const left = target ? target.left : Math.max(PANEL_VIEWPORT_MARGIN, Math.min(maxLeft, rect.left));
+          const top = target ? target.top : Math.max(PANEL_VIEWPORT_MARGIN, Math.min(maxTop, rect.top));
           if (rect.left === left && rect.top === top) return;
           el.style.transition = animate
             ? "left 250ms ease, top 250ms ease, box-shadow 100ms ease"
@@ -1536,7 +1684,9 @@
           if (!isPaddingPoint(e, dragArea) || e.pointerType !== "mouse" || e.button !== 0) return;
           e.preventDefault();
           clearTimeout(returnTimer);
+          if (el.id === "panel") hidePanelOrb();
           const rect = el.getBoundingClientRect();
+          if (el.id === "panel") el.style.width = rect.width + "px";
           el.style.transition = "left 0s, top 0s, box-shadow 100ms ease";
           setPosition(rect.left, rect.top);
           drag = {
@@ -1550,6 +1700,7 @@
         dragArea.addEventListener("pointermove", (e) => {
           if (drag && drag.pointerId === e.pointerId) {
             setPosition(e.clientX - drag.offsetX, e.clientY - drag.offsetY);
+            if (el.id === "panel") updatePanelOrb();
             return;
           }
           dragArea.classList.toggle("is-padding-drag-active", isPaddingPoint(e, dragArea));
@@ -1560,7 +1711,8 @@
         const finishDrag = (e) => {
           if (!drag || drag.pointerId !== e.pointerId) return;
           drag = null;
-          returnToViewport();
+          if (el.id === "panel") updatePanelOrb();
+          else returnToViewport();
           dragArea.classList.toggle(
             "is-padding-drag-active",
             e.type === "pointerup" && isPaddingPoint(e, dragArea),
@@ -1570,8 +1722,9 @@
         dragArea.addEventListener("pointercancel", finishDrag);
         return returnToViewport;
       }
+      const panelReturnToViewport = bindViewportDrag($("panel"));
       const panelReturnHandlers = [
-        bindViewportDrag($("panel")),
+        panelReturnToViewport,
         bindViewportDrag($("codeBox"), $("codeOut")),
       ];
 
@@ -1582,6 +1735,7 @@
           recalcGeo();
           render(true);
         }
+        hidePanelOrb();
         panelReturnHandlers.forEach((returnToViewport) => returnToViewport());
       });
 
