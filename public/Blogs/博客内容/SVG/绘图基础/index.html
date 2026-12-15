@@ -1,5 +1,5 @@
 <article class="专题简介">
-  <h1 class="简介标题"><span>基础图形</span><span class="原创">原创</span></h1>
+  <h1 class="简介标题"><span>绘图基础</span><span class="原创">原创</span></h1>
   <div class="简介信息">
     <section class="简介信息文本">
       <p class="作者">
@@ -68,7 +68,47 @@
 </article>
 <div class="专题正文区">
   <article class="正文分区">
-    <h2 class="分区标题 分区2级标题">基础图形</h2>
+    <h2 class="分区标题 分区2级标题">绘图样式</h2>
+
+    <h3 class="分区标题 分区3级标题">描边</h3>
+    <p class="分区普通文本">描边会沿着路径向两侧填充相同宽度的像素：</p>
+    <figure class="截图容器 绘图演示容器" style="width: 100%; aspect-ratio: 1.5; min-height: 440px" data-desc="描边">
+      <canvas id="cvs-描边" style="width: 100%; height: calc(100% - 42px); background-color: #0d1117"></canvas>
+      <pre class="画布SVG代码"><code id="代码-描边"></code></pre>
+    </figure>
+    <p class="分区普通文本">
+      选中<span class="行内专业名词">原始路径</span>，会发现描边的宽度是路径内侧和外侧各占一半。
+    </p>
+
+    <h3 class="分区标题 分区3级标题">填充</h3>
+    <p class="分区普通文本">填充会将路径以闭合形态进行填色：</p>
+    <figure class="截图容器 绘图演示容器" style="width: 100%; aspect-ratio: 1.5; min-height: 440px" data-desc="填充">
+      <canvas id="cvs-填充" style="width: 100%; height: calc(100% - 42px); background-color: #0d1117"></canvas>
+      <pre class="画布SVG代码"><code id="代码-填充"></code></pre>
+    </figure>
+    <p class="分区普通文本">即使路径未闭合，也会按照已闭合形态进行填充。</p>
+
+    <h3 class="分区标题 分区3级标题">线头</h3>
+    <p class="分区普通文本">线头指的是线的两端，有<span class="行内专业名词">3</span>种形态可选。</p>
+    <figure class="截图容器 绘图演示容器" style="width: 100%; aspect-ratio: 1.5; min-height: 440px" data-desc="线头">
+      <canvas id="cvs-线头" style="width: 100%; height: calc(100% - 42px); background-color: #0d1117"></canvas>
+      <pre class="画布SVG代码"><code id="代码-线头"></code></pre>
+    </figure>
+    <p class="分区普通文本">默认形态是<span class="行内专业名词">平头</span>，即<span class="行内代码">butt</span>。</p>
+
+    <h3 class="分区标题 分区3级标题">拐角</h3>
+    <p class="分区普通文本">拐角指的是两条线的连接处，有<span class="行内专业名词">3</span>种形态可选。</p>
+    <figure class="截图容器 绘图演示容器" style="width: 100%; aspect-ratio: 1.5; min-height: 440px" data-desc="拐角">
+      <canvas id="cvs-拐角" style="width: 100%; height: calc(100% - 42px); background-color: #0d1117"></canvas>
+      <pre class="画布SVG代码"><code id="代码-拐角"></code></pre>
+    </figure>
+    <p class="分区普通文本">
+      默认形态是<span class="行内专业名词">尖角</span>，即<span class="行内代码">miter</span>。
+    </p>
+  </article>
+
+  <article class="正文分区">
+    <h2 class="分区标题 分区2级标题">基本图形</h2>
 
     <h3 class="分区标题 分区3级标题">直线</h3>
     <figure class="截图容器" data-desc="绘制直线">

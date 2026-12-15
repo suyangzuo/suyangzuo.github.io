@@ -68,7 +68,7 @@
 </article>
 <div class="专题正文区">
   <article class="正文分区">
-    <h2 class="分区标题 分区2级标题">基础概念</h2>
+    <h2 class="分区标题 分区2级标题">空间映射</h2>
 
     <h3 class="分区标题 分区3级标题">将<span class="行内专业名词 等宽">SVG</span>想象成数码相机</h3>
     <p class="分区普通文本" style="padding: 10px 0">
@@ -107,7 +107,7 @@
       </ul>
     </section>
 
-    <h3 class="分区标题 分区3级标题"><span class="行内专业名词 等宽">preserveAspectRatio</span></h3>
+    <h3 class="分区标题 分区3级标题">维持宽高比</h3>
     <p class="分区普通文本">
       如果你足够细心，会发现<span class="行内代码">viewBox</span>内部的图像并非总是恰好完全匹配<span
         class="行内专业名词"
@@ -115,12 +115,15 @@
       >里的图像。有时二者内容一致；有时<span class="行内代码">viewBox</span>的内容比<span class="行内专业名词"
         >视口空间</span
       >多；有时<span class="行内代码">viewBox</span>的内容比<span class="行内专业名词">视口空间</span
-      >少。具体如何映射，取决于<span class="行内代码">preserveAspectRatio</span>属性。
+      >少。具体如何映射，取决于<span class="行内专业名词">维持宽高比</span>，也就是<span class="代码"
+        >preserveAspectRatio</span
+      >属性。
     </p>
     <p class="分区普通文本">
       只有在<span class="行内专业名词 等宽">视口空间</span>的宽高比和<span class="行内专业名词 等宽">viewBox</span
-      >的宽高比<span class="强调">不一致</span>时，<span class="行内代码">preserveAspectRatio</span
-      >才有意义。如果二者宽高比一致，则无论怎么设置<span class="行内代码">preserveAspectRatio</span
+      >的宽高比<span class="强调">不一致</span>时，维持宽高比才有意义。如果二者宽高比一致，则无论怎么设置<span
+        class="代码"
+        >preserveAspectRatio</span
       >，最终映射效果都不会变化。
     </p>
     <figure class="截图容器" data-desc="viewBox映射">
@@ -155,4 +158,6 @@
       </li>
     </ul>
   </article>
+
+  
 </div>

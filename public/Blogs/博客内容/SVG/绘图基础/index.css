@@ -1,0 +1,77 @@
+#cvs-描边,
+#cvs-填充,
+#cvs-线头,
+#cvs-拐角 {
+  display: block;
+  touch-action: none;
+  user-select: none;
+}
+
+.绘图演示容器 {
+  position: relative;
+}
+
+.绘图演示容器 > .code-toolbar,
+.绘图演示容器 > .画布SVG代码 {
+  position: absolute;
+  bottom: 57px;
+  left: 4px;
+  z-index: 2;
+  max-width: calc(100% - 24px);
+  pointer-events: none;
+}
+
+.绘图演示容器 .画布SVG代码 {
+  overflow: hidden;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  backdrop-filter: blur(10px);
+}
+
+.绘图演示容器 > .code-toolbar > .画布SVG代码,
+.绘图演示容器 > .画布SVG代码 {
+  background: transparent !important;
+}
+
+.绘图演示容器 .code-toolbar > .toolbar {
+  display: none;
+}
+
+.画布SVG代码 code {
+  font-size: 13px !important;
+  line-height: 1.5;
+  white-space: pre;
+  font-family: "JetBrains Mono", "Google Sans Code", Consolas, "MiSans", "Noto Sans SC", 微软雅黑, sans-serif;
+}
+
+.画布SVG代码 .token.tag {
+  color: #ff7b72;
+}
+
+.画布SVG代码 .token.attr-name {
+  color: #7ee787;
+}
+
+.画布SVG代码 .token.attr-value {
+  color: #79c0ff;
+}
+
+.画布SVG代码 .token.punctuation {
+  color: #8b949e;
+}
+
+.画布SVG代码 .token.comment {
+  color: #6e7681;
+}
+
+figure[data-desc*="绘制"] {
+  width: 100%;
+  height: 800px;
+}
+
+figure[data-desc*="绘制"] > iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
