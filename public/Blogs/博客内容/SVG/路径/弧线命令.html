@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SVG 路径曲线命令配置器</title>
+    <link rel="stylesheet" href="./index.css" />
     <style>
       :root {
         --bg: #121212;
@@ -573,18 +574,7 @@
         background: #3a3a3c;
         border-radius: 4px;
       }
-      .tok-tag {
-        color: #4fc3f7;
-      }
-      .tok-attr {
-        color: #c792ea;
-      }
-      .tok-str {
-        color: #c3e88d;
-      }
-      .tok-comment {
-        color: #7a7a7e;
-      }
+
     </style>
   </head>
   <body>
@@ -1293,7 +1283,29 @@
             if (comment) return '<span class="tok-comment">' + comment + "</span>";
             if (tag) return '<span class="tok-tag">' + tag + "</span>";
             if (close) return '<span class="tok-tag">' + close + "</span>";
-            return '<span class="tok-attr">' + attr + "</span>" + eq + '<span class="tok-str">' + val + "</span>";
+            const valuePattern = attr === "d" ? /[MmCcHhVvZzSsQqTtAaLl]|,|#|"/g : /#|"/g;
+            const highlightedValue = val.replace(valuePattern, (token) => {
+              const className =
+                token === ","
+                  ? "tok-path-comma"
+                  : token === "#"
+                    ? "tok-hash"
+                    : token === '"'
+                      ? "tok-quote"
+                      : "tok-path-command";
+              return '<span class="' + className + '">' + token + "</span>";
+            });
+            return (
+              '<span class="tok-attr">' +
+              attr +
+              "</span>" +
+              '<span class="tok-eq">' +
+              eq +
+              "</span>" +
+              '<span class="tok-str">' +
+              highlightedValue +
+              "</span>"
+            );
           },
         );
       }

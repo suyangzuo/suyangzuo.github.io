@@ -1,11 +1,31 @@
+const SVG属性值语法 = {
+  "path-hash": /#/,
+  "path-quote": /["]/,
+  punctuation: /["]/,
+};
+
+const SVG路径属性值语法 = {
+  "path-command": /[MmCcHhVvZzSsQqTtAaLl]/,
+  "path-comma": /,/,
+  ...SVG属性值语法,
+};
+
 const SVG属性行语法 = {
   comment: /<!--[\s\S]*?-->/,
   "attr-name": /\b[\w-]+(?==)/,
   "attr-value": {
     pattern: /"[^"]*"/,
-    inside: { punctuation: /["]/ },
+    inside: SVG属性值语法,
   },
-  punctuation: /=/,
+  "attr-equals": /=/,
+};
+
+const SVG路径属性行语法 = {
+  ...SVG属性行语法,
+  "attr-value": {
+    pattern: /"[^"]*"/,
+    inside: SVG路径属性值语法,
+  },
 };
 
 function 更新SVG代码(类型, 属性组) {
@@ -23,7 +43,7 @@ function 更新SVG代码(类型, 属性组) {
     .split("\n")
     .map((行) =>
       行.startsWith("  ")
-        ? Prism.highlight(行, SVG属性行语法, "svg属性")
+        ? Prism.highlight(行, /^\s*d\s*=/.test(行) ? SVG路径属性行语法 : SVG属性行语法, "svg属性")
         : Prism.highlight(行, Prism.languages.svg || Prism.languages.markup, "svg"),
     )
     .join("\n");
@@ -384,7 +404,7 @@ class 描边演示 {
     上下文.lineTo(this.画布宽度, 84.5);
     上下文.stroke();
 
-    上下文.font = "12px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+    上下文.font = "14px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
     上下文.textBaseline = "bottom";
     上下文.fillStyle = this.悬停目标 === "描边宽度" ? "#f0f6fc" : "#abb4be";
     上下文.textAlign = "left";
@@ -452,7 +472,7 @@ class 描边演示 {
     上下文.textBaseline = "bottom";
     上下文.textAlign = "left";
     上下文.fillStyle = this.悬停目标 === "颜色按钮" ? "#f0f6fc" : "#abb4be";
-    上下文.font = "12px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+    上下文.font = "14px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
     上下文.fillText("描边颜色", this.颜色按钮.x, 30);
     上下文.textAlign = "right";
     const 颜色文本 = this.描边颜色.toUpperCase();
@@ -613,10 +633,10 @@ class 填充演示 {
     if (this.坐标.length === 0) {
       const 可用高度 = this.画布高度 - 84;
       this.坐标 = [
-        [0.25, 0.24],
+        [0.4, 0.11],
         [0.72, 0.16],
         [0.78, 0.76],
-        [0.28, 0.68],
+        [0.28, 0.48],
       ].map(([x, y]) => ({ x: x * this.画布宽度, y: 84 + y * 可用高度 }));
     } else {
       const 水平比例 = this.画布宽度 / 旧宽度;
@@ -1019,7 +1039,7 @@ class 填充演示 {
     const 按钮 = this.颜色按钮[类型];
     const 悬停目标 = `${类型}颜色`;
     上下文.save();
-    上下文.font = "12px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+    上下文.font = "14px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
     上下文.textAlign = "center";
     上下文.textBaseline = "bottom";
     上下文.fillStyle = this.悬停目标 === 悬停目标 ? "#f0f6fc" : "#abb4be";
@@ -1047,7 +1067,7 @@ class 填充演示 {
     上下文.lineTo(this.画布宽度, 84.5);
     上下文.stroke();
 
-    上下文.font = "12px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+    上下文.font = "14px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
     上下文.textBaseline = "bottom";
     上下文.fillStyle = this.悬停目标 === "描边宽度" ? "#f0f6fc" : "#abb4be";
     上下文.textAlign = "left";
@@ -1550,7 +1570,7 @@ class 线头演示 {
   绘制颜色按钮() {
     const 上下文 = this.ctx;
     上下文.save();
-    上下文.font = "12px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+    上下文.font = "14px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
     上下文.textAlign = "center";
     上下文.textBaseline = "bottom";
     上下文.fillStyle = this.悬停目标 === "描边颜色" ? "#f0f6fc" : "#abb4be";
@@ -1577,7 +1597,7 @@ class 线头演示 {
     上下文.lineTo(this.画布宽度, 84.5);
     上下文.stroke();
 
-    上下文.font = "12px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+    上下文.font = "14px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
     上下文.textBaseline = "bottom";
     上下文.fillStyle = this.悬停目标 === "描边宽度" ? "#f0f6fc" : "#abb4be";
     上下文.textAlign = "left";
@@ -1624,7 +1644,7 @@ class 线头演示 {
     上下文.fillStyle = 滑块激活 ? "#ffffff" : "#c9d1d9";
     上下文.fill();
 
-    上下文.font = "12px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+    上下文.font = "14px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
     上下文.textAlign = "center";
     上下文.fillStyle = "#abb4be";
     上下文.fillText("线头", this.线头组.x + this.线头组.宽度 / 2, 30);
@@ -2126,7 +2146,7 @@ class 拐角演示 {
   绘制颜色按钮() {
     const 上下文 = this.ctx;
     上下文.save();
-    上下文.font = "12px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+    上下文.font = "14px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
     上下文.textAlign = "center";
     上下文.textBaseline = "bottom";
     上下文.fillStyle = this.悬停目标 === "描边颜色" ? "#f0f6fc" : "#abb4be";
@@ -2153,7 +2173,7 @@ class 拐角演示 {
     上下文.lineTo(this.画布宽度, 84.5);
     上下文.stroke();
 
-    上下文.font = "12px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+    上下文.font = "14px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
     上下文.textBaseline = "bottom";
     上下文.fillStyle = this.悬停目标 === "描边宽度" ? "#f0f6fc" : "#abb4be";
     上下文.textAlign = "left";
@@ -2200,7 +2220,7 @@ class 拐角演示 {
     上下文.fillStyle = 滑块激活 ? "#ffffff" : "#c9d1d9";
     上下文.fill();
 
-    上下文.font = "12px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+    上下文.font = "14px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
     上下文.textAlign = "center";
     上下文.fillStyle = "#abb4be";
     上下文.fillText("拐角", this.拐角组.x + this.拐角组.宽度 / 2, 30);
