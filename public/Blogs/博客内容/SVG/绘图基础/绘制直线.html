@@ -80,8 +80,8 @@
         position: fixed;
         z-index: 40;
         display: none;
-        width: 24px;
-        height: 24px;
+        width: 40px;
+        height: 40px;
         cursor: pointer;
         touch-action: none;
         user-select: none;
@@ -94,6 +94,29 @@
         opacity: 1;
       }
       #panelOrb.is-dragging {
+        cursor: grabbing;
+      }
+      #codeBoxOrb {
+        position: fixed;
+        z-index: 40;
+        display: none;
+        width: 40px;
+        height: 40px;
+        cursor: pointer;
+        touch-action: none;
+        user-select: none;
+        opacity: 0.55;
+        filter: brightness(0.8) drop-shadow(0 3px 4px #0008);
+        transition:
+          opacity 150ms ease,
+          filter 150ms ease;
+      }
+      #codeBoxOrb:hover,
+      #codeBoxOrb.is-dragging {
+        opacity: 1;
+        filter: brightness(1.2) drop-shadow(0 3px 4px #0008);
+      }
+      #codeBoxOrb.is-dragging {
         cursor: grabbing;
       }
       .row {
@@ -613,18 +636,11 @@
     </svg>
 
     <svg id="panelOrb" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="button" aria-label="将面板移回视口">
-      <defs>
-        <radialGradient id="panelOrbBody" cx="30%" cy="24%" r="76%">
-          <stop offset="0" stop-color="#f5fdff" />
-          <stop offset="0.2" stop-color="#a9e7ff" />
-          <stop offset="0.55" stop-color="#4fc3f7" />
-          <stop offset="0.82" stop-color="#237a9b" />
-          <stop offset="1" stop-color="#12384b" />
-        </radialGradient>
-      </defs>
-      <circle cx="12" cy="12" r="11.3" fill="url(#panelOrbBody)" stroke="#c8f1ff" stroke-opacity="0.65" stroke-width="0.6" />
-      <ellipse cx="8.7" cy="7.2" rx="4.1" ry="2.5" fill="#fff" opacity="0.38" transform="rotate(-35 8.7 7.2)" />
-      <circle cx="7.4" cy="5.8" r="1.2" fill="#fff" opacity="0.85" />
+      <image href="../Images/配置.svg" width="24" height="24" />
+    </svg>
+
+    <svg id="codeBoxOrb" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" role="button" aria-label="将代码面板移回视口">
+      <image href="../Images/代码.svg" width="52" height="52" />
     </svg>
 
     <div id="panel">
@@ -1164,7 +1180,7 @@
             if (comment) return '<span class="tok-comment">' + comment + "</span>";
             if (tag) return '<span class="tok-tag">' + tag + "</span>";
             if (close) return '<span class="tok-tag">' + close + "</span>";
-            const valuePattern = attr === "d" ? /[MmCcHhVvZzSsQqTtAaLl]|,|#|"/g : /#|"/g;
+            const valuePattern = attr === "d" ? /[MmCcHhVvZzSsQqTtAaLl]|,|#|"/g : /,|#|"/g;
             const highlightedValue = val.replace(valuePattern, (token) => {
               const className =
                 token === ","
@@ -1558,7 +1574,7 @@
         );
       }
       const panelOrb = $("panelOrb");
-      const PANEL_ORB_RADIUS = 12;
+      const PANEL_ORB_RADIUS = 20;
       const PANEL_ORB_VIEWPORT_MARGIN = 10;
       let panelOrbDrag = null;
       function isOutsideViewport(el) {
@@ -1666,6 +1682,112 @@
         panelOrb.classList.remove("is-dragging");
       });
 
+      const codeBoxOrb = $("codeBoxOrb");
+      const CODE_BOX_ORB_RADIUS = 20;
+      const CODE_BOX_ORB_VIEWPORT_MARGIN = 10;
+      let codeBoxOrbDrag = null;
+      function setCodeBoxOrbPosition(x, y) {
+        const margin = CODE_BOX_ORB_RADIUS + CODE_BOX_ORB_VIEWPORT_MARGIN;
+        x = Math.max(margin, Math.min(window.innerWidth - margin, x));
+        y = Math.max(margin, Math.min(window.innerHeight - margin, y));
+        codeBoxOrb.style.left = x - CODE_BOX_ORB_RADIUS + "px";
+        codeBoxOrb.style.top = y - CODE_BOX_ORB_RADIUS + "px";
+      }
+      function hideCodeBoxOrb() {
+        codeBoxOrb.style.display = "none";
+      }
+      function updateCodeBoxOrb() {
+        const codeBox = $("codeBox");
+        if (!isOutsideViewport(codeBox)) {
+          hideCodeBoxOrb();
+          return;
+        }
+        if (codeBoxOrbDrag) return;
+        const rect = codeBox.getBoundingClientRect();
+        const viewportCenter = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+        const codeBoxCenter = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+        const dx = codeBoxCenter.x - viewportCenter.x;
+        const dy = codeBoxCenter.y - viewportCenter.y;
+        const margin = CODE_BOX_ORB_RADIUS + CODE_BOX_ORB_VIEWPORT_MARGIN;
+        let scale = Infinity;
+        if (dx > 0) scale = Math.min(scale, (window.innerWidth - margin - viewportCenter.x) / dx);
+        if (dx < 0) scale = Math.min(scale, (margin - viewportCenter.x) / dx);
+        if (dy > 0) scale = Math.min(scale, (window.innerHeight - margin - viewportCenter.y) / dy);
+        if (dy < 0) scale = Math.min(scale, (margin - viewportCenter.y) / dy);
+        if (!isFinite(scale)) return;
+        codeBoxOrb.style.display = "block";
+        setCodeBoxOrbPosition(viewportCenter.x + dx * scale, viewportCenter.y + dy * scale);
+      }
+      function returnCodeBoxFromOrb() {
+        const codeBox = $("codeBox");
+        const orbRect = codeBoxOrb.getBoundingClientRect();
+        const side = [
+          { name: "left", distance: orbRect.left },
+          { name: "top", distance: orbRect.top },
+          { name: "right", distance: window.innerWidth - orbRect.right },
+          { name: "bottom", distance: window.innerHeight - orbRect.bottom },
+        ].sort((a, b) => a.distance - b.distance)[0].name;
+        const rect = codeBox.getBoundingClientRect();
+        const maxLeft = Math.max(PANEL_VIEWPORT_MARGIN, window.innerWidth - rect.width - PANEL_VIEWPORT_MARGIN);
+        const maxTop = Math.max(PANEL_VIEWPORT_MARGIN, window.innerHeight - rect.height - PANEL_VIEWPORT_MARGIN);
+        const orbCenterX = orbRect.left + orbRect.width / 2;
+        const orbCenterY = orbRect.top + orbRect.height / 2;
+        const targetLeft = Math.max(PANEL_VIEWPORT_MARGIN, Math.min(maxLeft, orbCenterX - rect.width / 2));
+        const targetTop = Math.max(PANEL_VIEWPORT_MARGIN, Math.min(maxTop, orbCenterY - rect.height / 2));
+        let startLeft = targetLeft;
+        let startTop = targetTop;
+        if (side === "left") startLeft = -rect.width;
+        if (side === "right") startLeft = window.innerWidth;
+        if (side === "top") startTop = -rect.height;
+        if (side === "bottom") startTop = window.innerHeight;
+        codeBox.style.transition = "left 0s, top 0s, box-shadow 100ms ease";
+        codeBox.style.right = "auto";
+        codeBox.style.bottom = "auto";
+        codeBox.style.left = startLeft + "px";
+        codeBox.style.top = startTop + "px";
+        codeBox.getBoundingClientRect();
+        codeBoxReturnToViewport(true, { left: targetLeft, top: targetTop });
+      }
+      codeBoxOrb.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const rect = codeBoxOrb.getBoundingClientRect();
+        codeBoxOrbDrag = {
+          pointerId: e.pointerId,
+          offsetX: e.clientX - (rect.left + rect.width / 2),
+          offsetY: e.clientY - (rect.top + rect.height / 2),
+          startX: e.clientX,
+          startY: e.clientY,
+          moved: false,
+        };
+        codeBoxOrb.classList.add("is-dragging");
+        codeBoxOrb.setPointerCapture(e.pointerId);
+      });
+      codeBoxOrb.addEventListener("pointermove", (e) => {
+        if (!codeBoxOrbDrag || codeBoxOrbDrag.pointerId !== e.pointerId) return;
+        e.stopPropagation();
+        if (Math.hypot(e.clientX - codeBoxOrbDrag.startX, e.clientY - codeBoxOrbDrag.startY) > 3) {
+          codeBoxOrbDrag.moved = true;
+        }
+        setCodeBoxOrbPosition(e.clientX - codeBoxOrbDrag.offsetX, e.clientY - codeBoxOrbDrag.offsetY);
+      });
+      codeBoxOrb.addEventListener("pointerup", (e) => {
+        if (!codeBoxOrbDrag || codeBoxOrbDrag.pointerId !== e.pointerId) return;
+        e.stopPropagation();
+        const shouldReturnCodeBox = !codeBoxOrbDrag.moved;
+        codeBoxOrbDrag = null;
+        codeBoxOrb.classList.remove("is-dragging");
+        if (shouldReturnCodeBox) {
+          returnCodeBoxFromOrb();
+          hideCodeBoxOrb();
+        }
+      });
+      codeBoxOrb.addEventListener("pointercancel", () => {
+        codeBoxOrbDrag = null;
+        codeBoxOrb.classList.remove("is-dragging");
+      });
+
       function bindViewportDrag(el, dragArea = el) {
         let drag = null;
         let returnTimer = null;
@@ -1697,6 +1819,7 @@
           e.preventDefault();
           clearTimeout(returnTimer);
           if (el.id === "panel") hidePanelOrb();
+          else hideCodeBoxOrb();
           const rect = el.getBoundingClientRect();
           if (el.id === "panel") el.style.width = rect.width + "px";
           el.style.transition = "left 0s, top 0s, box-shadow 100ms ease";
@@ -1713,6 +1836,7 @@
           if (drag && drag.pointerId === e.pointerId) {
             setPosition(e.clientX - drag.offsetX, e.clientY - drag.offsetY);
             if (el.id === "panel") updatePanelOrb();
+            else updateCodeBoxOrb();
             return;
           }
           dragArea.classList.toggle("is-padding-drag-active", isPaddingPoint(e, dragArea));
@@ -1724,7 +1848,7 @@
           if (!drag || drag.pointerId !== e.pointerId) return;
           drag = null;
           if (el.id === "panel") updatePanelOrb();
-          else returnToViewport();
+          else updateCodeBoxOrb();
           dragArea.classList.toggle(
             "is-padding-drag-active",
             e.type === "pointerup" && isPaddingPoint(e, dragArea),
@@ -1735,10 +1859,8 @@
         return returnToViewport;
       }
       const panelReturnToViewport = bindViewportDrag($("panel"));
-      const panelReturnHandlers = [
-        panelReturnToViewport,
-        bindViewportDrag($("codeBox"), $("codeOut")),
-      ];
+      const codeBoxReturnToViewport = bindViewportDrag($("codeBox"), $("codeOut"));
+      const panelReturnHandlers = [panelReturnToViewport, codeBoxReturnToViewport];
 
       window.addEventListener("resize", () => {
         drawTicks();
@@ -1748,6 +1870,7 @@
           render(true);
         }
         hidePanelOrb();
+        hideCodeBoxOrb();
         panelReturnHandlers.forEach((returnToViewport) => returnToViewport());
       });
 

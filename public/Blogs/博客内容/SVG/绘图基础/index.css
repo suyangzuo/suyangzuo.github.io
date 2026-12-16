@@ -62,11 +62,11 @@
 }
 
 .画布SVG代码 .token.path-comma {
-  color: gray;
+  color: #8c8c8c;
 }
 
 .画布SVG代码 .token.path-hash {
-  color: lightskyblue;
+  color: #15ac15;
 }
 
 .画布SVG代码 .token.path-quote {
@@ -106,11 +106,11 @@
 }
 
 .tok-path-comma {
-  color: gray;
+  color: #8c8c8c;
 }
 
 .tok-hash {
-  color: lightskyblue;
+  color: #15ac15;
 }
 
 .tok-quote {
