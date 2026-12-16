@@ -28,6 +28,29 @@ const SVG路径属性行语法 = {
   },
 };
 
+function 标记SVG代码数字(代码元素) {
+  const 遍历器 = document.createTreeWalker(代码元素, NodeFilter.SHOW_TEXT);
+  const 文本节点组 = [];
+  while (遍历器.nextNode()) {
+    if (/\d/.test(遍历器.currentNode.nodeValue)) 文本节点组.push(遍历器.currentNode);
+  }
+  文本节点组.forEach((文本节点) => {
+    const 片段 = document.createDocumentFragment();
+    文本节点.nodeValue.split(/(\d+)/).forEach((文本) => {
+      if (!文本) return;
+      if (/^\d+$/.test(文本)) {
+        const 数字元素 = document.createElement("span");
+        数字元素.className = "code-number";
+        数字元素.textContent = 文本;
+        片段.append(数字元素);
+      } else {
+        片段.append(文本);
+      }
+    });
+    文本节点.replaceWith(片段);
+  });
+}
+
 function 更新SVG代码(类型, 属性组) {
   const 代码元素 = document.getElementById(`代码-${类型}`);
   if (!代码元素) return;
@@ -47,6 +70,7 @@ function 更新SVG代码(类型, 属性组) {
         : Prism.highlight(行, Prism.languages.svg || Prism.languages.markup, "svg"),
     )
     .join("\n");
+  标记SVG代码数字(代码元素);
 }
 
 class 描边演示 {

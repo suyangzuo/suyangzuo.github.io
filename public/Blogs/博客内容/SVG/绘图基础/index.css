@@ -45,6 +45,19 @@
   font-family: "JetBrains Mono", "Google Sans Code", Consolas, "MiSans", "Noto Sans SC", 微软雅黑, sans-serif;
 }
 
+#codeBox {
+  font-family: "JetBrains Mono", "Google Sans Code", Consolas, "MiSans", "Noto Sans SC", 微软雅黑, sans-serif;
+}
+
+#codeBox code {
+  font-family: inherit;
+}
+
+.画布SVG代码 .code-number,
+#codeBox .code-number {
+  font-family: "Google Sans Code", Consolas, "JetBrains Mono", "MiSans", "Noto Sans SC", 微软雅黑, sans-serif;
+}
+
 .画布SVG代码 .token.tag {
   color: #ff7b72;
 }

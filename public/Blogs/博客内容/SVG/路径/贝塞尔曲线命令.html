@@ -1381,8 +1381,31 @@
         lines.push("  />", "</svg>");
         return lines.join("\n");
       }
+      function wrapCodeNumbers(root) {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        const textNodes = [];
+        while (walker.nextNode()) {
+          if (/\d/.test(walker.currentNode.nodeValue)) textNodes.push(walker.currentNode);
+        }
+        textNodes.forEach((textNode) => {
+          const fragment = document.createDocumentFragment();
+          textNode.nodeValue.split(/(\d+)/).forEach((text) => {
+            if (!text) return;
+            if (/^\d+$/.test(text)) {
+              const number = document.createElement("span");
+              number.className = "code-number";
+              number.textContent = text;
+              fragment.append(number);
+            } else {
+              fragment.append(text);
+            }
+          });
+          textNode.replaceWith(fragment);
+        });
+      }
       function updateCode() {
         codeOut.innerHTML = highlight(escapeHtml(buildSVGCode()));
+        wrapCodeNumbers(codeOut);
       }
       function copyCode(text) {
         const done = () => {

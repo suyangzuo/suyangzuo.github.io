@@ -8,6 +8,29 @@ SVG路径语法.tag.inside["attr-value"].inside = {
   ...SVG属性值语法,
 };
 
+function 标记SVG代码数字(代码元素) {
+  const 遍历器 = document.createTreeWalker(代码元素, NodeFilter.SHOW_TEXT);
+  const 文本节点组 = [];
+  while (遍历器.nextNode()) {
+    if (/\d/.test(遍历器.currentNode.nodeValue)) 文本节点组.push(遍历器.currentNode);
+  }
+  文本节点组.forEach((文本节点) => {
+    const 片段 = document.createDocumentFragment();
+    文本节点.nodeValue.split(/(\d+)/).forEach((文本) => {
+      if (!文本) return;
+      if (/^\d+$/.test(文本)) {
+        const 数字元素 = document.createElement("span");
+        数字元素.className = "code-number";
+        数字元素.textContent = 文本;
+        片段.append(数字元素);
+      } else {
+        片段.append(文本);
+      }
+    });
+    文本节点.replaceWith(片段);
+  });
+}
+
 class 原点演示 {
   constructor() {
     this.canvas = document.getElementById("cvs-原点");
@@ -650,6 +673,7 @@ class 坐标演示 {
     if (代码元素.textContent === 代码文本 && 代码元素.querySelector(".token.path-command")) return;
     const 高亮代码 = () => {
       代码元素.innerHTML = Prism.highlight(代码文本, SVG路径语法, "svg");
+      标记SVG代码数字(代码元素);
     };
     高亮代码();
     cancelAnimationFrame(this.高亮帧);

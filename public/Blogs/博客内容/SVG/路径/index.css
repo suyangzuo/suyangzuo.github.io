@@ -36,11 +36,24 @@
   display: none;
 }
 
+.画布SVG代码 code,
+#codeBox {
+  font-family: "JetBrains Mono", "Google Sans Code", Consolas, "MiSans", "Noto Sans SC", 微软雅黑, sans-serif;
+}
+
 .画布SVG代码 code {
   font-size: 14px !important;
   line-height: 1.5;
   white-space: pre;
-  font-family: "JetBrains Mono", "Google Sans Code", Consolas, "MiSans", "Noto Sans SC", 微软雅黑, sans-serif;
+}
+
+#codeBox code {
+  font-family: inherit;
+}
+
+.画布SVG代码 .code-number,
+#codeBox .code-number {
+  font-family: "Google Sans Code", Consolas, "JetBrains Mono", "MiSans", "Noto Sans SC", 微软雅黑, sans-serif;
 }
 
 .画布SVG代码 .token.tag {
