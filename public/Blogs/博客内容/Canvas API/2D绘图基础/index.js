@@ -274,6 +274,14 @@ class 弧线演示 {
     this.拖拽坐标索引 = -1;
     this.悬停滑块索引 = -1;
     this.拖拽滑块索引 = -1;
+    this.显示辅助圆 = false;
+    this.悬停辅助圆按钮 = false;
+    this.辅助圆按钮 = {
+      宽度: 72,
+      高度: 34,
+      右边距: 16,
+      下边距: 16,
+    };
     this.滑块 = [40, 40, 40].map((数值, 索引) => ({
       x: 16,
       y: 32 + 索引 * 59,
@@ -301,6 +309,8 @@ class 弧线演示 {
     this.canvas.width = this.画布宽度 * this.dpr;
     this.canvas.height = this.画布高度 * this.dpr;
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    this.辅助圆按钮.x = this.画布宽度 - this.辅助圆按钮.宽度 - this.辅助圆按钮.右边距;
+    this.辅助圆按钮.y = this.画布高度 - this.辅助圆按钮.高度 - this.辅助圆按钮.下边距;
 
     if (this.坐标.length === 0) {
       const 位置比例 = [
@@ -362,6 +372,11 @@ class 弧线演示 {
     );
   }
 
+  是否在辅助圆按钮内(x, y) {
+    const 按钮 = this.辅助圆按钮;
+    return x >= 按钮.x && x <= 按钮.x + 按钮.宽度 && y >= 按钮.y && y <= 按钮.y + 按钮.高度;
+  }
+
   获取thumb中心x(滑块) {
     const 比例 = (滑块.数值 - 滑块.最小值) / (滑块.最大值 - 滑块.最小值);
     return 滑块.x + 滑块.thumb宽度 / 2 + 比例 * (滑块.宽度 - 滑块.thumb宽度);
@@ -376,6 +391,18 @@ class 弧线演示 {
 
   处理指针按下(事件) {
     const { x, y } = this.获取指针位置(事件);
+
+    if (this.是否在辅助圆按钮内(x, y)) {
+      事件.preventDefault();
+      this.显示辅助圆 = !this.显示辅助圆;
+      this.悬停辅助圆按钮 = true;
+      this.悬停滑块索引 = -1;
+      this.悬停坐标索引 = -1;
+      this.canvas.style.cursor = "pointer";
+      this.绘制();
+      return;
+    }
+
     const 滑块索引 = this.获取滑块索引(x, y);
     const 坐标索引 = 滑块索引 === -1 ? this.获取坐标索引(x, y) : -1;
 
@@ -416,9 +443,12 @@ class 弧线演示 {
       return;
     }
 
-    this.悬停滑块索引 = this.获取滑块索引(x, y);
-    this.悬停坐标索引 = this.悬停滑块索引 === -1 ? this.获取坐标索引(x, y) : -1;
-    if (this.悬停滑块索引 !== -1) {
+    this.悬停辅助圆按钮 = this.是否在辅助圆按钮内(x, y);
+    this.悬停滑块索引 = this.悬停辅助圆按钮 ? -1 : this.获取滑块索引(x, y);
+    this.悬停坐标索引 = this.悬停滑块索引 === -1 && !this.悬停辅助圆按钮 ? this.获取坐标索引(x, y) : -1;
+    if (this.悬停辅助圆按钮) {
+      this.canvas.style.cursor = "pointer";
+    } else if (this.悬停滑块索引 !== -1) {
       this.canvas.style.cursor = "ew-resize";
     } else if (this.悬停坐标索引 !== -1) {
       this.canvas.style.cursor = "pointer";
@@ -435,9 +465,12 @@ class 弧线演示 {
     }
     this.拖拽滑块索引 = -1;
     this.拖拽坐标索引 = -1;
-    this.悬停滑块索引 = this.获取滑块索引(x, y);
-    this.悬停坐标索引 = this.悬停滑块索引 === -1 ? this.获取坐标索引(x, y) : -1;
-    if (this.悬停滑块索引 !== -1) {
+    this.悬停辅助圆按钮 = this.是否在辅助圆按钮内(x, y);
+    this.悬停滑块索引 = this.悬停辅助圆按钮 ? -1 : this.获取滑块索引(x, y);
+    this.悬停坐标索引 = this.悬停滑块索引 === -1 && !this.悬停辅助圆按钮 ? this.获取坐标索引(x, y) : -1;
+    if (this.悬停辅助圆按钮) {
+      this.canvas.style.cursor = "pointer";
+    } else if (this.悬停滑块索引 !== -1) {
       this.canvas.style.cursor = "ew-resize";
     } else {
       this.canvas.style.cursor = this.悬停坐标索引 === -1 ? "default" : "pointer";
@@ -450,6 +483,7 @@ class 弧线演示 {
     this.拖拽坐标索引 = -1;
     this.悬停滑块索引 = -1;
     this.悬停坐标索引 = -1;
+    this.悬停辅助圆按钮 = false;
     this.canvas.style.cursor = 'url("/Images/Common/鼠标-默认.cur"), auto';
     this.绘制();
   }
@@ -458,6 +492,7 @@ class 弧线演示 {
     if (this.拖拽滑块索引 === -1 && this.拖拽坐标索引 === -1) {
       this.悬停滑块索引 = -1;
       this.悬停坐标索引 = -1;
+      this.悬停辅助圆按钮 = false;
       this.canvas.style.cursor = 'url("/Images/Common/鼠标-默认.cur"), auto';
       this.绘制();
     }
@@ -524,13 +559,14 @@ class 弧线演示 {
     if (this.悬停坐标索引 !== -1 || this.悬停滑块索引 !== -1) {
       this.绘制折线();
     }
-    if (this.悬停滑块索引 !== -1) {
+    if (this.显示辅助圆 && this.悬停滑块索引 !== -1) {
       this.绘制圆弧辅助线(this.悬停滑块索引);
     }
     this.绘制圆弧();
     this.绘制坐标();
     this.绘制滑块区域();
     this.绘制代码();
+    this.绘制辅助圆按钮();
   }
 
   绘制折线() {
@@ -646,6 +682,27 @@ class 弧线演示 {
     上下文.restore();
   }
 
+  绘制辅助圆按钮() {
+    const 上下文 = this.ctx;
+    const 按钮 = this.辅助圆按钮;
+
+    上下文.save();
+    上下文.beginPath();
+    上下文.roundRect(按钮.x, 按钮.y, 按钮.宽度, 按钮.高度, 6);
+    上下文.fillStyle = this.显示辅助圆 ? "#3b6ba6" : this.悬停辅助圆按钮 ? "#30363d" : "#21262d";
+    上下文.fill();
+    上下文.strokeStyle = this.显示辅助圆 ? "#79c0ff" : this.悬停辅助圆按钮 ? "#8b949e" : "#484f58";
+    上下文.lineWidth = 1;
+    上下文.stroke();
+
+    上下文.font = "13px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+    上下文.textAlign = "center";
+    上下文.textBaseline = "middle";
+    上下文.fillStyle = this.显示辅助圆 ? "#ffffff" : this.悬停辅助圆按钮 ? "#ccc" : "#aaa";
+    上下文.fillText("辅助圆", 按钮.x + 按钮.宽度 / 2, 按钮.y + 按钮.高度 / 2 + 2);
+    上下文.restore();
+  }
+
   绘制坐标() {
     const 上下文 = this.ctx;
     this.坐标.forEach((点, 索引) => {
@@ -750,12 +807,18 @@ class 弧线演示 {
 new 弧线演示();
 
 const canvas_矩形说明 = document.getElementById("canvas-矩形说明");
+const canvasWidthIndicator = document.querySelector(".canvas-width");
+const canvasHeightIndicator = document.querySelector(".canvas-height");
 const widthNum = document.querySelector(".canvas-width .num");
 const heightNum = document.querySelector(".canvas-height .num");
 if (widthNum) widthNum.textContent = canvas_矩形说明.offsetWidth;
 if (heightNum) heightNum.textContent = canvas_矩形说明.offsetHeight;
+canvasWidthIndicator.style.left = `${canvas_矩形说明.offsetLeft + canvas_矩形说明.offsetWidth / 2}px`;
+canvasHeightIndicator.style.left = `${canvas_矩形说明.offsetLeft + 5}px`;
 const rectXIndicator = document.querySelector(".rect-x-indicator");
 const rectYIndicator = document.querySelector(".rect-y-indicator");
+const rectXIndicatorNum = rectXIndicator.querySelector(".num");
+const rectYIndicatorNum = rectYIndicator.querySelector(".num");
 const dpr_1 = window.devicePixelRatio || 1;
 canvas_矩形说明.width = canvas_矩形说明.offsetWidth * dpr_1;
 canvas_矩形说明.height = canvas_矩形说明.offsetHeight * dpr_1;
@@ -765,13 +828,18 @@ ctx_1.scale(dpr_1, dpr_1);
 
 const canvas_矩形说明_W = canvas_矩形说明.offsetWidth;
 const canvas_矩形说明_H = canvas_矩形说明.offsetHeight;
-const RECT_W = 150;
-const RECT_H = 100;
+let rectWidth = 150;
+let rectHeight = 100;
+const RECT_EDGE_TOLERANCE = 5;
+const RECT_MIN_WIDTH = 100;
+const RECT_MIN_HEIGHT = 50;
 
-let rectX = Math.random() * (canvas_矩形说明_W - RECT_W);
-let rectY = Math.random() * (canvas_矩形说明_H - RECT_H);
-let vx = (((Math.random() - 0.5) * 4) / 3) * 2;
-let vy = (((Math.random() - 0.5) * 4) / 3) * 2;
+let rectX = (canvas_矩形说明_W - rectWidth) / 2;
+let rectY = (canvas_矩形说明_H - rectHeight) / 2;
+let rectDragMode = null;
+let rectHoverInteraction = null;
+const rectDragOffset = { x: 0, y: 0 };
+const rectResizeAnchor = { x: 0, y: 0 };
 
 function drawDashedLine(x1, y1, x2, y2) {
   ctx_1.save();
@@ -794,8 +862,17 @@ function draw() {
   // 绘制矩形
   ctx_1.save();
   ctx_1.fillStyle = "#365";
-  ctx_1.fillRect(rectX, rectY, RECT_W, RECT_H);
+  ctx_1.fillRect(rectX, rectY, rectWidth, rectHeight);
   ctx_1.restore();
+
+  const activeInteraction = rectDragMode || rectHoverInteraction;
+  if (activeInteraction && activeInteraction !== "move") {
+    ctx_1.save();
+    ctx_1.strokeStyle = "white";
+    ctx_1.lineWidth = 1;
+    ctx_1.strokeRect(rectX, rectY, rectWidth, rectHeight);
+    ctx_1.restore();
+  }
 
   // 在矩形内部靠下方、水平居中绘制"我是矩形"
   ctx_1.save();
@@ -803,7 +880,7 @@ function draw() {
   ctx_1.fillStyle = "#ffa";
   ctx_1.textAlign = "center";
   ctx_1.textBaseline = "bottom";
-  ctx_1.fillText("我是矩形", rectX + RECT_W / 2, rectY + RECT_H - 5);
+  ctx_1.fillText("我是矩形", rectX + rectWidth / 2, rectY + rectHeight - 5);
   ctx_1.restore();
 
   // 在矩形内部绘制宽度和高度数字
@@ -813,55 +890,183 @@ function draw() {
   ctx_1.textAlign = "center";
   ctx_1.textBaseline = "top";
   // 宽度数字，顶部居中，距离顶部5px
-  ctx_1.fillText(RECT_W, rectX + RECT_W / 2, rectY + 5);
+  ctx_1.fillText(Math.round(rectWidth), rectX + rectWidth / 2, rectY + 5);
   // 高度数字，左侧居中，距离左边5px
   ctx_1.textAlign = "left";
   ctx_1.textBaseline = "middle";
-  ctx_1.fillText(RECT_H, rectX + 5, rectY + RECT_H / 2);
+  ctx_1.fillText(Math.round(rectHeight), rectX + 5, rectY + rectHeight / 2);
   ctx_1.restore();
 
   // 更新外部坐标指示器
   if (rectXIndicator) {
     rectXIndicator.style.left = `${rectX + canvas_矩形说明.offsetLeft}px`;
     rectXIndicator.style.top = `${canvas_矩形说明.offsetTop - 10}px`;
-    rectXIndicator.textContent = Math.round(rectX);
+    rectXIndicatorNum.textContent = Math.round(rectX);
   }
   if (rectYIndicator) {
     rectYIndicator.style.left = `${canvas_矩形说明.offsetLeft - 10}px`;
     rectYIndicator.style.top = `${rectY + canvas_矩形说明.offsetTop}px`;
-    rectYIndicator.textContent = Math.round(rectY);
+    rectYIndicatorNum.textContent = Math.round(rectY);
   }
 }
 
-function update() {
-  rectX += vx;
-  rectY += vy;
-  // 碰到边界反弹
-  if (rectX < 0) {
-    rectX = 0;
-    vx = -vx;
+function getRectMousePosition(event) {
+  const bounds = canvas_矩形说明.getBoundingClientRect();
+  return {
+    x: ((event.clientX - bounds.left) * canvas_矩形说明_W) / bounds.width,
+    y: ((event.clientY - bounds.top) * canvas_矩形说明_H) / bounds.height,
+  };
+}
+
+function isPointInRect(x, y) {
+  return x >= rectX && x <= rectX + rectWidth && y >= rectY && y <= rectY + rectHeight;
+}
+
+function getRectInteraction(x, y) {
+  const nearLeft = Math.abs(x - rectX) <= RECT_EDGE_TOLERANCE;
+  const nearRight = Math.abs(x - rectX - rectWidth) <= RECT_EDGE_TOLERANCE;
+  const nearTop = Math.abs(y - rectY) <= RECT_EDGE_TOLERANCE;
+  const nearBottom = Math.abs(y - rectY - rectHeight) <= RECT_EDGE_TOLERANCE;
+  if (nearLeft && nearTop) return "nw";
+  if (nearRight && nearTop) return "ne";
+  if (nearLeft && nearBottom) return "sw";
+  if (nearRight && nearBottom) return "se";
+
+  const withinHorizontal = x >= rectX - RECT_EDGE_TOLERANCE && x <= rectX + rectWidth + RECT_EDGE_TOLERANCE;
+  const withinVertical = y >= rectY - RECT_EDGE_TOLERANCE && y <= rectY + rectHeight + RECT_EDGE_TOLERANCE;
+  if (nearTop && withinHorizontal) return "n";
+  if (nearBottom && withinHorizontal) return "s";
+  if (nearLeft && withinVertical) return "w";
+  if (nearRight && withinVertical) return "e";
+  if (isPointInRect(x, y)) return "move";
+  return null;
+}
+
+function getRectCursor(interaction, dragging = false) {
+  if (interaction === "move") return dragging ? "grabbing" : "grab";
+  if (interaction === "n" || interaction === "s") return "ns-resize";
+  if (interaction === "e" || interaction === "w") return "ew-resize";
+  if (interaction === "nw" || interaction === "se") return "nwse-resize";
+  if (interaction === "ne" || interaction === "sw") return "nesw-resize";
+  return 'url("/Images/Common/鼠标-默认.cur"), auto';
+}
+
+function resizeRect(x, y) {
+  const edgeX = x - rectDragOffset.x;
+  const edgeY = y - rectDragOffset.y;
+  if (["w", "nw", "sw"].includes(rectDragMode)) {
+    rectX = Math.max(0, Math.min(edgeX, rectResizeAnchor.x - RECT_MIN_WIDTH));
+    rectWidth = rectResizeAnchor.x - rectX;
   }
-  if (rectY < 0) {
-    rectY = 0;
-    vy = -vy;
+  if (["e", "ne", "se"].includes(rectDragMode)) {
+    const right = Math.max(rectResizeAnchor.x + RECT_MIN_WIDTH, Math.min(edgeX, canvas_矩形说明_W));
+    rectWidth = right - rectResizeAnchor.x;
   }
-  if (rectX > canvas_矩形说明_W - RECT_W) {
-    rectX = canvas_矩形说明_W - RECT_W;
-    vx = -vx;
+  if (["n", "nw", "ne"].includes(rectDragMode)) {
+    rectY = Math.max(0, Math.min(edgeY, rectResizeAnchor.y - RECT_MIN_HEIGHT));
+    rectHeight = rectResizeAnchor.y - rectY;
   }
-  if (rectY > canvas_矩形说明_H - RECT_H) {
-    rectY = canvas_矩形说明_H - RECT_H;
-    vy = -vy;
+  if (["s", "sw", "se"].includes(rectDragMode)) {
+    const bottom = Math.max(rectResizeAnchor.y + RECT_MIN_HEIGHT, Math.min(edgeY, canvas_矩形说明_H));
+    rectHeight = bottom - rectResizeAnchor.y;
   }
 }
 
-function animate() {
-  update();
+canvas_矩形说明.addEventListener("pointerdown", (event) => {
+  const { x, y } = getRectMousePosition(event);
+  const interaction = getRectInteraction(x, y);
+  if (!interaction) return;
+
+  event.preventDefault();
+  rectDragMode = interaction;
+  if (interaction === "move") {
+    rectDragOffset.x = x - rectX;
+    rectDragOffset.y = y - rectY;
+  } else {
+    const centerX = rectX + rectWidth / 2;
+    const centerY = rectY + rectHeight / 2;
+    const right = rectX + rectWidth;
+    const bottom = rectY + rectHeight;
+    const anchors = {
+      n: { x: centerX, y: bottom },
+      e: { x: rectX, y: centerY },
+      s: { x: centerX, y: rectY },
+      w: { x: right, y: centerY },
+      nw: { x: right, y: bottom },
+      ne: { x: rectX, y: bottom },
+      sw: { x: right, y: rectY },
+      se: { x: rectX, y: rectY },
+    };
+    const interactionPoints = {
+      n: { x: centerX, y: rectY },
+      e: { x: right, y: centerY },
+      s: { x: centerX, y: bottom },
+      w: { x: rectX, y: centerY },
+      nw: { x: rectX, y: rectY },
+      ne: { x: right, y: rectY },
+      sw: { x: rectX, y: bottom },
+      se: { x: right, y: bottom },
+    };
+    Object.assign(rectResizeAnchor, anchors[interaction]);
+    rectDragOffset.x = x - interactionPoints[interaction].x;
+    rectDragOffset.y = y - interactionPoints[interaction].y;
+  }
+  rectHoverInteraction = interaction;
+  canvas_矩形说明.setPointerCapture(event.pointerId);
+  canvas_矩形说明.style.cursor = getRectCursor(interaction, true);
   draw();
-  requestAnimationFrame(animate);
-}
+});
 
-animate();
+canvas_矩形说明.addEventListener("pointermove", (event) => {
+  const { x, y } = getRectMousePosition(event);
+  if (!rectDragMode) {
+    const interaction = getRectInteraction(x, y);
+    canvas_矩形说明.style.cursor = getRectCursor(interaction);
+    if (interaction !== rectHoverInteraction) {
+      rectHoverInteraction = interaction;
+      draw();
+    }
+    return;
+  }
+
+  if (rectDragMode === "move") {
+    rectX = Math.max(0, Math.min(x - rectDragOffset.x, canvas_矩形说明_W - rectWidth));
+    rectY = Math.max(0, Math.min(y - rectDragOffset.y, canvas_矩形说明_H - rectHeight));
+  } else {
+    resizeRect(x, y);
+  }
+  draw();
+});
+
+canvas_矩形说明.addEventListener("pointerup", (event) => {
+  if (!rectDragMode) return;
+
+  const { x, y } = getRectMousePosition(event);
+  rectDragMode = null;
+  rectHoverInteraction = getRectInteraction(x, y);
+  if (canvas_矩形说明.hasPointerCapture(event.pointerId)) {
+    canvas_矩形说明.releasePointerCapture(event.pointerId);
+  }
+  canvas_矩形说明.style.cursor = getRectCursor(rectHoverInteraction);
+  draw();
+});
+
+canvas_矩形说明.addEventListener("pointercancel", () => {
+  rectDragMode = null;
+  rectHoverInteraction = null;
+  canvas_矩形说明.style.cursor = 'url("/Images/Common/鼠标-默认.cur"), auto';
+  draw();
+});
+
+canvas_矩形说明.addEventListener("pointerleave", () => {
+  if (!rectDragMode) {
+    rectHoverInteraction = null;
+    canvas_矩形说明.style.cursor = 'url("/Images/Common/鼠标-默认.cur"), auto';
+    draw();
+  }
+});
+
+draw();
 
 class RectCanvasDemo {
   constructor(canvasId) {
@@ -1194,35 +1399,298 @@ class RoundRectDemo {
 
     this.rectWidth = 300;
     this.rectHeight = 200;
-    this.radii = [20, 40, 80];
+    this.radii = [20, 40, 80, 40];
+    this.sliders = [];
+    this.hoverSliderIndex = -1;
+    this.dragSliderIndex = -1;
+    this.canvas.style.touchAction = "none";
 
     this.initCanvas();
+    this.bindEvents();
     this.draw();
   }
 
   initCanvas() {
+    this.dpr = window.devicePixelRatio || 1;
     this.canvas.width = this.canvas.offsetWidth * this.dpr;
     this.canvas.height = this.canvas.offsetHeight * this.dpr;
-    this.ctx.setTransform(1, 0, 0, 1, 0, 0);
-    this.ctx.scale(this.dpr, this.dpr);
+    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    this.updateLayout();
+  }
+
+  updateLayout() {
+    const canvasWidth = this.canvas.offsetWidth;
+    const canvasHeight = this.canvas.offsetHeight;
+    this.rectWidth = Math.min(300, Math.max(120, canvasWidth - 304));
+    this.rectHeight = Math.min(200, Math.max(70, canvasHeight - 206));
+    this.rectX = (canvasWidth - this.rectWidth) / 2;
+    this.rectY = (canvasHeight - this.rectHeight) / 2;
+
+    const right = this.rectX + this.rectWidth;
+    const bottom = this.rectY + this.rectHeight;
+    const leftLabelX = this.rectX - 20;
+    const rightLabelX = right + 20;
+    this.radiusLabelPositions = [
+      { x: leftLabelX, y: this.rectY - 15 },
+      { x: rightLabelX, y: this.rectY - 15 },
+      { x: rightLabelX, y: bottom + 15 },
+      { x: leftLabelX, y: bottom + 15 },
+    ];
+
+    const sideSpace = Math.min(this.rectX, canvasWidth - right);
+    const sliderWidth = Math.max(64, Math.min(150, sideSpace - 72));
+    const leftX = leftLabelX - sliderWidth / 2;
+    const rightX = rightLabelX - sliderWidth / 2;
+    const topY = this.rectY - 54;
+    const bottomY = bottom + 27;
+    const common = { width: sliderWidth, height: 24, thumbWidth: 8, min: 0, max: 100 };
+
+    this.sliders = [
+      { ...common, x: leftX, y: topY, titleOnLeft: true },
+      { ...common, x: rightX, y: topY, titleOnLeft: false },
+      { ...common, x: rightX, y: bottomY, titleOnLeft: false },
+      { ...common, x: leftX, y: bottomY, titleOnLeft: true },
+    ];
+  }
+
+  bindEvents() {
+    this.canvas.addEventListener("pointerdown", (event) => this.handlePointerDown(event));
+    this.canvas.addEventListener("pointermove", (event) => this.handlePointerMove(event));
+    this.canvas.addEventListener("pointerup", (event) => this.handlePointerUp(event));
+    this.canvas.addEventListener("pointercancel", () => this.handlePointerCancel());
+    this.canvas.addEventListener("pointerleave", () => this.handlePointerLeave());
+    window.addEventListener("resize", () => {
+      this.initCanvas();
+      this.draw();
+    });
+  }
+
+  getPointerPosition(event) {
+    const bounds = this.canvas.getBoundingClientRect();
+    return {
+      x: ((event.clientX - bounds.left) * this.canvas.offsetWidth) / bounds.width,
+      y: ((event.clientY - bounds.top) * this.canvas.offsetHeight) / bounds.height,
+    };
+  }
+
+  getSliderIndex(x, y) {
+    return this.sliders.findIndex(
+      (slider) => x >= slider.x && x <= slider.x + slider.width && y >= slider.y && y <= slider.y + slider.height,
+    );
+  }
+
+  getThumbCenterX(index) {
+    const slider = this.sliders[index];
+    const ratio = this.radii[index] / slider.max;
+    return slider.x + slider.thumbWidth / 2 + ratio * (slider.width - slider.thumbWidth);
+  }
+
+  updateSliderValue(index, x) {
+    const slider = this.sliders[index];
+    const movableWidth = slider.width - slider.thumbWidth;
+    const relativeX = Math.max(0, Math.min(movableWidth, x - slider.x - slider.thumbWidth / 2));
+    this.radii[index] = Math.round((relativeX / movableWidth) * slider.max);
+  }
+
+  handlePointerDown(event) {
+    const { x, y } = this.getPointerPosition(event);
+    const sliderIndex = this.getSliderIndex(x, y);
+    if (sliderIndex === -1) {
+      return;
+    }
+
+    event.preventDefault();
+    this.canvas.setPointerCapture(event.pointerId);
+    this.hoverSliderIndex = sliderIndex;
+    this.dragSliderIndex = sliderIndex;
+    this.canvas.style.cursor = "ew-resize";
+    this.updateSliderValue(sliderIndex, x);
+    this.draw();
+  }
+
+  handlePointerMove(event) {
+    const { x, y } = this.getPointerPosition(event);
+    if (this.dragSliderIndex !== -1) {
+      this.updateSliderValue(this.dragSliderIndex, x);
+      this.draw();
+      return;
+    }
+
+    this.hoverSliderIndex = this.getSliderIndex(x, y);
+    this.canvas.style.cursor =
+      this.hoverSliderIndex === -1 ? 'url("/Images/Common/鼠标-默认.cur"), auto' : "ew-resize";
+    this.draw();
+  }
+
+  handlePointerUp(event) {
+    if (this.canvas.hasPointerCapture(event.pointerId)) {
+      this.canvas.releasePointerCapture(event.pointerId);
+    }
+    const { x, y } = this.getPointerPosition(event);
+    this.dragSliderIndex = -1;
+    this.hoverSliderIndex = this.getSliderIndex(x, y);
+    this.canvas.style.cursor = this.hoverSliderIndex === -1 ? "default" : "ew-resize";
+    this.draw();
+  }
+
+  handlePointerCancel() {
+    this.dragSliderIndex = -1;
+    this.hoverSliderIndex = -1;
+    this.canvas.style.cursor = 'url("/Images/Common/鼠标-默认.cur"), auto';
+    this.draw();
+  }
+
+  handlePointerLeave() {
+    if (this.dragSliderIndex === -1) {
+      this.hoverSliderIndex = -1;
+      this.canvas.style.cursor = 'url("/Images/Common/鼠标-默认.cur"), auto';
+      this.draw();
+    }
   }
 
   draw() {
-    const rectX = (this.canvas.offsetWidth - this.rectWidth) / 2;
-    const rectY = (this.canvas.offsetHeight - this.rectHeight) / 2;
+    this.updateLayout();
+    this.ctx.clearRect(0, 0, this.canvas.offsetWidth, this.canvas.offsetHeight);
+    this.drawRect();
+    this.drawRadiusLabels();
+    this.drawSliders();
+    this.drawCodePreview();
+  }
 
-    this.ctx.roundRect(rectX, rectY, this.rectWidth, this.rectHeight, this.radii);
+  drawRect() {
+    this.ctx.save();
+    this.ctx.beginPath();
+    this.ctx.roundRect(this.rectX, this.rectY, this.rectWidth, this.rectHeight, this.radii);
     this.ctx.fillStyle = "darkgreen";
     this.ctx.strokeStyle = "gold";
     this.ctx.fill();
     this.ctx.stroke();
+    this.ctx.restore();
+  }
 
+  drawRadiusLabels() {
+    this.ctx.save();
     this.ctx.font = "16px 'Google Sans Code', monospace";
-    this.ctx.fillStyle = "#ccc";
-    this.ctx.fillText("20", rectX - 30, rectY - 15);
-    this.ctx.fillText("40", rectX + this.rectWidth + 10, rectY - 15);
-    this.ctx.fillText("80", rectX + this.rectWidth + 10, rectY + this.rectHeight + 15);
-    this.ctx.fillText("40", rectX - 30, rectY + this.rectHeight + 15);
+    this.ctx.textAlign = "center";
+    this.ctx.textBaseline = "middle";
+    this.radii.forEach((radius, index) => {
+      const position = this.radiusLabelPositions[index];
+      this.ctx.fillStyle = index === this.hoverSliderIndex || index === this.dragSliderIndex ? "#ffd166" : "#ccc";
+      this.ctx.fillText(`${radius}`, position.x, position.y);
+    });
+    this.ctx.restore();
+  }
+
+  drawSliders() {
+    this.ctx.save();
+    this.ctx.font = "12px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+    this.ctx.textBaseline = "middle";
+
+    this.sliders.forEach((slider, index) => {
+      const active = index === this.hoverSliderIndex || index === this.dragSliderIndex;
+      const thumbCenterX = this.getThumbCenterX(index);
+      const titleX = slider.titleOnLeft ? slider.x - 8 : slider.x + slider.width + 8;
+      this.ctx.textAlign = slider.titleOnLeft ? "right" : "left";
+      this.ctx.fillStyle = active ? "#f0f6fc" : "#abb4be";
+      this.ctx.fillText("圆角半径", titleX, slider.y + slider.height / 2);
+
+      this.ctx.beginPath();
+      this.ctx.roundRect(slider.x, slider.y, slider.width, slider.height, slider.height / 2);
+      this.ctx.fillStyle = "#30363d";
+      this.ctx.fill();
+
+      const progressWidth = (this.radii[index] / slider.max) * slider.width;
+      if (progressWidth > 0) {
+        this.ctx.save();
+        this.ctx.beginPath();
+        this.ctx.rect(slider.x, slider.y, progressWidth, slider.height);
+        this.ctx.clip();
+        this.ctx.globalAlpha = 0.65;
+        this.ctx.fillStyle = "#59a0df";
+        this.ctx.beginPath();
+        this.ctx.roundRect(slider.x, slider.y, slider.width, slider.height, slider.height / 2);
+        this.ctx.fill();
+        this.ctx.restore();
+      }
+
+      this.ctx.beginPath();
+      this.ctx.roundRect(
+        thumbCenterX - slider.thumbWidth / 2,
+        slider.y,
+        slider.thumbWidth,
+        slider.height,
+        2,
+      );
+      this.ctx.fillStyle = active ? "#ffffff" : "#c9d1d9";
+      this.ctx.fill();
+    });
+    this.ctx.restore();
+  }
+
+  getSimplifiedRadii() {
+    const [topLeft, topRight, bottomRight, bottomLeft] = this.radii;
+    if (topLeft === topRight && topRight === bottomRight && bottomRight === bottomLeft) {
+      return [topLeft];
+    }
+    if (topLeft === bottomRight && topRight === bottomLeft) {
+      return [topLeft, topRight];
+    }
+    if (topRight === bottomLeft) {
+      return [topLeft, topRight, bottomRight];
+    }
+    return this.radii;
+  }
+
+  drawCodePreview() {
+    const colors = {
+      normalText: "#e6edf3",
+      functionName: "#79c0ff",
+      bracket: "#7ee787",
+      punctuationGray: "#8b949e",
+      semicolon: "silver",
+      number: "#ffd166",
+    };
+    const x = Math.round(this.rectX);
+    const y = Math.round(this.rectY);
+    const tokens = [
+      { text: "ctx", color: colors.normalText },
+      { text: ".", color: colors.punctuationGray },
+      { text: "roundRect", color: colors.functionName },
+      { text: "(", color: colors.bracket },
+      { text: `${x}`, color: colors.number },
+      { text: ",", color: colors.punctuationGray },
+      { text: ` ${y}`, color: colors.number },
+      { text: ",", color: colors.punctuationGray },
+      { text: ` ${this.rectWidth}`, color: colors.number },
+      { text: ",", color: colors.punctuationGray },
+      { text: ` ${this.rectHeight}`, color: colors.number },
+      { text: ",", color: colors.punctuationGray },
+      { text: " [", color: colors.bracket },
+    ];
+    this.getSimplifiedRadii().forEach((radius, index) => {
+      if (index > 0) {
+        tokens.push({ text: ", ", color: colors.punctuationGray });
+      }
+      tokens.push({ text: `${radius}`, color: colors.number });
+    });
+    tokens.push(
+      { text: "]", color: colors.bracket },
+      { text: ")", color: colors.bracket },
+      { text: ";", color: colors.semicolon },
+    );
+
+    this.ctx.save();
+    this.ctx.font = "14px 'Google Sans Code', 'Consolas', monospace";
+    this.ctx.textAlign = "left";
+    this.ctx.textBaseline = "middle";
+    let currentX = 16;
+    const lineY = this.canvas.offsetHeight - 16 - 24 / 2;
+    tokens.forEach((token) => {
+      this.ctx.fillStyle = token.color;
+      this.ctx.fillText(token.text, currentX, lineY);
+      currentX += this.ctx.measureText(token.text).width;
+    });
+    this.ctx.restore();
   }
 }
 
@@ -1271,6 +1739,9 @@ class CircleDemo {
         centerFill: "black",
         centerStroke: "white",
         coordText: "white",
+        coordColon: "#8b949e",
+        coordNumber: "#ffd166",
+        coordComma: "#79c0ff",
         sliderTrack: "#333",
         sliderProgress: "#4CAF50",
         sliderTrackBorder: "#666",
@@ -1285,6 +1756,7 @@ class CircleDemo {
         operator: "lightseagreen",
         semicolon: "silver",
         number: "#ffd166",
+        decimalPoint: "#b0924e",
       },
     };
 
@@ -1605,7 +2077,7 @@ class CircleDemo {
     const [intPart, decimalPart] = angleText.split(".");
     return [
       { text: `${prefix}${intPart}`, color: colors.number },
-      { text: ".", color: colors.punctuationGray },
+      { text: ".", color: colors.decimalPoint },
       { text: decimalPart, color: colors.number },
     ];
   }
@@ -1670,14 +2142,21 @@ class CircleDemo {
     this.ctx.stroke();
 
     this.ctx.font = this.config.label.font;
-    this.ctx.textAlign = "center";
+    this.ctx.textAlign = "left";
     this.ctx.textBaseline = "middle";
-    this.ctx.fillStyle = colors.coordText;
-    this.ctx.fillText(
-      `坐标：(${Math.round(this.circle.centerX)}, ${Math.round(this.circle.centerY)})`,
-      this.circle.centerX,
-      this.circle.centerY - this.circle.radius - this.config.label.offsetY,
+    const tokens = [
+      { text: "圆心坐标", color: colors.coordText },
+      { text: "：", color: colors.coordColon },
+      { text: `${Math.round(this.circle.centerX)}`, color: colors.coordNumber },
+      { text: ",", color: colors.coordComma },
+      { text: ` ${Math.round(this.circle.centerY)}`, color: colors.coordNumber, gapBefore: -2 },
+    ];
+    const textWidth = tokens.reduce(
+      (width, token) => width + (token.gapBefore || 0) + this.ctx.measureText(token.text).width,
+      0,
     );
+    const labelY = this.circle.centerY - this.circle.radius - this.config.label.offsetY;
+    this.drawTokenLine(this.circle.centerX - textWidth / 2, labelY, tokens);
   }
 
   drawArcCodePreview() {
@@ -1736,19 +2215,63 @@ class EllipseCanvas {
     this.canvas = document.getElementById(canvasId);
     this.ctx = this.canvas.getContext("2d");
     this.dpr = window.devicePixelRatio || 1;
-    this.rotationAngle = 0; // 默认旋转角度为0
 
-    // 滑块相关属性
+    this.config = {
+      ellipse: {
+        centerX: 375,
+        centerY: 200,
+        radiusX: 150,
+        radiusY: 75,
+        minRadius: 20,
+      },
+      interaction: {
+        circumferenceTolerance: 10,
+        axisAngleTolerance: Math.PI / 8,
+      },
+      code: {
+        leftPadding: 16,
+        bottomPadding: 16,
+        lineHeight: 24,
+        font: "14px 'Google Sans Code', 'Consolas', monospace",
+      },
+      label: {
+        font: "16px 'Google Sans Code', 'Consolas', sans-serif",
+        offsetY: 25,
+      },
+      colors: {
+        ellipseFill: "darkgreen",
+        ellipseStroke: "gold",
+        centerFill: "black",
+        centerStroke: "white",
+        coordText: "white",
+        coordColon: "#8b949e",
+        coordNumber: "#ffd166",
+        coordComma: "#79c0ff",
+        normalText: "#e6edf3",
+        functionName: "#79c0ff",
+        bracket: "#7ee787",
+        punctuationGray: "#8b949e",
+        operator: "lightseagreen",
+        semicolon: "silver",
+        number: "#ffd166",
+        decimalPoint: "#b0924e",
+      },
+    };
+
+    this.ellipse = { ...this.config.ellipse };
+    this.rotationAngle = 0;
+    this.dragMode = null;
+    this.dragOffset = { x: 0, y: 0 };
     this.slider = {
       x: 0,
-      y: 0,
+      y: 40,
       width: 150,
       height: 8,
       thumbRadius: 10,
       isDragging: false,
       minValue: 0,
       maxValue: 2 * Math.PI,
-      value: 0, // 默认值为0
+      value: 0,
     };
 
     this.init();
@@ -1757,118 +2280,419 @@ class EllipseCanvas {
   }
 
   init() {
+    this.dpr = window.devicePixelRatio || 1;
     this.canvas.width = this.canvas.offsetWidth * this.dpr;
     this.canvas.height = this.canvas.offsetHeight * this.dpr;
+    this.ctx.setTransform(1, 0, 0, 1, 0, 0);
     this.ctx.scale(this.dpr, this.dpr);
-
-    // 设置滑块位置（右上角）
     this.slider.x = this.canvas.offsetWidth - this.slider.width - 20;
-    this.slider.y = 40;
   }
 
   setupEventListeners() {
     this.canvas.addEventListener("mousedown", (e) => this.handleMouseDown(e));
     this.canvas.addEventListener("mousemove", (e) => this.handleMouseMove(e));
     this.canvas.addEventListener("mouseup", () => this.handleMouseUp());
-    this.canvas.addEventListener("mouseleave", () => this.handleMouseUp());
+    this.canvas.addEventListener("mouseleave", () => this.handleMouseLeave());
+    window.addEventListener("mouseup", () => this.handleMouseUp());
+    window.addEventListener("resize", () => {
+      this.init();
+      this.keepEllipseInsideCanvas();
+      this.draw();
+    });
+  }
+
+  getMousePosition(e) {
+    const rect = this.canvas.getBoundingClientRect();
+    return {
+      x: ((e.clientX - rect.left) * this.canvas.offsetWidth) / rect.width,
+      y: ((e.clientY - rect.top) * this.canvas.offsetHeight) / rect.height,
+    };
+  }
+
+  clamp(value, min, max) {
+    return Math.max(min, Math.min(max, value));
+  }
+
+  getLocalPosition(x, y) {
+    const dx = x - this.ellipse.centerX;
+    const dy = y - this.ellipse.centerY;
+    const cos = Math.cos(this.rotationAngle);
+    const sin = Math.sin(this.rotationAngle);
+    return {
+      x: dx * cos + dy * sin,
+      y: -dx * sin + dy * cos,
+    };
+  }
+
+  getEllipseExtents() {
+    const { radiusX, radiusY } = this.ellipse;
+    const cos = Math.cos(this.rotationAngle);
+    const sin = Math.sin(this.rotationAngle);
+    return {
+      x: Math.hypot(radiusX * cos, radiusY * sin),
+      y: Math.hypot(radiusX * sin, radiusY * cos),
+    };
+  }
+
+  keepEllipseInsideCanvas() {
+    const extents = this.getEllipseExtents();
+    const width = this.canvas.offsetWidth;
+    const height = this.canvas.offsetHeight;
+    this.ellipse.centerX =
+      width >= extents.x * 2 ? this.clamp(this.ellipse.centerX, extents.x, width - extents.x) : width / 2;
+    this.ellipse.centerY =
+      height >= extents.y * 2 ? this.clamp(this.ellipse.centerY, extents.y, height - extents.y) : height / 2;
+  }
+
+  getSliderThumbX() {
+    return this.slider.x + (this.slider.value / this.slider.maxValue) * this.slider.width;
+  }
+
+  getSliderAtPosition(x, y) {
+    const distance = Math.hypot(x - this.getSliderThumbX(), y - (this.slider.y + this.slider.height / 2));
+    return distance <= this.slider.thumbRadius;
+  }
+
+  getHitMode(x, y) {
+    const { radiusX, radiusY } = this.ellipse;
+    const local = this.getLocalPosition(x, y);
+    const normalizedDistance = Math.hypot(local.x / radiusX, local.y / radiusY);
+    const circumferenceTolerance = this.config.interaction.circumferenceTolerance / Math.min(radiusX, radiusY);
+
+    if (Math.abs(normalizedDistance - 1) <= circumferenceTolerance) {
+      const angle = Math.abs(Math.atan2(local.y, local.x));
+      const horizontalAngle = Math.min(angle, Math.PI - angle);
+      const verticalAngle = Math.abs(Math.PI / 2 - angle);
+      const tolerance = this.config.interaction.axisAngleTolerance;
+
+      if (horizontalAngle <= tolerance) {
+        return "radiusX";
+      }
+      if (verticalAngle <= tolerance) {
+        return "radiusY";
+      }
+    }
+
+    return normalizedDistance <= 1 ? "move" : null;
+  }
+
+  getResizeCursor(mode) {
+    const angle = this.rotationAngle + (mode === "radiusY" ? Math.PI / 2 : 0);
+    const normalized = ((angle % Math.PI) + Math.PI) % Math.PI;
+    if (normalized < Math.PI / 8 || normalized >= (7 * Math.PI) / 8) {
+      return "ew-resize";
+    }
+    if (normalized < (3 * Math.PI) / 8) {
+      return "nwse-resize";
+    }
+    if (normalized < (5 * Math.PI) / 8) {
+      return "ns-resize";
+    }
+    return "nesw-resize";
+  }
+
+  getMaxRadius(mode) {
+    const { centerX, centerY, radiusX, radiusY } = this.ellipse;
+    const horizontalLimit = Math.min(centerX, this.canvas.offsetWidth - centerX);
+    const verticalLimit = Math.min(centerY, this.canvas.offsetHeight - centerY);
+    const cos = Math.abs(Math.cos(this.rotationAngle));
+    const sin = Math.abs(Math.sin(this.rotationAngle));
+    let maxRadius = Infinity;
+
+    if (mode === "radiusX") {
+      if (cos > 0.0001) {
+        const remaining = horizontalLimit ** 2 - (radiusY * sin) ** 2;
+        maxRadius = Math.min(maxRadius, Math.sqrt(Math.max(0, remaining)) / cos);
+      }
+      if (sin > 0.0001) {
+        const remaining = verticalLimit ** 2 - (radiusY * cos) ** 2;
+        maxRadius = Math.min(maxRadius, Math.sqrt(Math.max(0, remaining)) / sin);
+      }
+    } else {
+      if (sin > 0.0001) {
+        const remaining = horizontalLimit ** 2 - (radiusX * cos) ** 2;
+        maxRadius = Math.min(maxRadius, Math.sqrt(Math.max(0, remaining)) / sin);
+      }
+      if (cos > 0.0001) {
+        const remaining = verticalLimit ** 2 - (radiusX * sin) ** 2;
+        maxRadius = Math.min(maxRadius, Math.sqrt(Math.max(0, remaining)) / cos);
+      }
+    }
+
+    return maxRadius;
   }
 
   handleMouseDown(e) {
-    const rect = this.canvas.getBoundingClientRect();
-    const x = (e.clientX - rect.left) * (this.canvas.offsetWidth / rect.width);
-    const y = (e.clientY - rect.top) * (this.canvas.offsetHeight / rect.height);
+    const { x, y } = this.getMousePosition(e);
 
-    const thumbX = this.slider.x + (this.slider.value / this.slider.maxValue) * this.slider.width;
-    const thumbY = this.slider.y + this.slider.height / 2;
-
-    const distance = Math.sqrt((x - thumbX) ** 2 + (y - thumbY) ** 2);
-
-    if (distance <= this.slider.thumbRadius) {
+    if (this.getSliderAtPosition(x, y)) {
       this.slider.isDragging = true;
+      this.dragMode = "slider";
+      this.canvas.style.cursor = "ew-resize";
+      return;
+    }
+
+    const hitMode = this.getHitMode(x, y);
+    if (!hitMode) {
+      return;
+    }
+
+    this.dragMode = hitMode;
+    if (hitMode === "move") {
+      this.dragOffset.x = x - this.ellipse.centerX;
+      this.dragOffset.y = y - this.ellipse.centerY;
+      this.canvas.style.cursor = "move";
+    } else {
+      const local = this.getLocalPosition(x, y);
+      const value = hitMode === "radiusX" ? local.x : local.y;
+      this.resizeOffset = this.ellipse[hitMode] - Math.abs(value);
+      this.canvas.style.cursor = this.getResizeCursor(hitMode);
     }
   }
 
   handleMouseMove(e) {
-    if (!this.slider.isDragging) return;
+    const { x, y } = this.getMousePosition(e);
 
-    const rect = this.canvas.getBoundingClientRect();
-    const x = (e.clientX - rect.left) * (this.canvas.offsetWidth / rect.width);
+    if (this.dragMode === "slider") {
+      const relativeX = this.clamp(x - this.slider.x, 0, this.slider.width);
+      this.slider.value = (relativeX / this.slider.width) * this.slider.maxValue;
+      this.rotationAngle = this.slider.value;
+      this.keepEllipseInsideCanvas();
+      this.draw();
+      return;
+    }
 
-    // 计算滑块值
-    const relativeX = Math.max(0, Math.min(this.slider.width, x - this.slider.x));
-    this.slider.value = (relativeX / this.slider.width) * this.slider.maxValue;
-    this.rotationAngle = this.slider.value;
+    if (this.dragMode === "move") {
+      const extents = this.getEllipseExtents();
+      this.ellipse.centerX = this.clamp(
+        x - this.dragOffset.x,
+        extents.x,
+        this.canvas.offsetWidth - extents.x,
+      );
+      this.ellipse.centerY = this.clamp(
+        y - this.dragOffset.y,
+        extents.y,
+        this.canvas.offsetHeight - extents.y,
+      );
+      this.draw();
+      return;
+    }
 
-    this.draw();
+    if (this.dragMode === "radiusX" || this.dragMode === "radiusY") {
+      const local = this.getLocalPosition(x, y);
+      const value = this.dragMode === "radiusX" ? local.x : local.y;
+      const maxRadius = this.getMaxRadius(this.dragMode);
+      this.ellipse[this.dragMode] = this.clamp(
+        Math.abs(value) + this.resizeOffset,
+        this.ellipse.minRadius,
+        maxRadius,
+      );
+      this.canvas.style.cursor = this.getResizeCursor(this.dragMode);
+      this.draw();
+      return;
+    }
+
+    if (this.getSliderAtPosition(x, y)) {
+      this.canvas.style.cursor = "ew-resize";
+      return;
+    }
+
+    const hoverMode = this.getHitMode(x, y);
+    if (hoverMode === "move") {
+      this.canvas.style.cursor = "move";
+    } else if (hoverMode === "radiusX" || hoverMode === "radiusY") {
+      this.canvas.style.cursor = this.getResizeCursor(hoverMode);
+    } else {
+      this.canvas.style.cursor = 'url("/Images/Common/鼠标-默认.cur"), auto';
+    }
   }
 
   handleMouseUp() {
     this.slider.isDragging = false;
+    this.dragMode = null;
+  }
+
+  handleMouseLeave() {
+    this.handleMouseUp();
+    this.canvas.style.cursor = 'url("/Images/Common/鼠标-默认.cur"), auto';
+  }
+
+  formatAngle(angle) {
+    const pi = Math.PI;
+    if (Math.abs(angle) < 0.01) return "0";
+    if (Math.abs(angle - pi / 2) < 0.01) return "0.5π";
+    if (Math.abs(angle - pi) < 0.01) return "π";
+    if (Math.abs(angle - 1.5 * pi) < 0.01) return "1.5π";
+    if (Math.abs(angle - 2 * pi) < 0.01) return "2π";
+    return parseFloat(angle.toFixed(2)).toString();
+  }
+
+  getAngleCodeTokens(angle, withLeadingSpace = false) {
+    const { colors } = this.config;
+    const prefix = withLeadingSpace ? " " : "";
+    const pi = Math.PI;
+
+    if (Math.abs(angle - 2 * pi) < 0.01) {
+      return [
+        { text: `${prefix}2`, color: colors.number },
+        { text: "*", color: colors.operator, gapBefore: 6, gapAfter: 6 },
+        { text: "Math", color: colors.number },
+        { text: ".", color: colors.punctuationGray },
+        { text: "PI", color: colors.number },
+      ];
+    }
+
+    if (Math.abs(angle - pi) < 0.01) {
+      return [
+        { text: `${prefix}Math`, color: colors.number },
+        { text: ".", color: colors.punctuationGray },
+        { text: "PI", color: colors.number },
+      ];
+    }
+
+    const angleText = parseFloat(angle.toFixed(2)).toString();
+    if (!angleText.includes(".")) {
+      return [{ text: `${prefix}${angleText}`, color: colors.number }];
+    }
+
+    const [intPart, decimalPart] = angleText.split(".");
+    return [
+      { text: `${prefix}${intPart}`, color: colors.number },
+      { text: ".", color: colors.decimalPoint },
+      { text: decimalPart, color: colors.number },
+    ];
   }
 
   drawSlider() {
-    // 绘制滑块轨道（未滑过部分）
+    this.ctx.save();
     this.ctx.fillStyle = "#444";
     this.ctx.fillRect(this.slider.x, this.slider.y, this.slider.width, this.slider.height);
 
-    // 绘制已滑过部分
     const progressWidth = (this.slider.value / this.slider.maxValue) * this.slider.width;
     this.ctx.fillStyle = "#669919";
     this.ctx.fillRect(this.slider.x, this.slider.y, progressWidth, this.slider.height);
 
-    // 绘制滑块拇指
-    const thumbX = this.slider.x + (this.slider.value / this.slider.maxValue) * this.slider.width;
+    const thumbX = this.getSliderThumbX();
     const thumbY = this.slider.y + this.slider.height / 2;
-
-    this.ctx.fillStyle = "#669919";
     this.ctx.beginPath();
     this.ctx.arc(thumbX, thumbY, this.slider.thumbRadius, 0, 2 * Math.PI);
     this.ctx.fill();
 
-    // 绘制当前值标签（跟随thumb移动）
     this.ctx.fillStyle = "lightskyblue";
     this.ctx.font = "14px 'Google Sans Code', sans-serif";
     this.ctx.textAlign = "center";
+    this.ctx.fillText(this.formatAngle(this.slider.value), thumbX, this.slider.y - 12);
 
-    let valueText = "";
-    if (Math.abs(this.slider.value - 0) < 0.01) {
-      valueText = "0";
-    } else if (Math.abs(this.slider.value - Math.PI / 2) < 0.01) {
-      valueText = "0.5π";
-    } else if (Math.abs(this.slider.value - Math.PI) < 0.01) {
-      valueText = "π";
-    } else if (Math.abs(this.slider.value - (3 * Math.PI) / 2) < 0.01) {
-      valueText = "1.5π";
-    } else if (Math.abs(this.slider.value - 2 * Math.PI) < 0.01) {
-      valueText = "2π";
-    } else {
-      valueText = this.slider.value.toFixed(2);
-    }
-
-    this.ctx.fillText(valueText, thumbX, this.slider.y - 12);
-
-    // 绘制标签标题
     this.ctx.fillStyle = "#aaa";
-    this.ctx.font = "14px 'Google Sans Code', sans-serif";
     this.ctx.textAlign = "left";
     this.ctx.fillText("旋转弧度", this.slider.x, this.slider.y + this.slider.height + 25);
+    this.ctx.restore();
   }
 
-  draw() {
-    // 清除画布
-    this.ctx.clearRect(0, 0, this.canvas.offsetWidth, this.canvas.offsetHeight);
+  drawEllipse() {
+    const { colors } = this.config;
+    const { centerX, centerY, radiusX, radiusY } = this.ellipse;
 
-    // 绘制椭圆
+    this.ctx.save();
     this.ctx.beginPath();
-    this.ctx.ellipse(375, 200, 150, 75, this.rotationAngle, 0, 2 * Math.PI);
-    this.ctx.fillStyle = "darkgreen";
-    this.ctx.strokeStyle = "gold";
+    this.ctx.ellipse(centerX, centerY, radiusX, radiusY, this.rotationAngle, 0, 2 * Math.PI);
+    this.ctx.fillStyle = colors.ellipseFill;
+    this.ctx.strokeStyle = colors.ellipseStroke;
     this.ctx.lineWidth = 2;
     this.ctx.fill();
     this.ctx.stroke();
 
-    // 绘制滑块
+    this.ctx.beginPath();
+    this.ctx.arc(centerX, centerY, 5, 0, 2 * Math.PI);
+    this.ctx.fillStyle = colors.centerFill;
+    this.ctx.strokeStyle = colors.centerStroke;
+    this.ctx.fill();
+    this.ctx.stroke();
+    this.ctx.restore();
+  }
+
+  drawCenterLabel() {
+    const { colors } = this.config;
+    const extents = this.getEllipseExtents();
+    const tokens = [
+      { text: "圆心坐标", color: colors.coordText },
+      { text: "：", color: colors.coordColon },
+      { text: `${Math.round(this.ellipse.centerX)}`, color: colors.coordNumber },
+      { text: ",", color: colors.coordComma },
+      { text: ` ${Math.round(this.ellipse.centerY)}`, color: colors.coordNumber, gapBefore: -2 },
+    ];
+
+    this.ctx.save();
+    this.ctx.font = this.config.label.font;
+    this.ctx.textAlign = "left";
+    this.ctx.textBaseline = "middle";
+    const textWidth = tokens.reduce(
+      (width, token) => width + (token.gapBefore || 0) + this.ctx.measureText(token.text).width,
+      0,
+    );
+    const labelY = Math.max(16, this.ellipse.centerY - extents.y - this.config.label.offsetY);
+    this.drawTokenLine(this.ellipse.centerX - textWidth / 2, labelY, tokens);
+    this.ctx.restore();
+  }
+
+  drawCodePreview() {
+    const { code, colors } = this.config;
+    const x = Math.round(this.ellipse.centerX);
+    const y = Math.round(this.ellipse.centerY);
+    const radiusX = Math.round(this.ellipse.radiusX);
+    const radiusY = Math.round(this.ellipse.radiusY);
+    const lineY = this.canvas.offsetHeight - code.bottomPadding - code.lineHeight / 2;
+    const tokens = [
+      { text: "ctx", color: colors.normalText },
+      { text: ".", color: colors.punctuationGray },
+      { text: "ellipse", color: colors.functionName },
+      { text: "(", color: colors.bracket },
+      { text: `${x}`, color: colors.number },
+      { text: ",", color: colors.punctuationGray },
+      { text: ` ${y}`, color: colors.number },
+      { text: ",", color: colors.punctuationGray },
+      { text: ` ${radiusX}`, color: colors.number },
+      { text: ",", color: colors.punctuationGray },
+      { text: ` ${radiusY}`, color: colors.number },
+      { text: ",", color: colors.punctuationGray },
+      ...this.getAngleCodeTokens(this.rotationAngle, true),
+      { text: ",", color: colors.punctuationGray },
+      { text: " 0", color: colors.number },
+      { text: ",", color: colors.punctuationGray },
+      ...this.getAngleCodeTokens(2 * Math.PI, true),
+      { text: ")", color: colors.bracket },
+      { text: ";", color: colors.semicolon },
+    ];
+
+    this.ctx.save();
+    this.ctx.font = code.font;
+    this.ctx.textAlign = "left";
+    this.ctx.textBaseline = "middle";
+    this.drawTokenLine(code.leftPadding, lineY, tokens);
+    this.ctx.restore();
+  }
+
+  drawTokenLine(startX, y, tokens) {
+    let currentX = startX;
+    tokens.forEach((token) => {
+      if (token.gapBefore) {
+        currentX += token.gapBefore;
+      }
+      this.ctx.fillStyle = token.color;
+      this.ctx.fillText(token.text, currentX, y);
+      currentX += this.ctx.measureText(token.text).width;
+      if (token.gapAfter) {
+        currentX += token.gapAfter;
+      }
+    });
+  }
+
+  draw() {
+    this.ctx.clearRect(0, 0, this.canvas.offsetWidth, this.canvas.offsetHeight);
+    this.drawEllipse();
+    this.drawCenterLabel();
     this.drawSlider();
+    this.drawCodePreview();
   }
 }
 
@@ -2032,6 +2856,8 @@ class 正多边形范例 {
     更新滑块填充(顶点数量滑块);
     更新滑块填充(起始弧度滑块);
 
+    起始弧度滑块.addEventListener("invalid", (e) => e.preventDefault());
+
     // 顶点数量滑块事件
     顶点数量滑块.addEventListener("input", (e) => {
       更新滑块填充(e.currentTarget);
@@ -2045,7 +2871,7 @@ class 正多边形范例 {
     // 起始弧度滑块事件
     起始弧度滑块.addEventListener("input", (e) => {
       更新滑块填充(e.currentTarget);
-      const 新值 = parseInt(e.target.value) / 100; // 转换为弧度
+      const 新值 = parseFloat(e.target.value) / 100; // 转换为弧度
       this.正多边形.起始弧度 = 新值;
       // 更新显示文本
       if (Math.abs(新值) < 0.01) {
@@ -2059,7 +2885,7 @@ class 正多边形范例 {
       } else if (Math.abs(Math.abs(新值) - Math.PI * 2) < 0.01) {
         起始弧度显示.textContent = 新值 > 0 ? "2π" : "-2π";
       } else {
-        起始弧度显示.textContent = 新值.toFixed(2);
+        起始弧度显示.textContent = parseFloat(新值.toFixed(3)).toString();
       }
       // 立即更新绘制
       requestAnimationFrame(this.绘制全部.bind(this));
@@ -2572,6 +3398,47 @@ class TextAlignmentDemo {
 
     // 绘制单选框
     this.drawRadioGroups();
+    this.drawCodePreview();
+  }
+
+  drawCodePreview() {
+    const colors = {
+      normalText: "#e6edf3",
+      functionName: "#79c0ff",
+      punctuationGray: "#8b949e",
+      operator: "lightseagreen",
+      string: "#a5d6a7",
+      semicolon: "silver",
+    };
+    const createTokens = (property, value) => [
+      { text: "ctx", color: colors.normalText },
+      { text: ".", color: colors.punctuationGray },
+      { text: property, color: colors.functionName },
+      { text: " = ", color: colors.operator },
+      { text: `"${value}"`, color: colors.string },
+      { text: ";", color: colors.semicolon },
+    ];
+    const lines = [
+      createTokens("textAlign", this.selectedTextAlign),
+      createTokens("textBaseline", this.selectedTextBaseline),
+    ];
+    const lineHeight = 22;
+    const lastLineY = this.canvas.offsetHeight - 16 - lineHeight / 2;
+
+    this.ctx.save();
+    this.ctx.font = "14px 'Google Sans Code', 'Consolas', monospace";
+    this.ctx.textAlign = "left";
+    this.ctx.textBaseline = "middle";
+    lines.forEach((tokens, lineIndex) => {
+      let currentX = 16;
+      const y = lastLineY - (lines.length - 1 - lineIndex) * lineHeight;
+      tokens.forEach((token) => {
+        this.ctx.fillStyle = token.color;
+        this.ctx.fillText(token.text, currentX, y);
+        currentX += this.ctx.measureText(token.text).width;
+      });
+    });
+    this.ctx.restore();
   }
 
   drawRadioGroups() {
@@ -2919,6 +3786,8 @@ class canvasClear {
     const clearRectHeight = Math.round(this.清空区域.height);
 
     const codeText = `ctx.clearRect(${clearRectX}, ${clearRectY}, ${clearRectWidth}, ${clearRectHeight})`;
+    const 函数名起始索引 = codeText.indexOf("clearRect");
+    const 函数名结束索引 = 函数名起始索引 + "clearRect".length;
     const y = this.canvas.offsetHeight - 20;
     let currentX = 20; // 距离左边界20px
 
@@ -2932,7 +3801,7 @@ class canvasClear {
 
     for (let i = 0; i < codeText.length; i++) {
       const char = codeText[i];
-      let fillStyle = "silver";
+      let fillStyle = i >= 函数名起始索引 && i < 函数名结束索引 ? "#79c0ff" : "silver";
 
       for (const { regex, color } of charColorMap) {
         if (regex.test(char)) {

@@ -407,7 +407,12 @@ async function 加载专题CSS文件(技术栈名称, 专题名称) {
       样式元素.type = "text/css";
       样式元素.href = CSS文件路径;
       样式元素.setAttribute("data-专题资源", "true");
+      const 样式加载完成 = new Promise((resolve) => {
+        样式元素.addEventListener("load", resolve, { once: true });
+        样式元素.addEventListener("error", resolve, { once: true });
+      });
       document.head.appendChild(样式元素);
+      await 样式加载完成;
       return true;
     }
   } catch (error) {

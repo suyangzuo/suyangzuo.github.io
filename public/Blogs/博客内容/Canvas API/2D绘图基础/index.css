@@ -2,7 +2,7 @@
         display: flex;
         justify-content: center;
         align-items: center;
-        padding: 30px 0 0 40px;
+        padding: 30px 0 0 60px;
         position: relative;
         width: fit-content;
         margin: 0 auto;
@@ -14,6 +14,7 @@
         background-color: #222;
         display: block;
         position: relative;
+        touch-action: none;
       }
 
       .canvas-矩形说明-introduction {
@@ -52,6 +53,27 @@
         /* left/top 由JS动态设置 */
       }
 
+      .rect-x-indicator,
+      .rect-y-indicator {
+        white-space: nowrap;
+      }
+
+      .rect-x-indicator .axis,
+      .rect-y-indicator .axis {
+        color: #ffa657;
+      }
+
+      .rect-x-indicator .colon,
+      .rect-y-indicator .colon {
+        color: #8b949e;
+      }
+
+      .rect-x-indicator .num,
+      .rect-y-indicator .num {
+        color: lightsteelblue;
+        margin-left: 2px;
+      }
+
       .canvas-dimension {
         position: absolute;
         font-size: 16px;
@@ -61,12 +83,11 @@
         width: fit-content;
       }
       .canvas-width {
-        left: 50%;
         top: 35px;
         text-align: center;
+        transform: translateX(-50%);
       }
       .canvas-height {
-        left: 45px;
         top: 50%;
         text-align: center;
       }

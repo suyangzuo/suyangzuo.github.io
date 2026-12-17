@@ -353,9 +353,9 @@
     </ul>
     <figure class="截图容器" style="width: 100%; aspect-ratio: 1.75; background: none">
       <div class="canvas-矩形说明-container" style="width: 100%; height: calc(100% - 42px)">
-        <div class="rect-x-indicator"></div>
+        <div class="rect-x-indicator"><span class="axis">x</span><span class="colon">:</span><span class="num">0</span></div>
         <canvas id="canvas-矩形说明" style="width: 100%; height: 100%; background-color: #222"></canvas>
-        <div class="rect-y-indicator"></div>
+        <div class="rect-y-indicator"><span class="axis">y</span><span class="colon">:</span><span class="num">0</span></div>
         <div class="canvas-dimension canvas-width"><span class="num">500</span><span class="unit">px</span></div>
         <div class="canvas-dimension canvas-height"><span class="num">500</span><span class="unit">px</span></div>
         <div class="canvas-矩形说明-introduction">我是<span class="行内代码">Canvas</span></div>
@@ -434,7 +434,7 @@
         ctx.stroke();   //描边路径
       </code>
     </pre>
-    <figure class="截图容器" style="width: 100%; aspect-ratio: 1.75">
+    <figure class="截图容器" style="width: 100%; aspect-ratio: 1.75; min-height: 380px">
       <canvas id="canvas-round-rect" style="width: 100%; height: calc(100% - 42px); background-color: #222"></canvas>
     </figure>
     <p class="分区普通文本">
@@ -556,22 +556,23 @@
               class="滑块"
               type="range"
               id="起始弧度滑块"
-              min="-628"
-              max="628"
-              value="-157"
+              min="-628.3185307179586"
+              max="628.3185307179586"
+              value="-157.07963267948966"
+              step="39.26990816987241"
               style="width: 150px; accent-color: rgb(102, 153, 25)"
               list="起始弧度刻度"
             />
             <datalist id="起始弧度刻度" style="display: none; opacity: 0">
-              <option value="-628" label="-2π"></option>
-              <option value="-471" label="-3π/2"></option>
-              <option value="-314" label="-π"></option>
-              <option value="-157" label="-π/2"></option>
+              <option value="-628.3185307179586" label="-2π"></option>
+              <option value="-471.23889803846896" label="-3π/2"></option>
+              <option value="-314.1592653589793" label="-π"></option>
+              <option value="-157.07963267948966" label="-π/2"></option>
               <option value="0" label="0"></option>
-              <option value="157" label="π/2"></option>
-              <option value="314" label="π"></option>
-              <option value="471" label="3π/2"></option>
-              <option value="628" label="2π"></option>
+              <option value="157.07963267948966" label="π/2"></option>
+              <option value="314.1592653589793" label="π"></option>
+              <option value="471.23889803846896" label="3π/2"></option>
+              <option value="628.3185307179586" label="2π"></option>
             </datalist>
           </div>
         </div>
