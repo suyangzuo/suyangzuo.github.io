@@ -2856,8 +2856,6 @@ class 正多边形范例 {
     更新滑块填充(顶点数量滑块);
     更新滑块填充(起始弧度滑块);
 
-    起始弧度滑块.addEventListener("invalid", (e) => e.preventDefault());
-
     // 顶点数量滑块事件
     顶点数量滑块.addEventListener("input", (e) => {
       更新滑块填充(e.currentTarget);
@@ -2871,7 +2869,7 @@ class 正多边形范例 {
     // 起始弧度滑块事件
     起始弧度滑块.addEventListener("input", (e) => {
       更新滑块填充(e.currentTarget);
-      const 新值 = parseFloat(e.target.value) / 100; // 转换为弧度
+      const 新值 = (parseInt(e.target.value) * Math.PI) / 8; // 整数刻度转换为弧度
       this.正多边形.起始弧度 = 新值;
       // 更新显示文本
       if (Math.abs(新值) < 0.01) {
