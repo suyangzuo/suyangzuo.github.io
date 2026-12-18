@@ -176,7 +176,7 @@ class 描边演示 {
       x: 拾色器x + 12,
       y: 202,
       宽度: 拾色器宽度 - 24,
-      高度: 14,
+      高度: 12,
     };
     this.不透明度条 = { x: 拾色器x + 12, y: 224, 宽度: 拾色器宽度 - 24, 高度: 12 };
   }
@@ -602,47 +602,57 @@ class 描边演示 {
     上下文.lineWidth = 2;
     上下文.stroke();
 
-    const 明度渐变 = 上下文.createLinearGradient(this.明度条.x, 0, this.明度条.x + this.明度条.宽度, 0);
+    const 明度条 = this.明度条;
+    const 明度渐变 = 上下文.createLinearGradient(明度条.x, 0, 明度条.x + 明度条.宽度, 0);
     明度渐变.addColorStop(0, "#000000");
     明度渐变.addColorStop(1, this.HSV转十六进制(h, s, 1));
     上下文.beginPath();
-    上下文.roundRect(this.明度条.x, this.明度条.y, this.明度条.宽度, this.明度条.高度, 3);
+    上下文.roundRect(明度条.x, 明度条.y, 明度条.宽度, 明度条.高度, 明度条.高度 / 2);
     上下文.fillStyle = 明度渐变;
     上下文.fill();
-
-    const 明度标记x = this.明度条.x + v * this.明度条.宽度;
-    上下文.beginPath();
-    上下文.moveTo(明度标记x, this.明度条.y - 3);
-    上下文.lineTo(明度标记x, this.明度条.y + this.明度条.高度 + 3);
-    上下文.strokeStyle = "#000000";
-    上下文.lineWidth = 5;
+    上下文.strokeStyle = "#484f58";
+    上下文.lineWidth = 1;
     上下文.stroke();
-    上下文.strokeStyle = "#ffffff";
-    上下文.lineWidth = 2;
+
+    const 明度thumb宽度 = 8;
+    const 明度标记x = 明度条.x + 明度thumb宽度 / 2 + v * (明度条.宽度 - 明度thumb宽度);
+    上下文.beginPath();
+    上下文.roundRect(明度标记x - 明度thumb宽度 / 2, 明度条.y, 明度thumb宽度, 明度条.高度, 2);
+    上下文.fillStyle = "#24292f";
+    上下文.fill();
+    上下文.strokeStyle = this.悬停目标 === "明度" || this.拖拽目标 === "明度" ? "#ffffff" : "#c9d1d9";
+    上下文.lineWidth = 1.5;
     上下文.stroke();
 
     const 不透明度条 = this.不透明度条;
     const 当前颜色 = this.拾色器类型 === "填充" ? this.填充颜色 : this.描边颜色;
     const 当前不透明度 = this.拾色器类型 === "填充" ? this.填充不透明度 : this.描边不透明度;
     const [红, 绿, 蓝] = 十六进制转RGB(当前颜色);
+    上下文.save();
+    上下文.beginPath();
+    上下文.roundRect(不透明度条.x, 不透明度条.y, 不透明度条.宽度, 不透明度条.高度, 不透明度条.高度 / 2);
+    上下文.clip();
     绘制棋盘格(上下文, 不透明度条.x, 不透明度条.y, 不透明度条.宽度, 不透明度条.高度);
     const 不透明渐变 = 上下文.createLinearGradient(不透明度条.x, 0, 不透明度条.x + 不透明度条.宽度, 0);
     不透明渐变.addColorStop(0, `rgba(${红}, ${绿}, ${蓝}, 0)`);
     不透明渐变.addColorStop(1, `rgba(${红}, ${绿}, ${蓝}, 1)`);
     上下文.fillStyle = 不透明渐变;
     上下文.fillRect(不透明度条.x, 不透明度条.y, 不透明度条.宽度, 不透明度条.高度);
+    上下文.restore();
+    上下文.beginPath();
+    上下文.roundRect(不透明度条.x, 不透明度条.y, 不透明度条.宽度, 不透明度条.高度, 不透明度条.高度 / 2);
     上下文.strokeStyle = "#484f58";
     上下文.lineWidth = 1;
-    上下文.strokeRect(不透明度条.x + 0.5, 不透明度条.y + 0.5, 不透明度条.宽度 - 1, 不透明度条.高度 - 1);
-    const 标记x = 不透明度条.x + 2.5 + 当前不透明度 * (不透明度条.宽度 - 5);
-    上下文.beginPath();
-    上下文.moveTo(标记x, 不透明度条.y - 3);
-    上下文.lineTo(标记x, 不透明度条.y + 不透明度条.高度 + 3);
-    上下文.strokeStyle = "#000000";
-    上下文.lineWidth = 5;
     上下文.stroke();
-    上下文.strokeStyle = "#ffffff";
-    上下文.lineWidth = 2;
+
+    const 不透明度thumb宽度 = 8;
+    const 标记x = 不透明度条.x + 不透明度thumb宽度 / 2 + 当前不透明度 * (不透明度条.宽度 - 不透明度thumb宽度);
+    上下文.beginPath();
+    上下文.roundRect(标记x - 不透明度thumb宽度 / 2, 不透明度条.y, 不透明度thumb宽度, 不透明度条.高度, 2);
+    上下文.fillStyle = "#24292f";
+    上下文.fill();
+    上下文.strokeStyle = this.悬停目标 === "不透明度" || this.拖拽目标 === "不透明度" ? "#ffffff" : "#c9d1d9";
+    上下文.lineWidth = 1.5;
     上下文.stroke();
 
     上下文.font = "12px 'Google Sans Code', 'JetBrains Mono', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
@@ -810,7 +820,7 @@ class 填充演示 {
     );
     this.拾色器 = { x: 拾色器x, y: 76, 宽度: 拾色器宽度, 高度: 196 };
     this.色域 = { x: 拾色器x + 12, y: 88, 宽度: 拾色器宽度 - 24, 高度: 100 };
-    this.明度条 = { x: 拾色器x + 12, y: 202, 宽度: 拾色器宽度 - 24, 高度: 14 };
+    this.明度条 = { x: 拾色器x + 12, y: 202, 宽度: 拾色器宽度 - 24, 高度: 12 };
     this.不透明度条 = { x: 拾色器x + 12, y: 224, 宽度: 拾色器宽度 - 24, 高度: 12 };
   }
 
@@ -1289,47 +1299,57 @@ class 填充演示 {
     上下文.lineWidth = 2;
     上下文.stroke();
 
-    const 明度渐变 = 上下文.createLinearGradient(this.明度条.x, 0, this.明度条.x + this.明度条.宽度, 0);
+    const 明度条 = this.明度条;
+    const 明度渐变 = 上下文.createLinearGradient(明度条.x, 0, 明度条.x + 明度条.宽度, 0);
     明度渐变.addColorStop(0, "#000000");
     明度渐变.addColorStop(1, this.HSV转十六进制(h, s, 1));
     上下文.beginPath();
-    上下文.roundRect(this.明度条.x, this.明度条.y, this.明度条.宽度, this.明度条.高度, 3);
+    上下文.roundRect(明度条.x, 明度条.y, 明度条.宽度, 明度条.高度, 明度条.高度 / 2);
     上下文.fillStyle = 明度渐变;
     上下文.fill();
-
-    const 明度标记x = this.明度条.x + v * this.明度条.宽度;
-    上下文.beginPath();
-    上下文.moveTo(明度标记x, this.明度条.y - 3);
-    上下文.lineTo(明度标记x, this.明度条.y + this.明度条.高度 + 3);
-    上下文.strokeStyle = "#000000";
-    上下文.lineWidth = 5;
+    上下文.strokeStyle = "#484f58";
+    上下文.lineWidth = 1;
     上下文.stroke();
-    上下文.strokeStyle = "#ffffff";
-    上下文.lineWidth = 2;
+
+    const 明度thumb宽度 = 8;
+    const 明度标记x = 明度条.x + 明度thumb宽度 / 2 + v * (明度条.宽度 - 明度thumb宽度);
+    上下文.beginPath();
+    上下文.roundRect(明度标记x - 明度thumb宽度 / 2, 明度条.y, 明度thumb宽度, 明度条.高度, 2);
+    上下文.fillStyle = "#24292f";
+    上下文.fill();
+    上下文.strokeStyle = this.悬停目标 === "明度" || this.拖拽目标 === "明度" ? "#ffffff" : "#c9d1d9";
+    上下文.lineWidth = 1.5;
     上下文.stroke();
 
     const 不透明度条 = this.不透明度条;
     const 当前颜色 = this.拾色器类型 === "填充" ? this.填充颜色 : this.描边颜色;
     const 当前不透明度 = this.拾色器类型 === "填充" ? this.填充不透明度 : this.描边不透明度;
     const [红, 绿, 蓝] = 十六进制转RGB(当前颜色);
+    上下文.save();
+    上下文.beginPath();
+    上下文.roundRect(不透明度条.x, 不透明度条.y, 不透明度条.宽度, 不透明度条.高度, 不透明度条.高度 / 2);
+    上下文.clip();
     绘制棋盘格(上下文, 不透明度条.x, 不透明度条.y, 不透明度条.宽度, 不透明度条.高度);
     const 不透明渐变 = 上下文.createLinearGradient(不透明度条.x, 0, 不透明度条.x + 不透明度条.宽度, 0);
     不透明渐变.addColorStop(0, `rgba(${红}, ${绿}, ${蓝}, 0)`);
     不透明渐变.addColorStop(1, `rgba(${红}, ${绿}, ${蓝}, 1)`);
     上下文.fillStyle = 不透明渐变;
     上下文.fillRect(不透明度条.x, 不透明度条.y, 不透明度条.宽度, 不透明度条.高度);
+    上下文.restore();
+    上下文.beginPath();
+    上下文.roundRect(不透明度条.x, 不透明度条.y, 不透明度条.宽度, 不透明度条.高度, 不透明度条.高度 / 2);
     上下文.strokeStyle = "#484f58";
     上下文.lineWidth = 1;
-    上下文.strokeRect(不透明度条.x + 0.5, 不透明度条.y + 0.5, 不透明度条.宽度 - 1, 不透明度条.高度 - 1);
-    const 标记x = 不透明度条.x + 2.5 + 当前不透明度 * (不透明度条.宽度 - 5);
-    上下文.beginPath();
-    上下文.moveTo(标记x, 不透明度条.y - 3);
-    上下文.lineTo(标记x, 不透明度条.y + 不透明度条.高度 + 3);
-    上下文.strokeStyle = "#000000";
-    上下文.lineWidth = 5;
     上下文.stroke();
-    上下文.strokeStyle = "#ffffff";
-    上下文.lineWidth = 2;
+
+    const 不透明度thumb宽度 = 8;
+    const 标记x = 不透明度条.x + 不透明度thumb宽度 / 2 + 当前不透明度 * (不透明度条.宽度 - 不透明度thumb宽度);
+    上下文.beginPath();
+    上下文.roundRect(标记x - 不透明度thumb宽度 / 2, 不透明度条.y, 不透明度thumb宽度, 不透明度条.高度, 2);
+    上下文.fillStyle = "#24292f";
+    上下文.fill();
+    上下文.strokeStyle = this.悬停目标 === "不透明度" || this.拖拽目标 === "不透明度" ? "#ffffff" : "#c9d1d9";
+    上下文.lineWidth = 1.5;
     上下文.stroke();
 
     上下文.font = "12px 'Google Sans Code', 'JetBrains Mono', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
@@ -1479,7 +1499,7 @@ class 线头演示 {
     );
     this.拾色器 = { x: 拾色器x, y: 76, 宽度: 拾色器宽度, 高度: 196 };
     this.色域 = { x: 拾色器x + 12, y: 88, 宽度: 拾色器宽度 - 24, 高度: 100 };
-    this.明度条 = { x: 拾色器x + 12, y: 202, 宽度: 拾色器宽度 - 24, 高度: 14 };
+    this.明度条 = { x: 拾色器x + 12, y: 202, 宽度: 拾色器宽度 - 24, 高度: 12 };
     this.不透明度条 = { x: 拾色器x + 12, y: 224, 宽度: 拾色器宽度 - 24, 高度: 12 };
   }
 
@@ -1898,47 +1918,57 @@ class 线头演示 {
     上下文.lineWidth = 2;
     上下文.stroke();
 
-    const 明度渐变 = 上下文.createLinearGradient(this.明度条.x, 0, this.明度条.x + this.明度条.宽度, 0);
+    const 明度条 = this.明度条;
+    const 明度渐变 = 上下文.createLinearGradient(明度条.x, 0, 明度条.x + 明度条.宽度, 0);
     明度渐变.addColorStop(0, "#000000");
     明度渐变.addColorStop(1, this.HSV转十六进制(h, s, 1));
     上下文.beginPath();
-    上下文.roundRect(this.明度条.x, this.明度条.y, this.明度条.宽度, this.明度条.高度, 3);
+    上下文.roundRect(明度条.x, 明度条.y, 明度条.宽度, 明度条.高度, 明度条.高度 / 2);
     上下文.fillStyle = 明度渐变;
     上下文.fill();
-
-    const 明度标记x = this.明度条.x + v * this.明度条.宽度;
-    上下文.beginPath();
-    上下文.moveTo(明度标记x, this.明度条.y - 3);
-    上下文.lineTo(明度标记x, this.明度条.y + this.明度条.高度 + 3);
-    上下文.strokeStyle = "#000000";
-    上下文.lineWidth = 5;
+    上下文.strokeStyle = "#484f58";
+    上下文.lineWidth = 1;
     上下文.stroke();
-    上下文.strokeStyle = "#ffffff";
-    上下文.lineWidth = 2;
+
+    const 明度thumb宽度 = 8;
+    const 明度标记x = 明度条.x + 明度thumb宽度 / 2 + v * (明度条.宽度 - 明度thumb宽度);
+    上下文.beginPath();
+    上下文.roundRect(明度标记x - 明度thumb宽度 / 2, 明度条.y, 明度thumb宽度, 明度条.高度, 2);
+    上下文.fillStyle = "#24292f";
+    上下文.fill();
+    上下文.strokeStyle = this.悬停目标 === "明度" || this.拖拽目标 === "明度" ? "#ffffff" : "#c9d1d9";
+    上下文.lineWidth = 1.5;
     上下文.stroke();
 
     const 不透明度条 = this.不透明度条;
     const 当前颜色 = this.拾色器类型 === "填充" ? this.填充颜色 : this.描边颜色;
     const 当前不透明度 = this.拾色器类型 === "填充" ? this.填充不透明度 : this.描边不透明度;
     const [红, 绿, 蓝] = 十六进制转RGB(当前颜色);
+    上下文.save();
+    上下文.beginPath();
+    上下文.roundRect(不透明度条.x, 不透明度条.y, 不透明度条.宽度, 不透明度条.高度, 不透明度条.高度 / 2);
+    上下文.clip();
     绘制棋盘格(上下文, 不透明度条.x, 不透明度条.y, 不透明度条.宽度, 不透明度条.高度);
     const 不透明渐变 = 上下文.createLinearGradient(不透明度条.x, 0, 不透明度条.x + 不透明度条.宽度, 0);
     不透明渐变.addColorStop(0, `rgba(${红}, ${绿}, ${蓝}, 0)`);
     不透明渐变.addColorStop(1, `rgba(${红}, ${绿}, ${蓝}, 1)`);
     上下文.fillStyle = 不透明渐变;
     上下文.fillRect(不透明度条.x, 不透明度条.y, 不透明度条.宽度, 不透明度条.高度);
+    上下文.restore();
+    上下文.beginPath();
+    上下文.roundRect(不透明度条.x, 不透明度条.y, 不透明度条.宽度, 不透明度条.高度, 不透明度条.高度 / 2);
     上下文.strokeStyle = "#484f58";
     上下文.lineWidth = 1;
-    上下文.strokeRect(不透明度条.x + 0.5, 不透明度条.y + 0.5, 不透明度条.宽度 - 1, 不透明度条.高度 - 1);
-    const 标记x = 不透明度条.x + 2.5 + 当前不透明度 * (不透明度条.宽度 - 5);
-    上下文.beginPath();
-    上下文.moveTo(标记x, 不透明度条.y - 3);
-    上下文.lineTo(标记x, 不透明度条.y + 不透明度条.高度 + 3);
-    上下文.strokeStyle = "#000000";
-    上下文.lineWidth = 5;
     上下文.stroke();
-    上下文.strokeStyle = "#ffffff";
-    上下文.lineWidth = 2;
+
+    const 不透明度thumb宽度 = 8;
+    const 标记x = 不透明度条.x + 不透明度thumb宽度 / 2 + 当前不透明度 * (不透明度条.宽度 - 不透明度thumb宽度);
+    上下文.beginPath();
+    上下文.roundRect(标记x - 不透明度thumb宽度 / 2, 不透明度条.y, 不透明度thumb宽度, 不透明度条.高度, 2);
+    上下文.fillStyle = "#24292f";
+    上下文.fill();
+    上下文.strokeStyle = this.悬停目标 === "不透明度" || this.拖拽目标 === "不透明度" ? "#ffffff" : "#c9d1d9";
+    上下文.lineWidth = 1.5;
     上下文.stroke();
 
     上下文.font = "12px 'Google Sans Code', 'JetBrains Mono', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
@@ -2085,7 +2115,7 @@ class 拐角演示 {
     );
     this.拾色器 = { x: 拾色器x, y: 76, 宽度: 拾色器宽度, 高度: 196 };
     this.色域 = { x: 拾色器x + 12, y: 88, 宽度: 拾色器宽度 - 24, 高度: 100 };
-    this.明度条 = { x: 拾色器x + 12, y: 202, 宽度: 拾色器宽度 - 24, 高度: 14 };
+    this.明度条 = { x: 拾色器x + 12, y: 202, 宽度: 拾色器宽度 - 24, 高度: 12 };
     this.不透明度条 = { x: 拾色器x + 12, y: 224, 宽度: 拾色器宽度 - 24, 高度: 12 };
   }
 
@@ -2536,47 +2566,57 @@ class 拐角演示 {
     上下文.lineWidth = 2;
     上下文.stroke();
 
-    const 明度渐变 = 上下文.createLinearGradient(this.明度条.x, 0, this.明度条.x + this.明度条.宽度, 0);
+    const 明度条 = this.明度条;
+    const 明度渐变 = 上下文.createLinearGradient(明度条.x, 0, 明度条.x + 明度条.宽度, 0);
     明度渐变.addColorStop(0, "#000000");
     明度渐变.addColorStop(1, this.HSV转十六进制(h, s, 1));
     上下文.beginPath();
-    上下文.roundRect(this.明度条.x, this.明度条.y, this.明度条.宽度, this.明度条.高度, 3);
+    上下文.roundRect(明度条.x, 明度条.y, 明度条.宽度, 明度条.高度, 明度条.高度 / 2);
     上下文.fillStyle = 明度渐变;
     上下文.fill();
-
-    const 明度标记x = this.明度条.x + v * this.明度条.宽度;
-    上下文.beginPath();
-    上下文.moveTo(明度标记x, this.明度条.y - 3);
-    上下文.lineTo(明度标记x, this.明度条.y + this.明度条.高度 + 3);
-    上下文.strokeStyle = "#000000";
-    上下文.lineWidth = 5;
+    上下文.strokeStyle = "#484f58";
+    上下文.lineWidth = 1;
     上下文.stroke();
-    上下文.strokeStyle = "#ffffff";
-    上下文.lineWidth = 2;
+
+    const 明度thumb宽度 = 8;
+    const 明度标记x = 明度条.x + 明度thumb宽度 / 2 + v * (明度条.宽度 - 明度thumb宽度);
+    上下文.beginPath();
+    上下文.roundRect(明度标记x - 明度thumb宽度 / 2, 明度条.y, 明度thumb宽度, 明度条.高度, 2);
+    上下文.fillStyle = "#24292f";
+    上下文.fill();
+    上下文.strokeStyle = this.悬停目标 === "明度" || this.拖拽目标 === "明度" ? "#ffffff" : "#c9d1d9";
+    上下文.lineWidth = 1.5;
     上下文.stroke();
 
     const 不透明度条 = this.不透明度条;
     const 当前颜色 = this.拾色器类型 === "填充" ? this.填充颜色 : this.描边颜色;
     const 当前不透明度 = this.拾色器类型 === "填充" ? this.填充不透明度 : this.描边不透明度;
     const [红, 绿, 蓝] = 十六进制转RGB(当前颜色);
+    上下文.save();
+    上下文.beginPath();
+    上下文.roundRect(不透明度条.x, 不透明度条.y, 不透明度条.宽度, 不透明度条.高度, 不透明度条.高度 / 2);
+    上下文.clip();
     绘制棋盘格(上下文, 不透明度条.x, 不透明度条.y, 不透明度条.宽度, 不透明度条.高度);
     const 不透明渐变 = 上下文.createLinearGradient(不透明度条.x, 0, 不透明度条.x + 不透明度条.宽度, 0);
     不透明渐变.addColorStop(0, `rgba(${红}, ${绿}, ${蓝}, 0)`);
     不透明渐变.addColorStop(1, `rgba(${红}, ${绿}, ${蓝}, 1)`);
     上下文.fillStyle = 不透明渐变;
     上下文.fillRect(不透明度条.x, 不透明度条.y, 不透明度条.宽度, 不透明度条.高度);
+    上下文.restore();
+    上下文.beginPath();
+    上下文.roundRect(不透明度条.x, 不透明度条.y, 不透明度条.宽度, 不透明度条.高度, 不透明度条.高度 / 2);
     上下文.strokeStyle = "#484f58";
     上下文.lineWidth = 1;
-    上下文.strokeRect(不透明度条.x + 0.5, 不透明度条.y + 0.5, 不透明度条.宽度 - 1, 不透明度条.高度 - 1);
-    const 标记x = 不透明度条.x + 2.5 + 当前不透明度 * (不透明度条.宽度 - 5);
-    上下文.beginPath();
-    上下文.moveTo(标记x, 不透明度条.y - 3);
-    上下文.lineTo(标记x, 不透明度条.y + 不透明度条.高度 + 3);
-    上下文.strokeStyle = "#000000";
-    上下文.lineWidth = 5;
     上下文.stroke();
-    上下文.strokeStyle = "#ffffff";
-    上下文.lineWidth = 2;
+
+    const 不透明度thumb宽度 = 8;
+    const 标记x = 不透明度条.x + 不透明度thumb宽度 / 2 + 当前不透明度 * (不透明度条.宽度 - 不透明度thumb宽度);
+    上下文.beginPath();
+    上下文.roundRect(标记x - 不透明度thumb宽度 / 2, 不透明度条.y, 不透明度thumb宽度, 不透明度条.高度, 2);
+    上下文.fillStyle = "#24292f";
+    上下文.fill();
+    上下文.strokeStyle = this.悬停目标 === "不透明度" || this.拖拽目标 === "不透明度" ? "#ffffff" : "#c9d1d9";
+    上下文.lineWidth = 1.5;
     上下文.stroke();
 
     上下文.font = "12px 'Google Sans Code', 'JetBrains Mono', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
