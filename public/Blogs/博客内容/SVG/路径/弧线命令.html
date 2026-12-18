@@ -987,7 +987,7 @@
       let geoPoints = points.map((p) => ({ ...p }));
       // A 命令：A rx ry x-axis-rotation large-arc-flag sweep-flag x y
       // 大弧：0=小、1=大（默认小）；扫掠：1=是、0=否（默认是）
-      const arc = { rx: 220, ry: 150, rotation: 0, largeArc: 0, sweep: 1 };
+      const arc = { rx: 150, ry: 220, rotation: 0, largeArc: 0, sweep: 1 };
       const dispVal = { sw: 4, dashSolid: 0, dashGap: 0 };
       const geo = { sw: 4, dashSolid: 0, dashGap: 0 };
       const colors = { stroke: "#4b788c", fill: "#26234e" };
