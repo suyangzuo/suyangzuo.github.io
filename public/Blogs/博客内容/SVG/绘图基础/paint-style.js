@@ -73,12 +73,31 @@ function 更新SVG代码(类型, 属性组) {
   标记SVG代码数字(代码元素);
 }
 
+function 格式化不透明度(值) {
+  return parseFloat(Number(值).toFixed(2)).toString();
+}
+
+function 十六进制转RGB(十六进制) {
+  const 数值 = parseInt(十六进制.slice(1), 16);
+  return [(数值 >> 16) & 255, (数值 >> 8) & 255, 数值 & 255];
+}
+
+function 绘制棋盘格(上下文, x, y, 宽度, 高度, 格 = 6) {
+  for (let 行 = 0; 行 < Math.ceil(高度 / 格); 行 += 1) {
+    for (let 列 = 0; 列 < Math.ceil(宽度 / 格); 列 += 1) {
+      上下文.fillStyle = (行 + 列) % 2 === 0 ? "#ffffff" : "#999999";
+      上下文.fillRect(x + 列 * 格, y + 行 * 格, Math.min(格, 宽度 - 列 * 格), Math.min(格, 高度 - 行 * 格));
+    }
+  }
+}
+
 class 描边演示 {
   constructor() {
     this.canvas = document.getElementById("cvs-描边");
     this.ctx = this.canvas.getContext("2d");
     this.描边宽度 = 4;
     this.描边颜色 = "#3f675f";
+    this.描边不透明度 = 1;
     this.显示原始路径 = false;
     this.拾色器打开 = false;
     this.拖拽目标 = null;
@@ -146,7 +165,7 @@ class 描边演示 {
       边距,
       this.画布宽度 - 边距 - 拾色器宽度,
     );
-    this.拾色器 = { x: 拾色器x, y: 76, 宽度: 拾色器宽度, 高度: 164 };
+    this.拾色器 = { x: 拾色器x, y: 76, 宽度: 拾色器宽度, 高度: 196 };
     this.色域 = {
       x: 拾色器x + 12,
       y: 88,
@@ -159,6 +178,7 @@ class 描边演示 {
       宽度: 拾色器宽度 - 24,
       高度: 14,
     };
+    this.不透明度条 = { x: 拾色器x + 12, y: 224, 宽度: 拾色器宽度 - 24, 高度: 12 };
   }
 
   绑定事件() {
@@ -198,6 +218,7 @@ class 描边演示 {
   获取悬停目标(x, y) {
     if (this.拾色器打开 && this.包含坐标(this.色域, x, y)) return "色域";
     if (this.拾色器打开 && this.包含坐标(this.明度条, x, y, 5)) return "明度";
+    if (this.拾色器打开 && this.包含坐标(this.不透明度条, x, y, 5)) return "不透明度";
     if (this.包含坐标(this.路径按钮, x, y, 4)) return "原始路径";
     if (this.包含坐标(this.颜色按钮, x, y, 4)) return "颜色按钮";
     if (this.包含坐标(this.滑块, x, y, 5)) return "描边宽度";
@@ -226,6 +247,9 @@ class 描边演示 {
     } else if (this.拾色器打开 && this.包含坐标(this.明度条, x, y, 5)) {
       this.拖拽目标 = "明度";
       this.更新明度(x);
+    } else if (this.拾色器打开 && this.包含坐标(this.不透明度条, x, y, 5)) {
+      this.拖拽目标 = "不透明度";
+      this.更新不透明度(x);
     } else if (this.拾色器打开 && this.包含坐标(this.拾色器, x, y)) {
       return;
     } else if (this.包含坐标(this.滑块, x, y, 5)) {
@@ -261,13 +285,18 @@ class 描边演示 {
       this.绘制();
       return;
     }
+    if (this.拖拽目标 === "不透明度") {
+      this.更新不透明度(x);
+      this.绘制();
+      return;
+    }
 
     const 悬停目标 = this.获取悬停目标(x, y);
     if (悬停目标 !== this.悬停目标) {
       this.悬停目标 = 悬停目标;
       this.绘制();
     }
-    if (悬停目标 === "描边宽度" || 悬停目标 === "明度") {
+    if (悬停目标 === "描边宽度" || 悬停目标 === "明度" || 悬停目标 === "不透明度") {
       this.canvas.style.cursor = "ew-resize";
     } else if (悬停目标 === "色域") {
       this.canvas.style.cursor = "crosshair";
@@ -314,6 +343,10 @@ class 描边演示 {
   更新明度(x) {
     this.颜色.v = this.限制数值((x - this.明度条.x) / this.明度条.宽度, 0, 1);
     this.更新描边颜色();
+  }
+
+  更新不透明度(x) {
+    this.描边不透明度 = this.限制数值((x - this.不透明度条.x) / this.不透明度条.宽度, 0, 1);
   }
 
   更新描边颜色() {
@@ -398,12 +431,14 @@ class 描边演示 {
     const 上下文 = this.ctx;
     上下文.save();
     上下文.strokeStyle = this.描边颜色;
+    上下文.globalAlpha = this.描边不透明度;
     if (this.描边宽度 > 0) {
       上下文.lineWidth = this.描边宽度;
       上下文.stroke(路径);
     }
 
     if (this.显示原始路径) {
+      上下文.globalAlpha = 1;
       上下文.strokeStyle = "#f0f6fc";
       上下文.lineWidth = 1;
       上下文.stroke(路径);
@@ -586,12 +621,56 @@ class 描边演示 {
     上下文.lineWidth = 2;
     上下文.stroke();
 
+    const 不透明度条 = this.不透明度条;
+    const 当前颜色 = this.拾色器类型 === "填充" ? this.填充颜色 : this.描边颜色;
+    const 当前不透明度 = this.拾色器类型 === "填充" ? this.填充不透明度 : this.描边不透明度;
+    const [红, 绿, 蓝] = 十六进制转RGB(当前颜色);
+    绘制棋盘格(上下文, 不透明度条.x, 不透明度条.y, 不透明度条.宽度, 不透明度条.高度);
+    const 不透明渐变 = 上下文.createLinearGradient(不透明度条.x, 0, 不透明度条.x + 不透明度条.宽度, 0);
+    不透明渐变.addColorStop(0, `rgba(${红}, ${绿}, ${蓝}, 0)`);
+    不透明渐变.addColorStop(1, `rgba(${红}, ${绿}, ${蓝}, 1)`);
+    上下文.fillStyle = 不透明渐变;
+    上下文.fillRect(不透明度条.x, 不透明度条.y, 不透明度条.宽度, 不透明度条.高度);
+    上下文.strokeStyle = "#484f58";
+    上下文.lineWidth = 1;
+    上下文.strokeRect(不透明度条.x + 0.5, 不透明度条.y + 0.5, 不透明度条.宽度 - 1, 不透明度条.高度 - 1);
+    const 标记x = 不透明度条.x + 2.5 + 当前不透明度 * (不透明度条.宽度 - 5);
+    上下文.beginPath();
+    上下文.moveTo(标记x, 不透明度条.y - 3);
+    上下文.lineTo(标记x, 不透明度条.y + 不透明度条.高度 + 3);
+    上下文.strokeStyle = "#000000";
+    上下文.lineWidth = 5;
+    上下文.stroke();
+    上下文.strokeStyle = "#ffffff";
+    上下文.lineWidth = 2;
+    上下文.stroke();
+
+    上下文.font = "12px 'Google Sans Code', 'JetBrains Mono', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+    上下文.textBaseline = "middle";
+    上下文.textAlign = "left";
+    上下文.fillStyle = "#abb4be";
+    上下文.fillText("不透明度", 不透明度条.x, 不透明度条.y + 24);
+    上下文.textAlign = "right";
+    const 百分比 = `${Math.round(当前不透明度 * 100)}`;
+    const 单位宽度 = 上下文.measureText("%").width;
+    上下文.fillStyle = "#79c0ff";
+    上下文.fillText(百分比, 不透明度条.x + 不透明度条.宽度 - 单位宽度 - 1, 不透明度条.y + 24);
+    上下文.fillStyle = "#abb4be";
+    上下文.fillText("%", 不透明度条.x + 不透明度条.宽度, 不透明度条.y + 24);
+
     const 颜色代码 = this.描边颜色.toUpperCase();
     上下文.font = "12px 'Google Sans Code', Consolas, monospace";
-    上下文.textAlign = "center";
     上下文.textBaseline = "middle";
+    上下文.textAlign = "left";
+    const 井号 = "#";
+    const 十六进制 = 颜色代码.slice(1);
+    const 井号宽 = 上下文.measureText(井号).width;
+    const 十六进制宽 = 上下文.measureText(十六进制).width;
+    const 起始x = this.拾色器.x + (this.拾色器.宽度 - 井号宽 - 十六进制宽) / 2;
+    上下文.fillStyle = "#6e7681";
+    上下文.fillText(井号, 起始x, 262);
     上下文.fillStyle = "#abb4be";
-    上下文.fillText(颜色代码, this.拾色器.x + this.拾色器.宽度 / 2, 229);
+    上下文.fillText(十六进制, 起始x + 井号宽, 262);
     上下文.restore();
   }
 
@@ -606,6 +685,7 @@ class 描边演示 {
     更新SVG代码("描边", [
       ["stroke-width", this.描边宽度, "描边宽度"],
       ["stroke", this.描边颜色, "描边颜色"],
+      ...(this.描边不透明度 === 1 ? [] : [["stroke-opacity", 格式化不透明度(this.描边不透明度), "描边不透明度"]]),
     ]);
   }
 }
@@ -619,7 +699,9 @@ class 填充演示 {
     this.ctx = this.canvas.getContext("2d");
     this.描边宽度 = 4;
     this.描边颜色 = "#3f675f";
+    this.描边不透明度 = 1;
     this.填充颜色 = "#571f58";
+    this.填充不透明度 = 1;
     this.显示原始路径 = false;
     this.闭合路径 = true;
     this.拾色器类型 = null;
@@ -726,9 +808,10 @@ class 填充演示 {
       边距,
       this.画布宽度 - 边距 - 拾色器宽度,
     );
-    this.拾色器 = { x: 拾色器x, y: 76, 宽度: 拾色器宽度, 高度: 164 };
+    this.拾色器 = { x: 拾色器x, y: 76, 宽度: 拾色器宽度, 高度: 196 };
     this.色域 = { x: 拾色器x + 12, y: 88, 宽度: 拾色器宽度 - 24, 高度: 100 };
     this.明度条 = { x: 拾色器x + 12, y: 202, 宽度: 拾色器宽度 - 24, 高度: 14 };
+    this.不透明度条 = { x: 拾色器x + 12, y: 224, 宽度: 拾色器宽度 - 24, 高度: 12 };
   }
 
   绑定事件() {
@@ -772,6 +855,7 @@ class 填充演示 {
   获取悬停目标(x, y) {
     if (this.拾色器类型 && this.包含坐标(this.色域, x, y)) return "色域";
     if (this.拾色器类型 && this.包含坐标(this.明度条, x, y, 5)) return "明度";
+    if (this.拾色器类型 && this.包含坐标(this.不透明度条, x, y, 5)) return "不透明度";
     if (this.拾色器类型 && this.包含坐标(this.拾色器, x, y)) return "拾色器";
     if (this.包含坐标(this.原始路径按钮, x, y, 4)) return "原始路径";
     if (this.包含坐标(this.闭合路径按钮, x, y, 4)) return "闭合路径";
@@ -815,6 +899,9 @@ class 填充演示 {
     } else if (this.拾色器类型 && this.包含坐标(this.明度条, x, y, 5)) {
       this.拖拽目标 = "明度";
       this.更新明度(x);
+    } else if (this.拾色器类型 && this.包含坐标(this.不透明度条, x, y, 5)) {
+      this.拖拽目标 = "不透明度";
+      this.更新不透明度(x);
     } else if (this.拾色器类型 && this.包含坐标(this.拾色器, x, y)) {
       return;
     } else if (this.包含坐标(this.滑块, x, y, 5)) {
@@ -858,6 +945,11 @@ class 填充演示 {
       this.绘制();
       return;
     }
+    if (this.拖拽目标 === "不透明度") {
+      this.更新不透明度(x);
+      this.绘制();
+      return;
+    }
     if (this.拖拽目标 === "控制点") {
       this.更新控制点(x, y);
       this.绘制();
@@ -871,7 +963,7 @@ class 填充演示 {
       this.悬停点索引 = 悬停点索引;
       this.绘制();
     }
-    if (悬停目标 === "描边宽度" || 悬停目标 === "明度") {
+    if (悬停目标 === "描边宽度" || 悬停目标 === "明度" || 悬停目标 === "不透明度") {
       this.canvas.style.cursor = "ew-resize";
     } else if (悬停目标 === "色域") {
       this.canvas.style.cursor = "crosshair";
@@ -944,6 +1036,12 @@ class 填充演示 {
     this.更新当前颜色();
   }
 
+  更新不透明度(x) {
+    const 值 = this.限制数值((x - this.不透明度条.x) / this.不透明度条.宽度, 0, 1);
+    if (this.拾色器类型 === "填充") this.填充不透明度 = 值;
+    else this.描边不透明度 = 值;
+  }
+
   更新当前颜色() {
     const 颜色 = this.获取当前HSV();
     const 十六进制 = this.HSV转十六进制(颜色.h, 颜色.s, 颜色.v);
@@ -1002,11 +1100,13 @@ class 填充演示 {
     const 上下文 = this.ctx;
     上下文.save();
     上下文.strokeStyle = this.描边颜色;
+    上下文.globalAlpha = this.描边不透明度;
     if (this.描边宽度 > 0) {
       上下文.lineWidth = this.描边宽度;
       上下文.stroke(路径);
     }
     if (this.显示原始路径) {
+      上下文.globalAlpha = 1;
       上下文.strokeStyle = "#f0f6fc";
       上下文.lineWidth = 1;
       上下文.stroke(路径);
@@ -1034,6 +1134,7 @@ class 填充演示 {
     const 路径 = this.创建多边形路径();
     this.ctx.save();
     this.ctx.fillStyle = this.填充颜色;
+    this.ctx.globalAlpha = this.填充不透明度;
     this.ctx.fill(路径);
     this.ctx.restore();
     this.绘制双层描边(路径);
@@ -1207,12 +1308,56 @@ class 填充演示 {
     上下文.lineWidth = 2;
     上下文.stroke();
 
+    const 不透明度条 = this.不透明度条;
+    const 当前颜色 = this.拾色器类型 === "填充" ? this.填充颜色 : this.描边颜色;
+    const 当前不透明度 = this.拾色器类型 === "填充" ? this.填充不透明度 : this.描边不透明度;
+    const [红, 绿, 蓝] = 十六进制转RGB(当前颜色);
+    绘制棋盘格(上下文, 不透明度条.x, 不透明度条.y, 不透明度条.宽度, 不透明度条.高度);
+    const 不透明渐变 = 上下文.createLinearGradient(不透明度条.x, 0, 不透明度条.x + 不透明度条.宽度, 0);
+    不透明渐变.addColorStop(0, `rgba(${红}, ${绿}, ${蓝}, 0)`);
+    不透明渐变.addColorStop(1, `rgba(${红}, ${绿}, ${蓝}, 1)`);
+    上下文.fillStyle = 不透明渐变;
+    上下文.fillRect(不透明度条.x, 不透明度条.y, 不透明度条.宽度, 不透明度条.高度);
+    上下文.strokeStyle = "#484f58";
+    上下文.lineWidth = 1;
+    上下文.strokeRect(不透明度条.x + 0.5, 不透明度条.y + 0.5, 不透明度条.宽度 - 1, 不透明度条.高度 - 1);
+    const 标记x = 不透明度条.x + 2.5 + 当前不透明度 * (不透明度条.宽度 - 5);
+    上下文.beginPath();
+    上下文.moveTo(标记x, 不透明度条.y - 3);
+    上下文.lineTo(标记x, 不透明度条.y + 不透明度条.高度 + 3);
+    上下文.strokeStyle = "#000000";
+    上下文.lineWidth = 5;
+    上下文.stroke();
+    上下文.strokeStyle = "#ffffff";
+    上下文.lineWidth = 2;
+    上下文.stroke();
+
+    上下文.font = "12px 'Google Sans Code', 'JetBrains Mono', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+    上下文.textBaseline = "middle";
+    上下文.textAlign = "left";
+    上下文.fillStyle = "#abb4be";
+    上下文.fillText("不透明度", 不透明度条.x, 不透明度条.y + 24);
+    上下文.textAlign = "right";
+    const 百分比 = `${Math.round(当前不透明度 * 100)}`;
+    const 单位宽度 = 上下文.measureText("%").width;
+    上下文.fillStyle = "#79c0ff";
+    上下文.fillText(百分比, 不透明度条.x + 不透明度条.宽度 - 单位宽度 - 1, 不透明度条.y + 24);
+    上下文.fillStyle = "#abb4be";
+    上下文.fillText("%", 不透明度条.x + 不透明度条.宽度, 不透明度条.y + 24);
+
     const 颜色代码 = (this.拾色器类型 === "填充" ? this.填充颜色 : this.描边颜色).toUpperCase();
     上下文.font = "12px 'Google Sans Code', Consolas, monospace";
-    上下文.textAlign = "center";
     上下文.textBaseline = "middle";
+    上下文.textAlign = "left";
+    const 井号 = "#";
+    const 十六进制 = 颜色代码.slice(1);
+    const 井号宽 = 上下文.measureText(井号).width;
+    const 十六进制宽 = 上下文.measureText(十六进制).width;
+    const 起始x = this.拾色器.x + (this.拾色器.宽度 - 井号宽 - 十六进制宽) / 2;
+    上下文.fillStyle = "#6e7681";
+    上下文.fillText(井号, 起始x, 262);
     上下文.fillStyle = "#abb4be";
-    上下文.fillText(颜色代码, this.拾色器.x + this.拾色器.宽度 / 2, 229);
+    上下文.fillText(十六进制, 起始x + 井号宽, 262);
     上下文.restore();
   }
 
@@ -1228,6 +1373,8 @@ class 填充演示 {
       ["stroke-width", this.描边宽度, "描边宽度"],
       ["stroke", this.描边颜色, "描边颜色"],
       ["fill", this.填充颜色, "填充颜色"],
+      ...(this.描边不透明度 === 1 ? [] : [["stroke-opacity", 格式化不透明度(this.描边不透明度), "描边不透明度"]]),
+      ...(this.填充不透明度 === 1 ? [] : [["fill-opacity", 格式化不透明度(this.填充不透明度), "填充不透明度"]]),
     ]);
   }
 }
@@ -1241,6 +1388,7 @@ class 线头演示 {
     this.ctx = this.canvas.getContext("2d");
     this.描边宽度 = 30;
     this.描边颜色 = "#3f675f";
+    this.描边不透明度 = 1;
     this.显示原始路径 = false;
     this.线头 = "butt";
     this.拾色器打开 = false;
@@ -1329,9 +1477,10 @@ class 线头演示 {
       边距,
       this.画布宽度 - 边距 - 拾色器宽度,
     );
-    this.拾色器 = { x: 拾色器x, y: 76, 宽度: 拾色器宽度, 高度: 164 };
+    this.拾色器 = { x: 拾色器x, y: 76, 宽度: 拾色器宽度, 高度: 196 };
     this.色域 = { x: 拾色器x + 12, y: 88, 宽度: 拾色器宽度 - 24, 高度: 100 };
     this.明度条 = { x: 拾色器x + 12, y: 202, 宽度: 拾色器宽度 - 24, 高度: 14 };
+    this.不透明度条 = { x: 拾色器x + 12, y: 224, 宽度: 拾色器宽度 - 24, 高度: 12 };
   }
 
   绑定事件() {
@@ -1371,6 +1520,7 @@ class 线头演示 {
   获取悬停目标(x, y) {
     if (this.拾色器打开 && this.包含坐标(this.色域, x, y)) return "色域";
     if (this.拾色器打开 && this.包含坐标(this.明度条, x, y, 5)) return "明度";
+    if (this.拾色器打开 && this.包含坐标(this.不透明度条, x, y, 5)) return "不透明度";
     if (this.拾色器打开 && this.包含坐标(this.拾色器, x, y)) return "拾色器";
     if (this.包含坐标(this.原始路径按钮, x, y, 4)) return "原始路径";
     if (this.包含坐标(this.颜色按钮, x, y, 4)) return "描边颜色";
@@ -1407,6 +1557,9 @@ class 线头演示 {
     } else if (this.拾色器打开 && this.包含坐标(this.明度条, x, y, 5)) {
       this.拖拽目标 = "明度";
       this.更新明度(x);
+    } else if (this.拾色器打开 && this.包含坐标(this.不透明度条, x, y, 5)) {
+      this.拖拽目标 = "不透明度";
+      this.更新不透明度(x);
     } else if (this.拾色器打开 && this.包含坐标(this.拾色器, x, y)) {
       return;
     } else if (this.包含坐标(this.滑块, x, y, 5)) {
@@ -1442,13 +1595,18 @@ class 线头演示 {
       this.绘制();
       return;
     }
+    if (this.拖拽目标 === "不透明度") {
+      this.更新不透明度(x);
+      this.绘制();
+      return;
+    }
 
     const 悬停目标 = this.获取悬停目标(x, y);
     if (悬停目标 !== this.悬停目标) {
       this.悬停目标 = 悬停目标;
       this.绘制();
     }
-    if (悬停目标 === "描边宽度" || 悬停目标 === "明度") {
+    if (悬停目标 === "描边宽度" || 悬停目标 === "明度" || 悬停目标 === "不透明度") {
       this.canvas.style.cursor = "ew-resize";
     } else if (悬停目标 === "色域") {
       this.canvas.style.cursor = "crosshair";
@@ -1495,6 +1653,10 @@ class 线头演示 {
   更新明度(x) {
     this.颜色.v = this.限制数值((x - this.明度条.x) / this.明度条.宽度, 0, 1);
     this.更新描边颜色();
+  }
+
+  更新不透明度(x) {
+    this.描边不透明度 = this.限制数值((x - this.不透明度条.x) / this.不透明度条.宽度, 0, 1);
   }
 
   更新描边颜色() {
@@ -1559,12 +1721,14 @@ class 线头演示 {
     const 路径 = this.创建叉叉路径();
     上下文.save();
     上下文.strokeStyle = this.描边颜色;
+    上下文.globalAlpha = this.描边不透明度;
     上下文.lineCap = this.线头;
     if (this.描边宽度 > 0) {
       上下文.lineWidth = this.描边宽度;
       上下文.stroke(路径);
     }
     if (this.显示原始路径) {
+      上下文.globalAlpha = 1;
       上下文.strokeStyle = "#f0f6fc";
       上下文.lineWidth = 1;
       上下文.stroke(路径);
@@ -1753,12 +1917,56 @@ class 线头演示 {
     上下文.lineWidth = 2;
     上下文.stroke();
 
+    const 不透明度条 = this.不透明度条;
+    const 当前颜色 = this.拾色器类型 === "填充" ? this.填充颜色 : this.描边颜色;
+    const 当前不透明度 = this.拾色器类型 === "填充" ? this.填充不透明度 : this.描边不透明度;
+    const [红, 绿, 蓝] = 十六进制转RGB(当前颜色);
+    绘制棋盘格(上下文, 不透明度条.x, 不透明度条.y, 不透明度条.宽度, 不透明度条.高度);
+    const 不透明渐变 = 上下文.createLinearGradient(不透明度条.x, 0, 不透明度条.x + 不透明度条.宽度, 0);
+    不透明渐变.addColorStop(0, `rgba(${红}, ${绿}, ${蓝}, 0)`);
+    不透明渐变.addColorStop(1, `rgba(${红}, ${绿}, ${蓝}, 1)`);
+    上下文.fillStyle = 不透明渐变;
+    上下文.fillRect(不透明度条.x, 不透明度条.y, 不透明度条.宽度, 不透明度条.高度);
+    上下文.strokeStyle = "#484f58";
+    上下文.lineWidth = 1;
+    上下文.strokeRect(不透明度条.x + 0.5, 不透明度条.y + 0.5, 不透明度条.宽度 - 1, 不透明度条.高度 - 1);
+    const 标记x = 不透明度条.x + 2.5 + 当前不透明度 * (不透明度条.宽度 - 5);
+    上下文.beginPath();
+    上下文.moveTo(标记x, 不透明度条.y - 3);
+    上下文.lineTo(标记x, 不透明度条.y + 不透明度条.高度 + 3);
+    上下文.strokeStyle = "#000000";
+    上下文.lineWidth = 5;
+    上下文.stroke();
+    上下文.strokeStyle = "#ffffff";
+    上下文.lineWidth = 2;
+    上下文.stroke();
+
+    上下文.font = "12px 'Google Sans Code', 'JetBrains Mono', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+    上下文.textBaseline = "middle";
+    上下文.textAlign = "left";
+    上下文.fillStyle = "#abb4be";
+    上下文.fillText("不透明度", 不透明度条.x, 不透明度条.y + 24);
+    上下文.textAlign = "right";
+    const 百分比 = `${Math.round(当前不透明度 * 100)}`;
+    const 单位宽度 = 上下文.measureText("%").width;
+    上下文.fillStyle = "#79c0ff";
+    上下文.fillText(百分比, 不透明度条.x + 不透明度条.宽度 - 单位宽度 - 1, 不透明度条.y + 24);
+    上下文.fillStyle = "#abb4be";
+    上下文.fillText("%", 不透明度条.x + 不透明度条.宽度, 不透明度条.y + 24);
+
     const 颜色代码 = this.描边颜色.toUpperCase();
     上下文.font = "12px 'Google Sans Code', Consolas, monospace";
-    上下文.textAlign = "center";
     上下文.textBaseline = "middle";
+    上下文.textAlign = "left";
+    const 井号 = "#";
+    const 十六进制 = 颜色代码.slice(1);
+    const 井号宽 = 上下文.measureText(井号).width;
+    const 十六进制宽 = 上下文.measureText(十六进制).width;
+    const 起始x = this.拾色器.x + (this.拾色器.宽度 - 井号宽 - 十六进制宽) / 2;
+    上下文.fillStyle = "#6e7681";
+    上下文.fillText(井号, 起始x, 262);
     上下文.fillStyle = "#abb4be";
-    上下文.fillText(颜色代码, this.拾色器.x + this.拾色器.宽度 / 2, 229);
+    上下文.fillText(十六进制, 起始x + 井号宽, 262);
     上下文.restore();
   }
 
@@ -1772,6 +1980,7 @@ class 线头演示 {
     this.绘制拾色器();
     更新SVG代码("线头", [
       ["stroke-linecap", this.线头, { butt: "线头：平", round: "线头：圆", square: "线头：方" }[this.线头]],
+      ...(this.描边不透明度 === 1 ? [] : [["stroke-opacity", 格式化不透明度(this.描边不透明度), "描边不透明度"]]),
     ]);
   }
 }
@@ -1785,6 +1994,7 @@ class 拐角演示 {
     this.ctx = this.canvas.getContext("2d");
     this.描边宽度 = 30;
     this.描边颜色 = "#3f675f";
+    this.描边不透明度 = 1;
     this.显示原始路径 = false;
     this.拐角 = "miter";
     this.拾色器打开 = false;
@@ -1873,9 +2083,10 @@ class 拐角演示 {
       边距,
       this.画布宽度 - 边距 - 拾色器宽度,
     );
-    this.拾色器 = { x: 拾色器x, y: 76, 宽度: 拾色器宽度, 高度: 164 };
+    this.拾色器 = { x: 拾色器x, y: 76, 宽度: 拾色器宽度, 高度: 196 };
     this.色域 = { x: 拾色器x + 12, y: 88, 宽度: 拾色器宽度 - 24, 高度: 100 };
     this.明度条 = { x: 拾色器x + 12, y: 202, 宽度: 拾色器宽度 - 24, 高度: 14 };
+    this.不透明度条 = { x: 拾色器x + 12, y: 224, 宽度: 拾色器宽度 - 24, 高度: 12 };
   }
 
   绑定事件() {
@@ -1915,6 +2126,7 @@ class 拐角演示 {
   获取悬停目标(x, y) {
     if (this.拾色器打开 && this.包含坐标(this.色域, x, y)) return "色域";
     if (this.拾色器打开 && this.包含坐标(this.明度条, x, y, 5)) return "明度";
+    if (this.拾色器打开 && this.包含坐标(this.不透明度条, x, y, 5)) return "不透明度";
     if (this.拾色器打开 && this.包含坐标(this.拾色器, x, y)) return "拾色器";
     if (this.包含坐标(this.原始路径按钮, x, y, 4)) return "原始路径";
     if (this.包含坐标(this.颜色按钮, x, y, 4)) return "描边颜色";
@@ -1951,6 +2163,9 @@ class 拐角演示 {
     } else if (this.拾色器打开 && this.包含坐标(this.明度条, x, y, 5)) {
       this.拖拽目标 = "明度";
       this.更新明度(x);
+    } else if (this.拾色器打开 && this.包含坐标(this.不透明度条, x, y, 5)) {
+      this.拖拽目标 = "不透明度";
+      this.更新不透明度(x);
     } else if (this.拾色器打开 && this.包含坐标(this.拾色器, x, y)) {
       return;
     } else if (this.包含坐标(this.滑块, x, y, 5)) {
@@ -1986,13 +2201,18 @@ class 拐角演示 {
       this.绘制();
       return;
     }
+    if (this.拖拽目标 === "不透明度") {
+      this.更新不透明度(x);
+      this.绘制();
+      return;
+    }
 
     const 悬停目标 = this.获取悬停目标(x, y);
     if (悬停目标 !== this.悬停目标) {
       this.悬停目标 = 悬停目标;
       this.绘制();
     }
-    if (悬停目标 === "描边宽度" || 悬停目标 === "明度") {
+    if (悬停目标 === "描边宽度" || 悬停目标 === "明度" || 悬停目标 === "不透明度") {
       this.canvas.style.cursor = "ew-resize";
     } else if (悬停目标 === "色域") {
       this.canvas.style.cursor = "crosshair";
@@ -2039,6 +2259,10 @@ class 拐角演示 {
   更新明度(x) {
     this.颜色.v = this.限制数值((x - this.明度条.x) / this.明度条.宽度, 0, 1);
     this.更新描边颜色();
+  }
+
+  更新不透明度(x) {
+    this.描边不透明度 = this.限制数值((x - this.不透明度条.x) / this.不透明度条.宽度, 0, 1);
   }
 
   更新描边颜色() {
@@ -2135,12 +2359,14 @@ class 拐角演示 {
     const 路径组 = this.创建形状路径组();
     上下文.save();
     上下文.strokeStyle = this.描边颜色;
+    上下文.globalAlpha = this.描边不透明度;
     上下文.lineJoin = this.拐角;
     if (this.描边宽度 > 0) {
       上下文.lineWidth = this.描边宽度;
       路径组.forEach((路径) => 上下文.stroke(路径));
     }
     if (this.显示原始路径) {
+      上下文.globalAlpha = 1;
       上下文.strokeStyle = "#f0f6fc";
       上下文.lineWidth = 1;
       路径组.forEach((路径) => 上下文.stroke(路径));
@@ -2329,12 +2555,56 @@ class 拐角演示 {
     上下文.lineWidth = 2;
     上下文.stroke();
 
+    const 不透明度条 = this.不透明度条;
+    const 当前颜色 = this.拾色器类型 === "填充" ? this.填充颜色 : this.描边颜色;
+    const 当前不透明度 = this.拾色器类型 === "填充" ? this.填充不透明度 : this.描边不透明度;
+    const [红, 绿, 蓝] = 十六进制转RGB(当前颜色);
+    绘制棋盘格(上下文, 不透明度条.x, 不透明度条.y, 不透明度条.宽度, 不透明度条.高度);
+    const 不透明渐变 = 上下文.createLinearGradient(不透明度条.x, 0, 不透明度条.x + 不透明度条.宽度, 0);
+    不透明渐变.addColorStop(0, `rgba(${红}, ${绿}, ${蓝}, 0)`);
+    不透明渐变.addColorStop(1, `rgba(${红}, ${绿}, ${蓝}, 1)`);
+    上下文.fillStyle = 不透明渐变;
+    上下文.fillRect(不透明度条.x, 不透明度条.y, 不透明度条.宽度, 不透明度条.高度);
+    上下文.strokeStyle = "#484f58";
+    上下文.lineWidth = 1;
+    上下文.strokeRect(不透明度条.x + 0.5, 不透明度条.y + 0.5, 不透明度条.宽度 - 1, 不透明度条.高度 - 1);
+    const 标记x = 不透明度条.x + 2.5 + 当前不透明度 * (不透明度条.宽度 - 5);
+    上下文.beginPath();
+    上下文.moveTo(标记x, 不透明度条.y - 3);
+    上下文.lineTo(标记x, 不透明度条.y + 不透明度条.高度 + 3);
+    上下文.strokeStyle = "#000000";
+    上下文.lineWidth = 5;
+    上下文.stroke();
+    上下文.strokeStyle = "#ffffff";
+    上下文.lineWidth = 2;
+    上下文.stroke();
+
+    上下文.font = "12px 'Google Sans Code', 'JetBrains Mono', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+    上下文.textBaseline = "middle";
+    上下文.textAlign = "left";
+    上下文.fillStyle = "#abb4be";
+    上下文.fillText("不透明度", 不透明度条.x, 不透明度条.y + 24);
+    上下文.textAlign = "right";
+    const 百分比 = `${Math.round(当前不透明度 * 100)}`;
+    const 单位宽度 = 上下文.measureText("%").width;
+    上下文.fillStyle = "#79c0ff";
+    上下文.fillText(百分比, 不透明度条.x + 不透明度条.宽度 - 单位宽度 - 1, 不透明度条.y + 24);
+    上下文.fillStyle = "#abb4be";
+    上下文.fillText("%", 不透明度条.x + 不透明度条.宽度, 不透明度条.y + 24);
+
     const 颜色代码 = this.描边颜色.toUpperCase();
     上下文.font = "12px 'Google Sans Code', Consolas, monospace";
-    上下文.textAlign = "center";
     上下文.textBaseline = "middle";
+    上下文.textAlign = "left";
+    const 井号 = "#";
+    const 十六进制 = 颜色代码.slice(1);
+    const 井号宽 = 上下文.measureText(井号).width;
+    const 十六进制宽 = 上下文.measureText(十六进制).width;
+    const 起始x = this.拾色器.x + (this.拾色器.宽度 - 井号宽 - 十六进制宽) / 2;
+    上下文.fillStyle = "#6e7681";
+    上下文.fillText(井号, 起始x, 262);
     上下文.fillStyle = "#abb4be";
-    上下文.fillText(颜色代码, this.拾色器.x + this.拾色器.宽度 / 2, 229);
+    上下文.fillText(十六进制, 起始x + 井号宽, 262);
     上下文.restore();
   }
 
@@ -2352,6 +2622,7 @@ class 拐角演示 {
         this.拐角,
         { miter: "拐角：尖", round: "拐角：圆", bevel: "拐角：切" }[this.拐角],
       ],
+      ...(this.描边不透明度 === 1 ? [] : [["stroke-opacity", 格式化不透明度(this.描边不透明度), "描边不透明度"]]),
     ]);
   }
 }

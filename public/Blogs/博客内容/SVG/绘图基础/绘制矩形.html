@@ -411,7 +411,7 @@
         border-radius: 50%;
         border: 2px solid #fff;
         box-shadow: 0 0 0 1px #000;
-        transform: translate(-50%, -50%);
+        transform: translateY(-50%);
         pointer-events: none;
       }
       .color-presets {
@@ -454,6 +454,63 @@
       }
       .color-hex input:focus {
         border-color: var(--accent);
+      }
+      /* ---- 不透明度滑块：棋盘格底 + 当前色渐变 ---- */
+      .alpha-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .alpha-row > span {
+        flex-shrink: 0;
+        font-size: 12px;
+        color: lightskyblue;
+      }
+      .alpha-row .alpha-val {
+        width: 30px;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        color: var(--accent);
+      }
+      .alpha-val .alpha-num {
+        color: var(--accent);
+      }
+      .alpha-val .alpha-pct {
+        margin-left: 1px;
+        color: var(--muted);
+      }
+      .alpha-bar {
+        position: relative;
+        flex: 1;
+        min-width: 0;
+        height: 14px;
+        border-radius: 7px;
+        cursor: pointer;
+        touch-action: none;
+        background-color: #fff;
+        background-image:
+          linear-gradient(45deg, #999 25%, transparent 25%, transparent 75%, #999 75%),
+          linear-gradient(45deg, #999 25%, transparent 25%, transparent 75%, #999 75%);
+        background-size: 8px 8px;
+        background-position: 0 0, 4px 4px;
+      }
+      .alpha-bar-fill {
+        position: absolute;
+        inset: 0;
+        border-radius: 7px;
+        background: linear-gradient(to right, transparent, var(--alpha-color, #fff));
+      }
+      .alpha-cursor {
+        position: absolute;
+        top: 50%;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        border: 2px solid #fff;
+        box-shadow: 0 0 0 1px #000;
+        transform: translateY(-50%);
+        pointer-events: none;
       }
 
       .center-actions {
@@ -711,6 +768,14 @@
     <div id="colorPopover" class="color-popover">
       <div class="sv-panel" id="svPanel"><div class="sv-cursor" id="svCursor"></div></div>
       <div class="hue-bar" id="hueBar"><div class="hue-cursor" id="hueCursor"></div></div>
+      <div class="alpha-row">
+        <span>不透明度</span>
+        <div class="alpha-bar" id="alphaBar">
+          <div class="alpha-bar-fill"></div>
+          <div class="alpha-cursor" id="alphaCursor"></div>
+        </div>
+        <span class="alpha-val" id="alphaVal"><span class="alpha-num" id="alphaNum">100</span><span class="alpha-pct">%</span></span>
+      </div>
       <div class="color-presets" id="colorPresets"></div>
       <div class="color-hex"><span>HEX</span><input type="text" id="hexInput" spellcheck="false" /></div>
     </div>
@@ -939,7 +1004,9 @@
         shape.setAttribute("rx", geo.rx);
         shape.setAttribute("stroke-width", geo.sw);
         shape.setAttribute("stroke", colors.stroke);
+        shape.setAttribute("stroke-opacity", fmtAlpha(alphas.stroke));
         shape.setAttribute("fill", colors.fill);
+        shape.setAttribute("fill-opacity", fmtAlpha(alphas.fill));
       }
       // 输入框局部着色：真实文本透明，用覆盖层显示数值（负号 #aaa + 2px 间距）
       function syncNumDisplays() {
@@ -1085,11 +1152,13 @@
           '    height="' + val("h") + '"' + cmt("高度"),
           '    rx="' + val("rx") + '"' + cmt("圆角半径"),
           '    stroke="' + colors.stroke + '"' + cmt("描边颜色"),
+          '    stroke-opacity="' + fmtAlpha(alphas.stroke) + '"' + cmt("描边不透明度"),
           '    stroke-width="' + val("sw") + '"' + cmt("描边宽度"),
           '    fill="' + colors.fill + '"' + cmt("填充颜色"),
+          '    fill-opacity="' + fmtAlpha(alphas.fill) + '"' + cmt("填充不透明度"),
           "  />",
           "</svg>",
-        ].join("\n");
+        ].filter((line) => !line.includes('opacity="1"')).join("\n");
       }
       function wrapCodeNumbers(root) {
         const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -1149,11 +1218,23 @@
         svCursor = $("svCursor");
       const hueBar = $("hueBar"),
         hueCursor = $("hueCursor");
+      const alphaBar = $("alphaBar"),
+        alphaCursor = $("alphaCursor"),
+        alphaVal = $("alphaVal"),
+        alphaNum = $("alphaNum");
       const hexInput = $("hexInput"),
         presetsBox = $("colorPresets");
       const triggers = Array.from(document.querySelectorAll(".color-trigger"));
       let colorTarget = "stroke";
       let curHsv = { h: 0, s: 0, v: 0 };
+      const alphas = { stroke: 1, fill: 1 };
+      function fmtAlpha(a) {
+        return parseFloat(Number(a).toFixed(2)).toString();
+      }
+      let curAlpha = 1;
+      const CHECKER_BG =
+        "linear-gradient(45deg, #999 25%, transparent 25%, transparent 75%, #999 75%)," +
+        "linear-gradient(45deg, #999 25%, transparent 25%, transparent 75%, #999 75%)";
 
       function hexToRgb(hex) {
         hex = hex.replace("#", "");
@@ -1214,26 +1295,42 @@
       }
       function updateTriggers() {
         triggers.forEach((t) => {
-          t.style.background = colors[t.dataset.target];
+          const rgb = hexToRgb(colors[t.dataset.target]);
+          const c = "rgba(" + rgb.r + "," + rgb.g + "," + rgb.b + "," + alphas[t.dataset.target] + ")";
+          t.style.backgroundImage = "linear-gradient(" + c + "," + c + ")," + CHECKER_BG;
+          t.style.backgroundSize = "auto, 8px 8px, 8px 8px";
+          t.style.backgroundPosition = "0 0, 0 0, 4px 4px";
         });
       }
       function updateColorUI() {
         svPanel.style.setProperty("--hue", curHsv.h);
         svCursor.style.left = curHsv.s * 100 + "%";
         svCursor.style.top = (1 - curHsv.v) * 100 + "%";
-        hueCursor.style.left = (curHsv.h / 360) * 100 + "%";
-        hexInput.value = colors[colorTarget];
+        hueCursor.style.left = "calc(" + (curHsv.h / 360) * 100 + "% - " + (curHsv.h / 360) * 14 + "px)";
+        alphaBar.style.setProperty("--alpha-color", colors[colorTarget]);
+        alphaCursor.style.left = "calc(" + curAlpha * 100 + "% - " + curAlpha * 14 + "px)";
+        alphaNum.textContent = Math.round(curAlpha * 100);
+        hexInput.value =
+          colors[colorTarget] + Math.round(parseFloat(fmtAlpha(curAlpha)) * 255).toString(16).padStart(2, "0");
       }
-      function commitHsv(hsv) {
+      function commitHsv(hsv, a) {
         curHsv = hsv;
+        if (a !== undefined) {
+          curAlpha = Math.max(0, Math.min(1, a));
+          alphas[colorTarget] = curAlpha;
+        }
         const rgb = hsvToRgb(hsv.h, hsv.s, hsv.v);
         colors[colorTarget] = rgbToHex(rgb.r, rgb.g, rgb.b);
         updateColorUI();
         updateTriggers();
         render(false);
       }
+      function commitAlpha(a) {
+        commitHsv(curHsv, a);
+      }
       function openColor(target, trigger) {
         colorTarget = target;
+        curAlpha = alphas[target];
         const rgb = hexToRgb(colors[target]);
         curHsv = rgbToHsv(rgb.r, rgb.g, rgb.b);
         popover.style.display = "block";
@@ -1279,6 +1376,7 @@
       }
       bindDrag(svPanel, (x, y) => commitHsv({ h: curHsv.h, s: x, v: 1 - y }));
       bindDrag(hueBar, (x) => commitHsv({ h: x * 360, s: curHsv.s, v: curHsv.v }));
+      bindDrag(alphaBar, (x) => commitAlpha(x));
 
       const PRESETS = [
         "#ffffff",
@@ -1305,12 +1403,23 @@
         presetsBox.appendChild(b);
       });
       hexInput.addEventListener("change", () => {
-        const m = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(hexInput.value.trim());
-        if (m) {
-          const rgb = hexToRgb(m[1]);
-          commitHsv(rgbToHsv(rgb.r, rgb.g, rgb.b));
-        } else {
+        const m = /^#?([0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{4}|[0-9a-f]{3})$/i.exec(hexInput.value.trim());
+        if (!m) {
           updateColorUI();
+          return;
+        }
+        let hex = m[1];
+        if (hex.length === 4 || hex.length === 8)
+          hex = hex
+            .split("")
+            .map((c) => c + c)
+            .join("");
+        if (hex.length === 8) {
+          const rgb = hexToRgb(hex.slice(0, 6));
+          commitHsv(rgbToHsv(rgb.r, rgb.g, rgb.b), parseInt(hex.slice(6, 8), 16) / 255);
+        } else {
+          const rgb = hexToRgb(hex);
+          commitHsv(rgbToHsv(rgb.r, rgb.g, rgb.b));
         }
       });
       triggers.forEach((t) =>
