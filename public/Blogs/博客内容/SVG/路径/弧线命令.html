@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SVG 路径曲线命令配置器</title>
+    <title>SVG 路径弧线命令配置器</title>
     <link rel="stylesheet" href="./index.css" />
     <style>
       :root {
@@ -34,13 +34,23 @@
         width: 100vw;
         height: 100vh;
       }
+      #ticksTop,
+      #ticksLeft {
+        user-select: none;
+      }
       #shapeHit {
         cursor: move;
       }
-      /* 所有坐标手柄始终显现 */
+      /* 坐标手柄默认隐藏，悬停手柄或对应坐标行时才显现 */
       #vertexHandles circle {
-        opacity: 1;
+        opacity: 0;
         cursor: grab;
+        transition: opacity 120ms ease;
+      }
+      #vertexHandles circle.is-highlighted,
+      #vertexHandles circle.is-dragging,
+      #vertexHandles.is-shape-dragging circle {
+        opacity: 1;
       }
       #vertexHandles circle.control-handle {
         stroke: #f8da63;
@@ -49,11 +59,6 @@
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 12px;
-      }
-      #pointsList[data-curve-type="cubic"] {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 8px;
-        margin-bottom: 10px;
       }
       .point-row-head {
         display: flex;
@@ -64,10 +69,6 @@
       .point-title {
         font-size: 12px;
         color: lightskyblue;
-      }
-      .point-title .pt-num {
-        color: var(--accent);
-        margin-left: 2px;
       }
       #pointsList .point-row .dual {
         flex-direction: column;
@@ -96,6 +97,44 @@
           inset 0 -14px #fff1,
           inset 14px 0 #fff1,
           inset -14px 0 #fff1;
+      }
+      #panelOrb {
+        position: fixed;
+        z-index: 40;
+        display: none;
+        width: 40px;
+        height: 40px;
+        cursor: pointer;
+        touch-action: none;
+        user-select: none;
+        filter: brightness(0.55) drop-shadow(0 3px 4px #0008);
+        transition: filter 150ms ease;
+      }
+      #panelOrb:hover,
+      #panelOrb.is-dragging {
+        filter: brightness(1) drop-shadow(0 3px 4px #0008);
+      }
+      #panelOrb.is-dragging {
+        cursor: grabbing;
+      }
+      #codeBoxOrb {
+        position: fixed;
+        z-index: 40;
+        display: none;
+        width: 40px;
+        height: 40px;
+        cursor: pointer;
+        touch-action: none;
+        user-select: none;
+        filter: brightness(0.55) drop-shadow(0 3px 4px #0008);
+        transition: filter 150ms ease;
+      }
+      #codeBoxOrb:hover,
+      #codeBoxOrb.is-dragging {
+        filter: brightness(1) drop-shadow(0 3px 4px #0008);
+      }
+      #codeBoxOrb.is-dragging {
+        cursor: grabbing;
       }
       .row {
         margin-bottom: 14px;
@@ -154,7 +193,7 @@
         color: var(--muted);
         pointer-events: none;
       }
-      /* 无内部标签的数字字段（描边宽度 / 实线长度 / 虚线长度） */
+      /* 无内部标签的数字字段（弧线参数 / 描边宽度 / 实线长度 / 虚线长度） */
       .num-field.no-label input[type="number"],
       .num-field.no-label .num-display {
         padding-left: 8px;
@@ -165,7 +204,7 @@
         font-family: inherit;
         width: 0;
         flex: 1;
-        min-width: 87px;
+        min-width: 55px;
         padding: 7px 8px 7px 44px;
         background: #1c1c1e;
         border: 1px solid var(--border);
@@ -292,6 +331,14 @@
         border-color: var(--accent);
         color: var(--accent);
         background: #222a30;
+      }
+      .flag-row {
+        gap: 25px;
+      }
+      .flag-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
       }
 
       /* ---- 路径选项 ---- */
@@ -575,7 +622,6 @@
         background: #3a3a3c;
         border-radius: 4px;
       }
-
     </style>
   </head>
   <body>
@@ -586,17 +632,35 @@
         </filter>
       </defs>
       <g id="controlGuides" pointer-events="none"></g>
-      <path id="shape" d="M0,0 C0,0 0,0 0,0" stroke-width="0" fill="#26234e" stroke="none" />
-      <path id="shapeHit" d="M0,0 C0,0 0,0 0,0" stroke="transparent" stroke-width="20" fill="transparent" />
+      <path id="shape" d="M0,0 L0,0 A1 1 0 0 1 0,0 L0,0" stroke-width="0" fill="#26234e" stroke="none" />
+      <path id="shapeHit" d="M0,0 L0,0 A1 1 0 0 1 0,0 L0,0" stroke="transparent" stroke-width="20" fill="transparent" />
       <g id="vertexHandles"></g>
       <g id="guide" style="display: none" pointer-events="none">
         <line id="guideV" stroke="#888" stroke-width="1.5" stroke-dasharray="6 5" />
         <line id="guideH" stroke="#888" stroke-width="1.5" stroke-dasharray="6 5" />
-        <text id="coordLabel" font-size="14" font-family="inherit" text-anchor="end" filter="url(#labelShadow)"><tspan id="coordX" fill="#fff"></tspan><tspan fill="#aaa">,</tspan><tspan id="coordY" dx="4" fill="#fff"></tspan></text>
+        <text id="coordLabel" font-size="14" font-family="inherit" text-anchor="end" filter="url(#labelShadow)">
+          <tspan id="coordX" fill="#fff"></tspan>
+          <tspan fill="#aaa">,</tspan>
+          <tspan id="coordY" dx="4" fill="#fff"></tspan>
+        </text>
       </g>
       <g id="allGuides" style="display: none" pointer-events="none"></g>
       <g id="ticksTop" pointer-events="none"></g>
       <g id="ticksLeft" pointer-events="none"></g>
+    </svg>
+
+    <svg id="panelOrb" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="button" aria-label="将面板移回视口">
+      <image href="../Images/配置.svg" width="24" height="24" />
+    </svg>
+
+    <svg
+      id="codeBoxOrb"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 52 52"
+      role="button"
+      aria-label="将代码面板移回视口"
+    >
+      <image href="../Images/代码.svg" width="52" height="52" />
     </svg>
 
     <div id="panel">
@@ -606,16 +670,132 @@
           <button type="button" class="unit-btn active" data-type="absolute">绝对</button>
           <button type="button" class="unit-btn" data-type="relative">相对</button>
         </div>
-        <span class="unit-title">曲线</span>
-        <div class="unit-switch" id="curveTypeSwitch">
-          <button type="button" class="unit-btn active" data-type="cubic">三次</button>
-          <button type="button" class="unit-btn" data-type="quadratic">二次</button>
-        </div>
         <button class="center-btn" id="recenter">路径居中</button>
       </div>
 
       <div class="row">
         <div id="pointsList"></div>
+      </div>
+
+      <div class="row" id="arcFields">
+        <div class="dual">
+          <div class="field">
+            <span>水平半径</span>
+            <div class="num-field no-label">
+              <input type="number" id="rx" data-field="rx" step="1" placeholder="0" />
+              <span class="num-display"></span>
+              <div class="stepper">
+                <button type="button" class="step-btn" data-dir="1" aria-label="增加">
+                  <svg viewBox="0 0 10 6" width="9" height="6">
+                    <path
+                      d="M1 5 L5 1 L9 5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </button>
+                <button type="button" class="step-btn" data-dir="-1" aria-label="减少">
+                  <svg viewBox="0 0 10 6" width="9" height="6">
+                    <path
+                      d="M1 1 L5 5 L9 1"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <span>垂直半径</span>
+            <div class="num-field no-label">
+              <input type="number" id="ry" data-field="ry" step="1" placeholder="0" />
+              <span class="num-display"></span>
+              <div class="stepper">
+                <button type="button" class="step-btn" data-dir="1" aria-label="增加">
+                  <svg viewBox="0 0 10 6" width="9" height="6">
+                    <path
+                      d="M1 5 L5 1 L9 5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </button>
+                <button type="button" class="step-btn" data-dir="-1" aria-label="减少">
+                  <svg viewBox="0 0 10 6" width="9" height="6">
+                    <path
+                      d="M1 1 L5 5 L9 1"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <span>旋转角度</span>
+            <div class="num-field no-label">
+              <input type="number" id="rotation" data-field="rotation" step="1" placeholder="0" />
+              <span class="num-display"></span>
+              <div class="stepper">
+                <button type="button" class="step-btn" data-dir="1" aria-label="增加">
+                  <svg viewBox="0 0 10 6" width="9" height="6">
+                    <path
+                      d="M1 5 L5 1 L9 5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </button>
+                <button type="button" class="step-btn" data-dir="-1" aria-label="减少">
+                  <svg viewBox="0 0 10 6" width="9" height="6">
+                    <path
+                      d="M1 1 L5 5 L9 1"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row unit-row flag-row">
+        <div class="flag-group">
+          <span class="unit-title">大弧</span>
+          <div class="unit-switch" id="largeArcSwitch">
+            <button type="button" class="unit-btn" data-val="1">是</button>
+            <button type="button" class="unit-btn active" data-val="0">否</button>
+          </div>
+        </div>
+        <div class="flag-group">
+          <span class="unit-title">扫掠</span>
+          <div class="unit-switch" id="sweepSwitch">
+            <button type="button" class="unit-btn active" data-val="1">是</button>
+            <button type="button" class="unit-btn" data-val="0">否</button>
+          </div>
+        </div>
       </div>
 
       <div class="row" id="settingFields">
@@ -626,8 +806,30 @@
               <input type="number" id="sw" data-field="sw" step="1" placeholder="0" />
               <span class="num-display"></span>
               <div class="stepper">
-                <button type="button" class="step-btn" data-dir="1" aria-label="增加"><svg viewBox="0 0 10 6" width="9" height="6"><path d="M1 5 L5 1 L9 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
-                <button type="button" class="step-btn" data-dir="-1" aria-label="减少"><svg viewBox="0 0 10 6" width="9" height="6"><path d="M1 1 L5 5 L9 1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+                <button type="button" class="step-btn" data-dir="1" aria-label="增加">
+                  <svg viewBox="0 0 10 6" width="9" height="6">
+                    <path
+                      d="M1 5 L5 1 L9 5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </button>
+                <button type="button" class="step-btn" data-dir="-1" aria-label="减少">
+                  <svg viewBox="0 0 10 6" width="9" height="6">
+                    <path
+                      d="M1 1 L5 5 L9 1"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </button>
               </div>
             </div>
           </div>
@@ -637,8 +839,30 @@
               <input type="number" id="dashSolid" data-field="dashSolid" step="1" placeholder="0" />
               <span class="num-display"></span>
               <div class="stepper">
-                <button type="button" class="step-btn" data-dir="1" aria-label="增加"><svg viewBox="0 0 10 6" width="9" height="6"><path d="M1 5 L5 1 L9 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
-                <button type="button" class="step-btn" data-dir="-1" aria-label="减少"><svg viewBox="0 0 10 6" width="9" height="6"><path d="M1 1 L5 5 L9 1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+                <button type="button" class="step-btn" data-dir="1" aria-label="增加">
+                  <svg viewBox="0 0 10 6" width="9" height="6">
+                    <path
+                      d="M1 5 L5 1 L9 5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </button>
+                <button type="button" class="step-btn" data-dir="-1" aria-label="减少">
+                  <svg viewBox="0 0 10 6" width="9" height="6">
+                    <path
+                      d="M1 1 L5 5 L9 1"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </button>
               </div>
             </div>
           </div>
@@ -648,8 +872,30 @@
               <input type="number" id="dashGap" data-field="dashGap" step="1" placeholder="0" />
               <span class="num-display"></span>
               <div class="stepper">
-                <button type="button" class="step-btn" data-dir="1" aria-label="增加"><svg viewBox="0 0 10 6" width="9" height="6"><path d="M1 5 L5 1 L9 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
-                <button type="button" class="step-btn" data-dir="-1" aria-label="减少"><svg viewBox="0 0 10 6" width="9" height="6"><path d="M1 1 L5 5 L9 1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+                <button type="button" class="step-btn" data-dir="1" aria-label="增加">
+                  <svg viewBox="0 0 10 6" width="9" height="6">
+                    <path
+                      d="M1 5 L5 1 L9 5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </button>
+                <button type="button" class="step-btn" data-dir="-1" aria-label="减少">
+                  <svg viewBox="0 0 10 6" width="9" height="6">
+                    <path
+                      d="M1 1 L5 5 L9 1"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </button>
               </div>
             </div>
           </div>
@@ -659,12 +905,10 @@
       <div class="row cap-row">
         <button type="button" class="close-btn" id="closePath" aria-pressed="false">闭合路径</button>
         <div class="field color-field">
-          <span>描边颜色</span
-          ><button type="button" class="color-trigger" id="strokeTrigger" data-target="stroke"></button>
+          <span>描边</span><button type="button" class="color-trigger" id="strokeTrigger" data-target="stroke"></button>
         </div>
         <div class="field color-field">
-          <span>填充颜色</span
-          ><button type="button" class="color-trigger" id="fillTrigger" data-target="fill"></button>
+          <span>填充</span><button type="button" class="color-trigger" id="fillTrigger" data-target="fill"></button>
         </div>
       </div>
     </div>
@@ -686,9 +930,13 @@
       const shape = $("shape");
       const shapeHit = $("shapeHit");
       const controlGuides = $("controlGuides");
+      const panelOrb = $("panelOrb");
       const vertexHandles = $("vertexHandles");
       const pointsList = $("pointsList");
       const els = {
+        rx: $("rx"),
+        ry: $("ry"),
+        rotation: $("rotation"),
         sw: $("sw"),
         dashSolid: $("dashSolid"),
         dashGap: $("dashGap"),
@@ -698,7 +946,8 @@
       const codeOut = $("codeOut");
       const copyBtn = $("copyBtn");
       const coordTypeBtns = Array.from(document.querySelectorAll("#coordTypeSwitch .unit-btn"));
-      const curveTypeBtns = Array.from(document.querySelectorAll("#curveTypeSwitch .unit-btn"));
+      const largeArcBtns = Array.from(document.querySelectorAll("#largeArcSwitch .unit-btn"));
+      const sweepBtns = Array.from(document.querySelectorAll("#sweepSwitch .unit-btn"));
       const ticksTop = $("ticksTop"),
         ticksLeft = $("ticksLeft");
       const guide = $("guide"),
@@ -716,36 +965,29 @@
       const SVG_NS = "http://www.w3.org/2000/svg";
       const VERTEX_HANDLE_R = 5;
       const SNAP_TOLERANCE = 5;
+      const PANEL_ORB_RADIUS = 20;
+      const PANEL_ORB_VIEWPORT_MARGIN = 10;
 
       let guideDirection = null;
       let guideIndex = -1;
       let followCenter = true;
       let coordinateType = "absolute";
-      let curveType = "cubic";
       let closePath = false;
       let centerAnim = null;
       let draggingVertex = -1;
       let shapeDragging = false;
       let dragOffset = { x: 0, y: 0 };
-      // 三次曲线依次使用 M、C、S；二次曲线依次使用 M、Q、T
-      const curvePoints = {
-        cubic: [
-          { x: 340, y: 520 },
-          { x: 340, y: 280 },
-          { x: 640, y: 280 },
-          { x: 640, y: 520 },
-          { x: 940, y: 760 },
-          { x: 940, y: 520 },
-        ],
-        quadratic: [
-          { x: 340, y: 520 },
-          { x: 490, y: 280 },
-          { x: 640, y: 520 },
-          { x: 940, y: 520 },
-        ],
-      };
-      let points = curvePoints[curveType];
+      // 路径依次为：M 起点、L 弧线起点、A 弧线终点、L 终点；四点的起始垂直位置一致
+      const points = [
+        { x: 360, y: 520 },
+        { x: 460, y: 520 },
+        { x: 740, y: 520 },
+        { x: 840, y: 520 },
+      ];
       let geoPoints = points.map((p) => ({ ...p }));
+      // A 命令：A rx ry x-axis-rotation large-arc-flag sweep-flag x y
+      // 大弧：0=小、1=大（默认小）；扫掠：1=是、0=否（默认是）
+      const arc = { rx: 220, ry: 150, rotation: 0, largeArc: 0, sweep: 1 };
       const dispVal = { sw: 4, dashSolid: 0, dashGap: 0 };
       const geo = { sw: 4, dashSolid: 0, dashGap: 0 };
       const colors = { stroke: "#4b788c", fill: "#26234e" };
@@ -822,6 +1064,10 @@
           tspan.textContent = s;
         }
       }
+      function guideOrigin(index) {
+        const origin = coordinateType === "relative" ? segmentStartPoint(index) : null;
+        return origin || { x: 0, y: 0 };
+      }
       function updateGuide() {
         if (guideIndex < 0 || guideIndex >= geoPoints.length) {
           guide.style.display = "none";
@@ -830,15 +1076,16 @@
         guide.style.display = "";
         const m = metrics();
         const p = geoPoints[guideIndex];
+        const origin = guideOrigin(guideIndex);
         guideV.setAttribute("stroke", guideDirection === "vertical" ? "#f8da63" : "#888");
         guideH.setAttribute("stroke", guideDirection === "horizontal" ? "#f8da63" : "#888");
         coordX.setAttribute("fill", guideDirection === "horizontal" ? "#f8da63" : "#fff");
         coordY.setAttribute("fill", guideDirection === "vertical" ? "#f8da63" : "#fff");
         guideV.setAttribute("x1", p.x);
-        guideV.setAttribute("y1", 0);
+        guideV.setAttribute("y1", origin.y);
         guideV.setAttribute("x2", p.x);
         guideV.setAttribute("y2", p.y);
-        guideH.setAttribute("x1", 0);
+        guideH.setAttribute("x1", origin.x);
         guideH.setAttribute("y1", p.y);
         guideH.setAttribute("x2", p.x);
         guideH.setAttribute("y2", p.y);
@@ -862,13 +1109,34 @@
         let html = "";
         activePointIndexes().forEach((i) => {
           const p = geoPoints[i];
+          const origin = guideOrigin(i);
           const displayedPoint = displayPoint(i);
           html +=
-            '<line x1="' + p.x + '" y1="0" x2="' + p.x + '" y2="' + p.y + '" stroke="#888" stroke-width="1.5" stroke-dasharray="6 5"/>';
+            '<line x1="' +
+            p.x +
+            '" y1="' +
+            origin.y +
+            '" x2="' +
+            p.x +
+            '" y2="' +
+            p.y +
+            '" stroke="#888" stroke-width="1.5" stroke-dasharray="6 5"/>';
           html +=
-            '<line x1="0" y1="' + p.y + '" x2="' + p.x + '" y2="' + p.y + '" stroke="#888" stroke-width="1.5" stroke-dasharray="6 5"/>';
+            '<line x1="' +
+            origin.x +
+            '" y1="' +
+            p.y +
+            '" x2="' +
+            p.x +
+            '" y2="' +
+            p.y +
+            '" stroke="#888" stroke-width="1.5" stroke-dasharray="6 5"/>';
           html +=
-            '<text x="' + (p.x - 10) + '" y="' + (p.y - 10) + '" fill="#fff" font-size="14" font-family="inherit" text-anchor="end" filter="url(#labelShadow)">' +
+            '<text x="' +
+            (p.x - 10) +
+            '" y="' +
+            (p.y - 10) +
+            '" fill="#fff" font-size="14" font-family="inherit" text-anchor="end" filter="url(#labelShadow)">' +
             coordTspanHtml(displayedPoint.x, "x", m) +
             '<tspan fill="#aaa">,</tspan><tspan dx="4">' +
             coordTspanHtml(displayedPoint.y, "y", m) +
@@ -887,45 +1155,42 @@
           "</div>"
         );
       }
-      function curveSegments() {
-        const segments = [];
-        if (curveType === "cubic") {
-          if (points.length >= 4)
-            segments.push({ startIndex: 0, controlIndexes: [1, 2], endIndex: 3, smooth: false });
-          for (let i = 4; i + 1 < points.length; i += 2) {
-            segments.push({ startIndex: i - 1, controlIndexes: [i], endIndex: i + 1, smooth: true });
-          }
-        } else {
-          if (points.length >= 3)
-            segments.push({ startIndex: 0, controlIndexes: [1], endIndex: 2, smooth: false });
-          for (let i = 3; i < points.length; i++) {
-            segments.push({ startIndex: i - 1, controlIndexes: [], endIndex: i, smooth: true });
-          }
-        }
-        return segments;
+      const pointLabels = ["弧线起点", "弧线终点"];
+      function isArcPoint(index) {
+        return index === 1 || index === 2;
       }
-      function isControlPoint(index) {
-        return curveSegments().some((segment) => segment.controlIndexes.includes(index));
+      function setHandleHighlight(index, on) {
+        const handle = vertexHandles.children[index];
+        if (handle) handle.classList.toggle("is-highlighted", on);
       }
       function pointRowHtml(i) {
         return (
-          '<div class="point-row" data-index="' + i + '">' +
-          '<div class="point-row-head"><span class="point-title">坐标<span class="pt-num">' +
-          (i + 1) +
-          "</span></span></div>" +
+          '<div class="point-row" data-index="' +
+          i +
+          '">' +
+          '<div class="point-row-head"><span class="point-title">' +
+          pointLabels[i - 1] +
+          "</span></div>" +
           '<div class="dual">' +
           '<div class="field"><div class="num-field"><span class="axis-label">水平</span>' +
-          '<input type="number" data-index="' + i + '" data-axis="x" step="1" placeholder="X" />' +
-          '<span class="num-display"></span>' + stepperHtml() + "</div></div>" +
+          '<input type="number" data-index="' +
+          i +
+          '" data-axis="x" step="1" placeholder="X" />' +
+          '<span class="num-display"></span>' +
+          stepperHtml() +
+          "</div></div>" +
           '<div class="field"><div class="num-field"><span class="axis-label">垂直</span>' +
-          '<input type="number" data-index="' + i + '" data-axis="y" step="1" placeholder="Y" />' +
-          '<span class="num-display"></span>' + stepperHtml() + "</div></div>" +
+          '<input type="number" data-index="' +
+          i +
+          '" data-axis="y" step="1" placeholder="Y" />' +
+          '<span class="num-display"></span>' +
+          stepperHtml() +
+          "</div></div>" +
           "</div></div>"
         );
       }
       function buildPointRows() {
-        pointsList.dataset.curveType = curveType;
-        pointsList.innerHTML = points.map((_, i) => pointRowHtml(i)).join("");
+        pointsList.innerHTML = [1, 2].map((i) => pointRowHtml(i)).join("");
         pointsList.querySelectorAll(".point-row").forEach((row) => {
           const i = +row.dataset.index;
           row.addEventListener("mouseenter", () => {
@@ -933,11 +1198,13 @@
               guideIndex = i;
               updateGuide();
             }
+            setHandleHighlight(i, true);
           });
           row.addEventListener("mouseleave", () => {
             if (draggingVertex < 0 && !shapeDragging) {
               guideIndex = -1;
               updateGuide();
+              setHandleHighlight(i, false);
             }
           });
           row.querySelectorAll(".field").forEach((field) => {
@@ -969,10 +1236,7 @@
       }
 
       function segmentStartPoint(index) {
-        const segment = curveSegments().find(
-          (item) => item.endIndex === index || item.controlIndexes.includes(index),
-        );
-        return segment ? geoPoints[segment.startIndex] : null;
+        return index <= 0 ? null : geoPoints[index - 1];
       }
       function displayPoint(index) {
         const p = geoPoints[index];
@@ -986,11 +1250,17 @@
           const index = +inp.dataset.index;
           inp.value = toDisplay(displayPoint(index)[inp.dataset.axis]);
         });
+        els.rx.value = arc.rx;
+        els.ry.value = arc.ry;
+        els.rotation.value = arc.rotation;
         els.sw.value = dispVal.sw;
         els.dashSolid.value = dispVal.dashSolid;
         els.dashGap.value = dispVal.dashGap;
         coordTypeBtns.forEach((b) => b.classList.toggle("active", b.dataset.type === coordinateType));
-        curveTypeBtns.forEach((b) => b.classList.toggle("active", b.dataset.type === curveType));
+        largeArcBtns.forEach((b) => b.classList.toggle("active", +b.dataset.val === arc.largeArc));
+        sweepBtns.forEach((b) => b.classList.toggle("active", +b.dataset.val === arc.sweep));
+        els.closePath.classList.toggle("active", closePath);
+        els.closePath.setAttribute("aria-pressed", String(closePath));
       }
 
       /* ---------- 渲染 ---------- */
@@ -1009,60 +1279,83 @@
       }
       function buildPathData(roundValues = false) {
         const relative = coordinateType === "relative";
-        const commands = [];
-        let currentPointIndex = -1;
-        let canUseSmoothCommand = false;
-        curveSegments().forEach((segment) => {
-          if (segment.smooth && !canUseSmoothCommand) {
-            canUseSmoothCommand = false;
-            return;
-          }
-          const start = geoPoints[segment.startIndex];
-          if (currentPointIndex !== segment.startIndex) {
-            commands.push((relative ? "m" : "M") + pathCoordinate(segment.startIndex, null, roundValues));
-            canUseSmoothCommand = false;
-          }
-          let command;
-          if (curveType === "cubic") command = canUseSmoothCommand ? (relative ? "s" : "S") : relative ? "c" : "C";
-          else command = canUseSmoothCommand ? (relative ? "t" : "T") : relative ? "q" : "Q";
-          const coordinateIndexes = [...segment.controlIndexes, segment.endIndex];
-          commands.push(
-            command + coordinateIndexes.map((index) => pathCoordinate(index, start, roundValues)).join(" "),
-          );
-          currentPointIndex = segment.endIndex;
-          canUseSmoothCommand = true;
-        });
-        if (commands.length > 0 && closePath) commands.push("Z");
-        return commands.join(" ");
+        const cmdL = relative ? "l" : "L";
+        const cmdA = relative ? "a" : "A";
+        // 半径与旋转角度不随相对坐标改变，只有终点 x,y 是相对的
+        const arcParams = [arc.rx, arc.ry, arc.rotation, arc.largeArc, arc.sweep].join(" ");
+        const parts = [
+          "M" + pathCoordinate(0, null, roundValues),
+          cmdL + pathCoordinate(1, geoPoints[0], roundValues),
+          cmdA + arcParams + " " + pathCoordinate(2, geoPoints[1], roundValues),
+          cmdL + pathCoordinate(3, geoPoints[2], roundValues),
+        ];
+        if (closePath) parts.push("Z");
+        return parts.join(" ");
+      }
+      // 依据 SVG 规范由端点参数反解出两种可能的椭圆（圆心对称于弦中点），始终全部描边显示
+      function arcEllipses(p1, p2) {
+        let rx = Math.abs(arc.rx);
+        let ry = Math.abs(arc.ry);
+        if (rx < 0.001 || ry < 0.001) return null;
+        const phi = (arc.rotation * Math.PI) / 180;
+        const cosP = Math.cos(phi);
+        const sinP = Math.sin(phi);
+        const dx2 = (p1.x - p2.x) / 2;
+        const dy2 = (p1.y - p2.y) / 2;
+        const x1p = cosP * dx2 + sinP * dy2;
+        const y1p = -sinP * dx2 + cosP * dy2;
+        const lambda = (x1p * x1p) / (rx * rx) + (y1p * y1p) / (ry * ry);
+        if (lambda > 1) {
+          const scale = Math.sqrt(lambda);
+          rx *= scale;
+          ry *= scale;
+        }
+        const numerator = rx * rx * ry * ry - rx * rx * y1p * y1p - ry * ry * x1p * x1p;
+        const denominator = rx * rx * y1p * y1p + ry * ry * x1p * x1p;
+        if (denominator <= 0 || numerator < 0) return null;
+        const coef = Math.sqrt(numerator / denominator);
+        const cxp = (coef * rx * y1p) / ry;
+        const cyp = (-coef * ry * x1p) / rx;
+        const midX = (p1.x + p2.x) / 2;
+        const midY = (p1.y + p2.y) / 2;
+        const dx = cosP * cxp - sinP * cyp;
+        const dy = sinP * cxp + cosP * cyp;
+        return {
+          rx,
+          ry,
+          rotation: arc.rotation,
+          centers: [
+            { x: midX + dx, y: midY + dy },
+            { x: midX - dx, y: midY - dy },
+          ],
+        };
       }
       function renderControlGuides() {
-        let html = "";
-        const line = (fromIndex, toIndex) => {
-          const from = geoPoints[fromIndex];
-          const to = geoPoints[toIndex];
-          html +=
-            '<line x1="' + from.x + '" y1="' + from.y + '" x2="' + to.x + '" y2="' + to.y +
-            '" stroke="#888" stroke-width="1.5" stroke-dasharray="6 5"/>';
-        };
-        let canUseSmoothCommand = false;
-        curveSegments().forEach((segment) => {
-          if (segment.smooth && !canUseSmoothCommand) {
-            canUseSmoothCommand = false;
-            return;
-          }
-          segment.controlIndexes.forEach((controlIndex, controlPosition) => {
-            if (curveType === "quadratic") {
-              line(segment.startIndex, controlIndex);
-              line(controlIndex, segment.endIndex);
-            } else if (segment.controlIndexes.length === 2 && controlPosition === 0) {
-              line(segment.startIndex, controlIndex);
-            } else {
-              line(controlIndex, segment.endIndex);
-            }
-          });
-          canUseSmoothCommand = true;
-        });
-        controlGuides.innerHTML = html;
+        const params = arcEllipses(geoPoints[1], geoPoints[2]);
+        if (!params) {
+          controlGuides.innerHTML = "";
+          return;
+        }
+        controlGuides.innerHTML = params.centers
+          .map(
+            (c) =>
+              '<ellipse cx="' +
+              c.x +
+              '" cy="' +
+              c.y +
+              '" rx="' +
+              params.rx +
+              '" ry="' +
+              params.ry +
+              '" transform="rotate(' +
+              params.rotation +
+              " " +
+              c.x +
+              " " +
+              c.y +
+              ')" fill="none" stroke="#444" stroke-width="1"/>',
+          )
+          .join("");
       }
       function applyShape() {
         const d = buildPathData();
@@ -1099,7 +1392,7 @@
           const c = vertexHandles.children[handleIndex];
           c.setAttribute("cx", p.x);
           c.setAttribute("cy", p.y);
-          c.classList.toggle("control-handle", isControlPoint(pointIndex));
+          c.classList.toggle("control-handle", isArcPoint(pointIndex));
           c.dataset.index = pointIndex;
         });
       }
@@ -1151,11 +1444,13 @@
             guideIndex = +c.dataset.index;
             updateGuide();
           }
+          c.classList.add("is-highlighted");
         });
         c.addEventListener("pointerleave", () => {
           if (draggingVertex < 0) {
             guideIndex = -1;
             updateGuide();
+            c.classList.remove("is-highlighted");
           }
         });
       }
@@ -1196,20 +1491,9 @@
 
       /* ---------- 包围盒居中 / 整体平移 ---------- */
       function bboxCenter() {
-        const activeIndexes = activePointIndexes();
-        if (activeIndexes.length === 0) return null;
-        let minX = Infinity,
-          minY = Infinity,
-          maxX = -Infinity,
-          maxY = -Infinity;
-        activeIndexes.forEach((i) => {
-          const p = geoPoints[i];
-          minX = Math.min(minX, p.x);
-          maxX = Math.max(maxX, p.x);
-          minY = Math.min(minY, p.y);
-          maxY = Math.max(maxY, p.y);
-        });
-        return { x: (minX + maxX) / 2, y: (minY + maxY) / 2 };
+        if (activePointIndexes().length === 0) return null;
+        const bbox = shape.getBBox();
+        return { x: bbox.x + bbox.width / 2, y: bbox.y + bbox.height / 2 };
       }
       function shiftPointsToMid(targetMidX, targetMidY) {
         const m = metrics();
@@ -1239,6 +1523,7 @@
       }
       function center(instant) {
         const m = metrics();
+        applyShape();
         if (instant) {
           finishCenter();
           return;
@@ -1316,7 +1601,6 @@
         const lines = [
           '<svg xmlns="http://www.w3.org/2000/svg">',
           "  <path",
-          '    <!-- "m"如果位于第1个，则相当于"M" -->',
           '    d="' + buildPathData(true) + '"',
           '    fill="' + colors.fill + '"' + cmt("填充颜色"),
           '    stroke="' + colors.stroke + '"' + cmt("描边颜色"),
@@ -1328,8 +1612,31 @@
         lines.push("  />", "</svg>");
         return lines.join("\n");
       }
+      function wrapCodeNumbers(root) {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        const textNodes = [];
+        while (walker.nextNode()) {
+          if (/\d/.test(walker.currentNode.nodeValue)) textNodes.push(walker.currentNode);
+        }
+        textNodes.forEach((textNode) => {
+          const fragment = document.createDocumentFragment();
+          textNode.nodeValue.split(/(\d+)/).forEach((text) => {
+            if (!text) return;
+            if (/^\d+$/.test(text)) {
+              const number = document.createElement("span");
+              number.className = "code-number";
+              number.textContent = text;
+              fragment.append(number);
+            } else {
+              fragment.append(text);
+            }
+          });
+          textNode.replaceWith(fragment);
+        });
+      }
       function updateCode() {
         codeOut.innerHTML = highlight(escapeHtml(buildSVGCode()));
+        wrapCodeNumbers(codeOut);
       }
       function copyCode(text) {
         const done = () => {
@@ -1545,10 +1852,14 @@
         const raw = parseInt(inp.value, 10);
         if (!isFinite(raw)) return;
         if (inp.dataset.field) {
-          // 描边宽度 / 实线长度 / 虚线长度
           const key = inp.dataset.field;
-          dispVal[key] = raw;
-          geo[key] = fromDisplay(raw, key, metrics());
+          if (key === "rx" || key === "ry" || key === "rotation") {
+            arc[key] = raw;
+          } else {
+            // 描边宽度 / 实线长度 / 虚线长度
+            dispVal[key] = raw;
+            geo[key] = fromDisplay(raw, key, metrics());
+          }
         } else {
           const i = +inp.dataset.index;
           const axis = inp.dataset.axis;
@@ -1559,10 +1870,19 @@
         followCenter = false;
         render(coordinateType === "relative");
       }
+      els.rx.addEventListener("input", onNumInput);
+      els.ry.addEventListener("input", onNumInput);
+      els.rotation.addEventListener("input", onNumInput);
       els.sw.addEventListener("input", onNumInput);
       els.dashSolid.addEventListener("input", onNumInput);
       els.dashGap.addEventListener("input", onNumInput);
       els.recenter.addEventListener("click", () => center());
+      els.closePath.addEventListener("click", () => {
+        closePath = !closePath;
+        els.closePath.classList.toggle("active", closePath);
+        els.closePath.setAttribute("aria-pressed", String(closePath));
+        render(false);
+      });
 
       coordTypeBtns.forEach((b) =>
         b.addEventListener("click", () => {
@@ -1572,27 +1892,20 @@
           render(true);
         }),
       );
-      curveTypeBtns.forEach((b) =>
+      largeArcBtns.forEach((b) =>
         b.addEventListener("click", () => {
-          if (b.dataset.type === curveType) return;
-          curveType = b.dataset.type;
-          points = curvePoints[curveType];
-          geoPoints = points.map((p) => ({ ...p }));
-          guideIndex = -1;
-          guideDirection = null;
-          if (centerAnim !== null) cancelAnimationFrame(centerAnim);
-          centerAnim = null;
-          buildPointRows();
-          center(true);
+          arc.largeArc = +b.dataset.val;
+          largeArcBtns.forEach((button) => button.classList.toggle("active", button === b));
+          render(false);
         }),
       );
-
-      els.closePath.addEventListener("click", () => {
-        closePath = !closePath;
-        els.closePath.classList.toggle("active", closePath);
-        els.closePath.setAttribute("aria-pressed", String(closePath));
-        render(false);
-      });
+      sweepBtns.forEach((b) =>
+        b.addEventListener("click", () => {
+          arc.sweep = +b.dataset.val;
+          sweepBtns.forEach((button) => button.classList.toggle("active", button === b));
+          render(false);
+        }),
+      );
 
       function applyStepper(input, dir) {
         const cur = parseInt(input.value, 10);
@@ -1627,11 +1940,12 @@
         window.addEventListener("pointerup", stop);
         btn.addEventListener("contextmenu", (e) => e.preventDefault());
       }
-      document.querySelectorAll("#settingFields .step-btn").forEach(bindStepper);
+      document.querySelectorAll("#arcFields .step-btn, #settingFields .step-btn").forEach(bindStepper);
 
       /* ---------- 拖拽路径平移 ---------- */
       function endShapeDrag() {
         shapeDragging = false;
+        vertexHandles.classList.remove("is-shape-dragging");
         guideIndex = -1;
         updateGuide();
         renderAllGuides();
@@ -1642,6 +1956,7 @@
         if (!currentCenter) return;
         e.preventDefault();
         shapeDragging = true;
+        vertexHandles.classList.add("is-shape-dragging");
         guideIndex = -1;
         updateGuide();
         renderAllGuides();
@@ -1676,6 +1991,218 @@
           e.clientX < contentLeft || e.clientX >= contentRight || e.clientY < contentTop || e.clientY >= contentBottom
         );
       }
+      let panelOrbDrag = null;
+      function isOutsideViewport(el) {
+        const rect = el.getBoundingClientRect();
+        return rect.right <= 0 || rect.bottom <= 0 || rect.left >= window.innerWidth || rect.top >= window.innerHeight;
+      }
+      function setPanelOrbPosition(x, y) {
+        const margin = PANEL_ORB_RADIUS + PANEL_ORB_VIEWPORT_MARGIN;
+        x = Math.max(margin, Math.min(window.innerWidth - margin, x));
+        y = Math.max(margin, Math.min(window.innerHeight - margin, y));
+        panelOrb.style.left = x - PANEL_ORB_RADIUS + "px";
+        panelOrb.style.top = y - PANEL_ORB_RADIUS + "px";
+      }
+      function hidePanelOrb() {
+        panelOrb.style.display = "none";
+      }
+      function updatePanelOrb() {
+        if (!isOutsideViewport($("panel"))) {
+          hidePanelOrb();
+          return;
+        }
+        if (panelOrbDrag) return;
+        const rect = $("panel").getBoundingClientRect();
+        const viewportCenter = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+        const panelCenter = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+        const dx = panelCenter.x - viewportCenter.x;
+        const dy = panelCenter.y - viewportCenter.y;
+        const margin = PANEL_ORB_RADIUS + PANEL_ORB_VIEWPORT_MARGIN;
+        let scale = Infinity;
+        if (dx > 0) scale = Math.min(scale, (window.innerWidth - margin - viewportCenter.x) / dx);
+        if (dx < 0) scale = Math.min(scale, (margin - viewportCenter.x) / dx);
+        if (dy > 0) scale = Math.min(scale, (window.innerHeight - margin - viewportCenter.y) / dy);
+        if (dy < 0) scale = Math.min(scale, (margin - viewportCenter.y) / dy);
+        if (!isFinite(scale)) return;
+        panelOrb.style.display = "block";
+        setPanelOrbPosition(viewportCenter.x + dx * scale, viewportCenter.y + dy * scale);
+      }
+      function returnPanelFromOrb() {
+        const panel = $("panel");
+        const orbRect = panelOrb.getBoundingClientRect();
+        const side = [
+          { name: "left", distance: orbRect.left },
+          { name: "top", distance: orbRect.top },
+          { name: "right", distance: window.innerWidth - orbRect.right },
+          { name: "bottom", distance: window.innerHeight - orbRect.bottom },
+        ].sort((a, b) => a.distance - b.distance)[0].name;
+        const rect = panel.getBoundingClientRect();
+        const maxLeft = Math.max(PANEL_VIEWPORT_MARGIN, window.innerWidth - rect.width - PANEL_VIEWPORT_MARGIN);
+        const maxTop = Math.max(PANEL_VIEWPORT_MARGIN, window.innerHeight - rect.height - PANEL_VIEWPORT_MARGIN);
+        const orbCenterX = orbRect.left + orbRect.width / 2;
+        const orbCenterY = orbRect.top + orbRect.height / 2;
+        const targetLeft = Math.max(PANEL_VIEWPORT_MARGIN, Math.min(maxLeft, orbCenterX - rect.width / 2));
+        const targetTop = Math.max(PANEL_VIEWPORT_MARGIN, Math.min(maxTop, orbCenterY - rect.height / 2));
+        let startLeft = targetLeft;
+        let startTop = targetTop;
+        if (side === "left") startLeft = -rect.width;
+        if (side === "right") startLeft = window.innerWidth;
+        if (side === "top") startTop = -rect.height;
+        if (side === "bottom") startTop = window.innerHeight;
+        panel.style.transition = "left 0s, top 0s, box-shadow 100ms ease";
+        panel.style.right = "auto";
+        panel.style.bottom = "auto";
+        panel.style.left = startLeft + "px";
+        panel.style.top = startTop + "px";
+        panel.getBoundingClientRect();
+        panelReturnToViewport(true, { left: targetLeft, top: targetTop });
+      }
+      panelOrb.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const rect = panelOrb.getBoundingClientRect();
+        panelOrbDrag = {
+          pointerId: e.pointerId,
+          offsetX: e.clientX - (rect.left + rect.width / 2),
+          offsetY: e.clientY - (rect.top + rect.height / 2),
+          startX: e.clientX,
+          startY: e.clientY,
+          moved: false,
+        };
+        panelOrb.classList.add("is-dragging");
+        panelOrb.setPointerCapture(e.pointerId);
+      });
+      panelOrb.addEventListener("pointermove", (e) => {
+        if (!panelOrbDrag || panelOrbDrag.pointerId !== e.pointerId) return;
+        e.stopPropagation();
+        if (Math.hypot(e.clientX - panelOrbDrag.startX, e.clientY - panelOrbDrag.startY) > 3) {
+          panelOrbDrag.moved = true;
+        }
+        setPanelOrbPosition(e.clientX - panelOrbDrag.offsetX, e.clientY - panelOrbDrag.offsetY);
+      });
+      panelOrb.addEventListener("pointerup", (e) => {
+        if (!panelOrbDrag || panelOrbDrag.pointerId !== e.pointerId) return;
+        e.stopPropagation();
+        const shouldReturnPanel = !panelOrbDrag.moved;
+        panelOrbDrag = null;
+        panelOrb.classList.remove("is-dragging");
+        if (shouldReturnPanel) {
+          returnPanelFromOrb();
+          hidePanelOrb();
+        }
+      });
+      panelOrb.addEventListener("pointercancel", () => {
+        panelOrbDrag = null;
+        panelOrb.classList.remove("is-dragging");
+      });
+
+      const codeBoxOrb = $("codeBoxOrb");
+      const CODE_BOX_ORB_RADIUS = 20;
+      const CODE_BOX_ORB_VIEWPORT_MARGIN = 10;
+      let codeBoxOrbDrag = null;
+      function setCodeBoxOrbPosition(x, y) {
+        const margin = CODE_BOX_ORB_RADIUS + CODE_BOX_ORB_VIEWPORT_MARGIN;
+        x = Math.max(margin, Math.min(window.innerWidth - margin, x));
+        y = Math.max(margin, Math.min(window.innerHeight - margin, y));
+        codeBoxOrb.style.left = x - CODE_BOX_ORB_RADIUS + "px";
+        codeBoxOrb.style.top = y - CODE_BOX_ORB_RADIUS + "px";
+      }
+      function hideCodeBoxOrb() {
+        codeBoxOrb.style.display = "none";
+      }
+      function updateCodeBoxOrb() {
+        const codeBox = $("codeBox");
+        if (!isOutsideViewport(codeBox)) {
+          hideCodeBoxOrb();
+          return;
+        }
+        if (codeBoxOrbDrag) return;
+        const rect = codeBox.getBoundingClientRect();
+        const viewportCenter = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+        const codeBoxCenter = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+        const dx = codeBoxCenter.x - viewportCenter.x;
+        const dy = codeBoxCenter.y - viewportCenter.y;
+        const margin = CODE_BOX_ORB_RADIUS + CODE_BOX_ORB_VIEWPORT_MARGIN;
+        let scale = Infinity;
+        if (dx > 0) scale = Math.min(scale, (window.innerWidth - margin - viewportCenter.x) / dx);
+        if (dx < 0) scale = Math.min(scale, (margin - viewportCenter.x) / dx);
+        if (dy > 0) scale = Math.min(scale, (window.innerHeight - margin - viewportCenter.y) / dy);
+        if (dy < 0) scale = Math.min(scale, (margin - viewportCenter.y) / dy);
+        if (!isFinite(scale)) return;
+        codeBoxOrb.style.display = "block";
+        setCodeBoxOrbPosition(viewportCenter.x + dx * scale, viewportCenter.y + dy * scale);
+      }
+      function returnCodeBoxFromOrb() {
+        const codeBox = $("codeBox");
+        const orbRect = codeBoxOrb.getBoundingClientRect();
+        const side = [
+          { name: "left", distance: orbRect.left },
+          { name: "top", distance: orbRect.top },
+          { name: "right", distance: window.innerWidth - orbRect.right },
+          { name: "bottom", distance: window.innerHeight - orbRect.bottom },
+        ].sort((a, b) => a.distance - b.distance)[0].name;
+        const rect = codeBox.getBoundingClientRect();
+        const maxLeft = Math.max(PANEL_VIEWPORT_MARGIN, window.innerWidth - rect.width - PANEL_VIEWPORT_MARGIN);
+        const maxTop = Math.max(PANEL_VIEWPORT_MARGIN, window.innerHeight - rect.height - PANEL_VIEWPORT_MARGIN);
+        const orbCenterX = orbRect.left + orbRect.width / 2;
+        const orbCenterY = orbRect.top + orbRect.height / 2;
+        const targetLeft = Math.max(PANEL_VIEWPORT_MARGIN, Math.min(maxLeft, orbCenterX - rect.width / 2));
+        const targetTop = Math.max(PANEL_VIEWPORT_MARGIN, Math.min(maxTop, orbCenterY - rect.height / 2));
+        let startLeft = targetLeft;
+        let startTop = targetTop;
+        if (side === "left") startLeft = -rect.width;
+        if (side === "right") startLeft = window.innerWidth;
+        if (side === "top") startTop = -rect.height;
+        if (side === "bottom") startTop = window.innerHeight;
+        codeBox.style.transition = "left 0s, top 0s, box-shadow 100ms ease";
+        codeBox.style.right = "auto";
+        codeBox.style.bottom = "auto";
+        codeBox.style.left = startLeft + "px";
+        codeBox.style.top = startTop + "px";
+        codeBox.getBoundingClientRect();
+        codeBoxReturnToViewport(true, { left: targetLeft, top: targetTop });
+      }
+      codeBoxOrb.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const rect = codeBoxOrb.getBoundingClientRect();
+        codeBoxOrbDrag = {
+          pointerId: e.pointerId,
+          offsetX: e.clientX - (rect.left + rect.width / 2),
+          offsetY: e.clientY - (rect.top + rect.height / 2),
+          startX: e.clientX,
+          startY: e.clientY,
+          moved: false,
+        };
+        codeBoxOrb.classList.add("is-dragging");
+        codeBoxOrb.setPointerCapture(e.pointerId);
+      });
+      codeBoxOrb.addEventListener("pointermove", (e) => {
+        if (!codeBoxOrbDrag || codeBoxOrbDrag.pointerId !== e.pointerId) return;
+        e.stopPropagation();
+        if (Math.hypot(e.clientX - codeBoxOrbDrag.startX, e.clientY - codeBoxOrbDrag.startY) > 3) {
+          codeBoxOrbDrag.moved = true;
+        }
+        setCodeBoxOrbPosition(e.clientX - codeBoxOrbDrag.offsetX, e.clientY - codeBoxOrbDrag.offsetY);
+      });
+      codeBoxOrb.addEventListener("pointerup", (e) => {
+        if (!codeBoxOrbDrag || codeBoxOrbDrag.pointerId !== e.pointerId) return;
+        e.stopPropagation();
+        const shouldReturnCodeBox = !codeBoxOrbDrag.moved;
+        codeBoxOrbDrag = null;
+        codeBoxOrb.classList.remove("is-dragging");
+        if (shouldReturnCodeBox) {
+          returnCodeBoxFromOrb();
+          hideCodeBoxOrb();
+        }
+      });
+      codeBoxOrb.addEventListener("pointercancel", () => {
+        codeBoxOrbDrag = null;
+        codeBoxOrb.classList.remove("is-dragging");
+      });
+
       function bindViewportDrag(el, dragArea = el) {
         let drag = null;
         let returnTimer = null;
@@ -1685,28 +2212,34 @@
           el.style.left = left + "px";
           el.style.top = top + "px";
         };
-        const returnToViewport = (animate = true) => {
+        const returnToViewport = (animate = true, target = null) => {
           clearTimeout(returnTimer);
           const rect = el.getBoundingClientRect();
           const maxLeft = Math.max(PANEL_VIEWPORT_MARGIN, window.innerWidth - rect.width - PANEL_VIEWPORT_MARGIN);
           const maxTop = Math.max(PANEL_VIEWPORT_MARGIN, window.innerHeight - rect.height - PANEL_VIEWPORT_MARGIN);
-          const left = Math.max(PANEL_VIEWPORT_MARGIN, Math.min(maxLeft, rect.left));
-          const top = Math.max(PANEL_VIEWPORT_MARGIN, Math.min(maxTop, rect.top));
+          const left = target ? target.left : Math.max(PANEL_VIEWPORT_MARGIN, Math.min(maxLeft, rect.left));
+          const top = target ? target.top : Math.max(PANEL_VIEWPORT_MARGIN, Math.min(maxTop, rect.top));
           if (rect.left === left && rect.top === top) return;
           el.style.transition = animate
             ? "left 250ms ease, top 250ms ease, box-shadow 100ms ease"
             : "left 0s, top 0s, box-shadow 100ms ease";
           setPosition(left, top);
-          returnTimer = setTimeout(() => {
-            el.style.transition = "";
-          }, animate ? 250 : 0);
+          returnTimer = setTimeout(
+            () => {
+              el.style.transition = "";
+            },
+            animate ? 250 : 0,
+          );
         };
 
         dragArea.addEventListener("pointerdown", (e) => {
           if (!isPaddingPoint(e, dragArea) || e.pointerType !== "mouse" || e.button !== 0) return;
           e.preventDefault();
           clearTimeout(returnTimer);
+          if (el.id === "panel") hidePanelOrb();
+          else hideCodeBoxOrb();
           const rect = el.getBoundingClientRect();
+          if (el.id === "panel") el.style.width = rect.width + "px";
           el.style.transition = "left 0s, top 0s, box-shadow 100ms ease";
           setPosition(rect.left, rect.top);
           drag = {
@@ -1720,6 +2253,8 @@
         dragArea.addEventListener("pointermove", (e) => {
           if (drag && drag.pointerId === e.pointerId) {
             setPosition(e.clientX - drag.offsetX, e.clientY - drag.offsetY);
+            if (el.id === "panel") updatePanelOrb();
+            else updateCodeBoxOrb();
             return;
           }
           dragArea.classList.toggle("is-padding-drag-active", isPaddingPoint(e, dragArea));
@@ -1730,20 +2265,17 @@
         const finishDrag = (e) => {
           if (!drag || drag.pointerId !== e.pointerId) return;
           drag = null;
-          returnToViewport();
-          dragArea.classList.toggle(
-            "is-padding-drag-active",
-            e.type === "pointerup" && isPaddingPoint(e, dragArea),
-          );
+          if (el.id === "panel") updatePanelOrb();
+          else updateCodeBoxOrb();
+          dragArea.classList.toggle("is-padding-drag-active", e.type === "pointerup" && isPaddingPoint(e, dragArea));
         };
         dragArea.addEventListener("pointerup", finishDrag);
         dragArea.addEventListener("pointercancel", finishDrag);
         return returnToViewport;
       }
-      const panelReturnHandlers = [
-        bindViewportDrag($("panel")),
-        bindViewportDrag($("codeBox"), $("codeOut")),
-      ];
+      const panelReturnToViewport = bindViewportDrag($("panel"));
+      const codeBoxReturnToViewport = bindViewportDrag($("codeBox"), $("codeOut"));
+      const panelReturnHandlers = [panelReturnToViewport, codeBoxReturnToViewport];
 
       window.addEventListener("resize", () => {
         drawTicks();
@@ -1752,6 +2284,8 @@
           recalcGeo();
           render(true);
         }
+        hidePanelOrb();
+        hideCodeBoxOrb();
         panelReturnHandlers.forEach((returnToViewport) => returnToViewport());
       });
 

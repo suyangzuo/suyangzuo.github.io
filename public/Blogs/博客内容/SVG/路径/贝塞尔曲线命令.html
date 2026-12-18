@@ -110,13 +110,12 @@
         cursor: pointer;
         touch-action: none;
         user-select: none;
-        opacity: 0.55;
-        filter: drop-shadow(0 3px 4px #0008);
-        transition: opacity 150ms ease;
+        filter: brightness(0.55) drop-shadow(0 3px 4px #0008);
+        transition: filter 150ms ease;
       }
       #panelOrb:hover,
       #panelOrb.is-dragging {
-        opacity: 1;
+        filter: brightness(1) drop-shadow(0 3px 4px #0008);
       }
       #panelOrb.is-dragging {
         cursor: grabbing;
@@ -130,16 +129,12 @@
         cursor: pointer;
         touch-action: none;
         user-select: none;
-        opacity: 0.55;
-        filter: brightness(0.8) drop-shadow(0 3px 4px #0008);
-        transition:
-          opacity 150ms ease,
-          filter 150ms ease;
+        filter: brightness(0.55) drop-shadow(0 3px 4px #0008);
+        transition: filter 150ms ease;
       }
       #codeBoxOrb:hover,
       #codeBoxOrb.is-dragging {
-        opacity: 1;
-        filter: brightness(1.2) drop-shadow(0 3px 4px #0008);
+        filter: brightness(1) drop-shadow(0 3px 4px #0008);
       }
       #codeBoxOrb.is-dragging {
         cursor: grabbing;
