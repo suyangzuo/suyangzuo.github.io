@@ -1958,11 +1958,21 @@
       /* ---------- 交互 ---------- */
       function onNumInput(e) {
         const inp = e.currentTarget;
-        const raw = parseInt(inp.value, 10);
+        let raw = parseInt(inp.value, 10);
         if (!isFinite(raw)) return;
         if (inp.dataset.field) {
           const key = inp.dataset.field;
           if (key === "rx" || key === "ry" || key === "rotation") {
+            // 旋转角度循环：到达 360 重置为 0，低于 0 重置为 359（手动输入与步进按钮均适用）
+            if (key === "rotation") {
+              if (raw >= 360) {
+                raw = 0;
+                inp.value = 0;
+              } else if (raw < 0) {
+                raw = 359;
+                inp.value = 359;
+              }
+            }
             arc[key] = raw;
           } else {
             // 描边宽度 / 实线长度 / 虚线长度

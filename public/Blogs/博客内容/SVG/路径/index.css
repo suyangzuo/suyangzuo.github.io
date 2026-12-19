@@ -38,7 +38,9 @@
 
 .画布SVG代码 code,
 #codeBox {
-  font-family: "JetBrains Mono", "Google Sans Code", Consolas, "MiSans", "Noto Sans SC", 微软雅黑, sans-serif;
+  font-family:
+    "BitstromWera Nerd Font", "JetBrainsMono Nerd Font", "JetBrains Mono", "Google Sans Code", ui-monospace,
+    SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Roboto Mono", "MiSans", "Noto Sans SC", 微软雅黑, sans-serif;
 }
 
 .画布SVG代码 code {
@@ -53,7 +55,9 @@
 
 .画布SVG代码 .code-number,
 #codeBox .code-number {
-  font-family: "Google Sans Code", Consolas, "JetBrains Mono", "MiSans", "Noto Sans SC", 微软雅黑, sans-serif;
+  font-family:
+    "Google Sans Code", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono",
+    "Roboto Mono", monospace;
 }
 
 .画布SVG代码 .token.tag {

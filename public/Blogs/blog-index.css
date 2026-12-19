@@ -1796,7 +1796,9 @@ body:has(.图像对话框[open], #收藏栏[open], .技术栈对话框[open]) .�
   justify-content: center;
   align-items: center;
   gap: 15px;
-  font-family: "Google Sans Code", "JetBrains Mono", "Consolas", "Noto Sans SC", 微软雅黑, sans-serif;
+  font-family:
+    "BitstromWera Nerd Font", "JetBrainsMono Nerd Font", "JetBrains Mono", "Google Sans Code", ui-monospace,
+    SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Roboto Mono", MiSans, "Noto Sans SC", 微软雅黑, sans-serif;
   color: #abc;
   line-height: initial;
 }
@@ -1804,12 +1806,16 @@ body:has(.图像对话框[open], #收藏栏[open], .技术栈对话框[open]) .�
 .截图序号 {
   color: #ccc;
   font-size: 15px;
-  font-family: "Google Sans Code", "JetBrains Mono", Consolas, "Noto Sans SC", 微软雅黑, sans-serif;
+  font-family:
+    "BitstromWera Nerd Font", "JetBrainsMono Nerd Font", "JetBrains Mono", "Google Sans Code", ui-monospace,
+    SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Roboto Mono", MiSans, "Noto Sans SC", 微软雅黑, sans-serif;
 }
 
 .行内截图序号 {
   color: lightskyblue;
-  font-family: "Google Sans Code", "JetBrains Mono", Consolas, "Noto Sans SC", 微软雅黑, sans-serif;
+  font-family:
+    "BitstromWera Nerd Font", "JetBrainsMono Nerd Font", "JetBrains Mono", "Google Sans Code", ui-monospace,
+    SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Roboto Mono", MiSans, "Noto Sans SC", 微软雅黑, sans-serif;
 }
 
 .截图描述 {
@@ -1820,19 +1826,25 @@ body:has(.图像对话框[open], #收藏栏[open], .技术栈对话框[open]) .�
   display: flex;
   justify-content: center;
   align-items: center;
-  font-family: "Google Sans Code", "JetBrains Mono", Consolas, "Noto Sans SC", 微软雅黑, sans-serif;
+  font-family:
+    "BitstromWera Nerd Font", "JetBrainsMono Nerd Font", "JetBrains Mono", "Google Sans Code", ui-monospace,
+    SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Roboto Mono", MiSans, "Noto Sans SC", 微软雅黑, sans-serif;
   line-height: initial;
 }
 
 .等宽 {
   font-size: 0.95em;
-  font-family: "JetBrains Mono", Consolas, "Noto Sans SC", 微软雅黑, sans-serif;
+  font-family:
+    "BitstromWera Nerd Font", "JetBrainsMono Nerd Font", "JetBrains Mono", "Google Sans Code", ui-monospace,
+    SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Roboto Mono", MiSans, "Noto Sans SC", 微软雅黑, sans-serif;
 }
 
 .等宽.专业名词,
 .等宽.行内专业名词，.等宽.附加说明,
 .等宽.强调 {
-  font-family: "JetBrains Mono", Consolas, "Noto Sans SC", 微软雅黑, sans-serif;
+  font-family:
+    "BitstromWera Nerd Font", "JetBrainsMono Nerd Font", "JetBrains Mono", "Google Sans Code", ui-monospace,
+    SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Roboto Mono", MiSans, "Noto Sans SC", 微软雅黑, sans-serif;
 }
 
 .专业名词 {
@@ -1843,7 +1855,9 @@ body:has(.图像对话框[open], #收藏栏[open], .技术栈对话框[open]) .�
   padding: 2px 5px;
   margin: 0 0.25em;
   font-size: 0.925em;
-  font-family: "Inter", "JetBrains Mono", "Google Sans Code", "Noto Sans SC", 微软雅黑, sans-serif;
+  font-family:
+    "Inter", "BitstromWera Nerd Font", "JetBrainsMono Nerd Font", "JetBrains Mono", "Google Sans Code", ui-monospace,
+    SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Roboto Mono", MiSans, "Noto Sans SC", 微软雅黑, sans-serif;
 }
 
 .专业名词.亮 {
@@ -1887,7 +1901,10 @@ body:has(.图像对话框[open], #收藏栏[open], .技术栈对话框[open]) .�
 }
 
 .代码 {
-  font-family: "JetBrains Mono", Consolas, "Segoe UI Emoji", "Noto Sans SC", sans-serif;
+  font-family:
+    "BitstromWera Nerd Font", "JetBrainsMono Nerd Font", "JetBrains Mono", "Google Sans Code", "Segoe UI Emoji",
+    ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Roboto Mono", MiSans, "Noto Sans SC", 微软雅黑,
+    sans-serif;
   background-color: #222;
   box-shadow:
     inset 0 1px 1px 0 #fff5,
@@ -1911,11 +1928,16 @@ body:has(.图像对话框[open], #收藏栏[open], .技术栈对话框[open]) .�
 
 .专题内名词.等宽,
 .行内专业名词.等宽 {
-  font-family: "JetBrains Mono", Consolas, "Noto Sans SC", 微软雅黑, sans-serif;
+  font-family:
+    "BitstromWera Nerd Font", "JetBrainsMono Nerd Font", "JetBrains Mono", "Google Sans Code", ui-monospace,
+    SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Roboto Mono", MiSans, "Noto Sans SC", 微软雅黑, sans-serif;
 }
 
 .行内代码 {
-  font-family: "JetBrains Mono", Consolas, "Segoe UI Emoji", "Noto Sans SC", monospace;
+  font-family:
+    "BitstromWera Nerd Font", "JetBrainsMono Nerd Font", "JetBrains Mono", "Google Sans Code", "Segoe UI Emoji",
+    ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Roboto Mono", MiSans, "Noto Sans SC", 微软雅黑,
+    sans-serif;
   color: var(--行内代码颜色);
   margin: 0 0.25em;
   font-size: 0.95em;
@@ -1977,7 +1999,9 @@ body:has(.图像对话框[open], #收藏栏[open], .技术栈对话框[open]) .�
 
 sup,
 sub {
-  font-family: "Google Sans Code", "JetBrains Mono", Consolas, "Noto Sans SC", 微软雅黑, sans-serif;
+  font-family:
+    "BitstromWera Nerd Font", "JetBrainsMono Nerd Font", "JetBrains Mono", "Google Sans Code", ui-monospace,
+    SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Roboto Mono", MiSans, "Noto Sans SC", 微软雅黑, sans-serif;
   color: rgb(134, 194, 224);
   color: yellowgreen;
 }
@@ -2339,7 +2363,9 @@ div.code-toolbar > .toolbar {
 
   code[class*="language-"],
   pre[class*="language-"] {
-    font-family: "Jetbrains Mono", Monaco, "Andale Mono", "Ubuntu Mono", "Noto Sans SC", monospace !important;
+    font-family:
+      "BitstromWera Nerd Font", "JetBrainsMono Nerd Font", "JetBrains Mono", "Google Sans Code", ui-monospace,
+      SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Roboto Mono", MiSans, "Noto Sans SC", 微软雅黑, sans-serif !important;
     /*font-size: 0.925rem !important;*/
   }
 }

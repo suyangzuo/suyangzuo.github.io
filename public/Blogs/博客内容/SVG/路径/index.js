@@ -8,6 +8,9 @@ SVG路径语法.tag.inside["attr-value"].inside = {
   ...SVG属性值语法,
 };
 
+const 中英混合字体 = "'BitstromWera Nerd Font', 'JetBrainsMono Nerd Font', 'JetBrains Mono', 'Google Sans Code', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Roboto Mono', MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+const 等宽字体 = "'BitstromWera Nerd Font', 'JetBrainsMono Nerd Font', 'JetBrains Mono', 'Google Sans Code', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Roboto Mono', monospace"
+
 function 标记SVG代码数字(代码元素) {
   const 遍历器 = document.createTreeWalker(代码元素, NodeFilter.SHOW_TEXT);
   const 文本节点组 = [];
@@ -77,7 +80,7 @@ class 原点演示 {
     上下文.strokeStyle = "#484f58";
     上下文.fillStyle = "#8b949e";
     上下文.lineWidth = 1;
-    上下文.font = "13px 'Google Sans Code', Consolas, monospace";
+    上下文.font = "13px 'BitstromWera Nerd Font', 'JetBrainsMono Nerd Font', 'JetBrains Mono', 'Google Sans Code', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Roboto Mono', monospace";
 
     上下文.beginPath();
     上下文.moveTo(原点x + 0.5, 原点y + 0.5);
@@ -153,7 +156,7 @@ class 原点演示 {
     ];
 
     上下文.save();
-    上下文.font = "16px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+    上下文.font = `16px ${中英混合字体}`;
     上下文.textAlign = "left";
     上下文.textBaseline = "middle";
     let 当前x = x;
@@ -172,7 +175,7 @@ class 原点演示 {
     const 间距 = 10;
 
     上下文.save();
-    上下文.font = "56px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+    上下文.font = `56px ${中英混合字体}`;
     上下文.textAlign = "left";
     上下文.textBaseline = "middle";
     const 英文宽度 = 上下文.measureText(英文).width;
@@ -266,7 +269,7 @@ class 坐标演示 {
   更新辅助线控件布局() {
     const 标题间距 = 10;
     this.ctx.save();
-    this.ctx.font = "13px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+    this.ctx.font = `13px ${中英混合字体}`;
     const 标题宽度 = this.ctx.measureText("辅助线").width;
     const 按钮配置组 = ["无", "绝对", "相对"].map((类型) => ({
       类型,
@@ -472,7 +475,7 @@ class 坐标演示 {
     上下文.save();
     上下文.strokeStyle = "#484f58";
     上下文.lineWidth = 1;
-    上下文.font = "13px 'Google Sans Code', Consolas, monospace";
+    上下文.font = "13px 'BitstromWera Nerd Font', 'JetBrainsMono Nerd Font', 'JetBrains Mono', 'Google Sans Code', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Roboto Mono', monospace";
     上下文.beginPath();
     上下文.moveTo(0.5, 0.5);
     上下文.lineTo(终点x, 0.5);
@@ -545,7 +548,7 @@ class 坐标演示 {
     const 上下文 = this.ctx;
     const 行高 = 20;
     上下文.save();
-    上下文.font = "14px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+    上下文.font = `14px ${中英混合字体}`;
     const 文本行组 = [this.创建坐标行("绝对", 点), this.创建坐标行("相对", this.获取相对坐标(索引))];
 
     上下文.textAlign = "left";
@@ -587,7 +590,7 @@ class 坐标演示 {
   绘制辅助线控件() {
     const 上下文 = this.ctx;
     上下文.save();
-    上下文.font = "13px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+    上下文.font = `13px ${中英混合字体}`;
     上下文.textBaseline = "middle";
     上下文.textAlign = "left";
     上下文.fillStyle = "#abb4be";

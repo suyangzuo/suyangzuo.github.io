@@ -28,6 +28,9 @@ const SVG路径属性行语法 = {
   },
 };
 
+const 中英混合字体 = "'BitstromWera Nerd Font', 'JetBrainsMono Nerd Font', 'JetBrains Mono', 'Google Sans Code', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Roboto Mono', 'MiSans', 'Noto Sans SC', 微软雅黑, sans-serif";
+const 等宽字体 = "'BitstromWera Nerd Font', 'JetBrainsMono Nerd Font', 'JetBrains Mono', 'Google Sans Code', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Roboto Mono', monospace"
+
 function 标记SVG代码数字(代码元素) {
   const 遍历器 = document.createTreeWalker(代码元素, NodeFilter.SHOW_TEXT);
   const 文本节点组 = [];
@@ -56,11 +59,11 @@ function 更新SVG代码(类型, 属性组) {
   if (!代码元素) return;
   const 代码文本 = 类型 === "线头" || 类型 === "拐角"
     ? `<svg>\n${属性组
-        .map(([属性, 值, 注释]) => `  <!-- ${注释} -->\n  ${属性}="${值}"`)
-        .join("\n")}\n</svg>`
+      .map(([属性, 值, 注释]) => `  <!-- ${注释} -->\n  ${属性}="${值}"`)
+      .join("\n")}\n</svg>`
     : `<svg>\n${属性组
-        .map(([属性, 值, 注释]) => `  ${属性}="${值}"  <!-- ${注释} -->`)
-        .join("\n")}\n</svg>`;
+      .map(([属性, 值, 注释]) => `  ${属性}="${值}"  <!-- ${注释} -->`)
+      .join("\n")}\n</svg>`;
   if (代码元素.textContent === 代码文本) return;
   代码元素.innerHTML = 代码文本
     .split("\n")
@@ -463,7 +466,7 @@ class 描边演示 {
     上下文.lineTo(this.画布宽度, 84.5);
     上下文.stroke();
 
-    上下文.font = "14px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+    上下文.font = `14px ${中英混合字体}`;
     上下文.textBaseline = "bottom";
     上下文.fillStyle = this.悬停目标 === "描边宽度" ? "#f0f6fc" : "#abb4be";
     上下文.textAlign = "left";
@@ -518,7 +521,7 @@ class 描边演示 {
     上下文.strokeStyle = 路径按钮悬停 ? "#f0f6fc" : this.显示原始路径 ? "#63c7b2" : "#484f58";
     上下文.lineWidth = 1;
     上下文.stroke();
-    上下文.font = "14px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+    上下文.font = `14px ${中英混合字体}`;
     上下文.textAlign = "center";
     上下文.textBaseline = "middle";
     上下文.fillStyle = this.显示原始路径 ? "#f0f6fc" : "#8b949e";
@@ -531,7 +534,7 @@ class 描边演示 {
     上下文.textBaseline = "bottom";
     上下文.textAlign = "left";
     上下文.fillStyle = this.悬停目标 === "颜色按钮" ? "#f0f6fc" : "#abb4be";
-    上下文.font = "14px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+    上下文.font = `14px ${中英混合字体}`;
     上下文.fillText("描边颜色", this.颜色按钮.x, 30);
     上下文.textAlign = "right";
     const 颜色文本 = this.描边颜色.toUpperCase();
@@ -655,7 +658,7 @@ class 描边演示 {
     上下文.lineWidth = 1.5;
     上下文.stroke();
 
-    上下文.font = "12px 'Google Sans Code', 'JetBrains Mono', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+    上下文.font = `12px ${中英混合字体}`;
     上下文.textBaseline = "middle";
     上下文.textAlign = "left";
     上下文.fillStyle = "#abb4be";
@@ -669,7 +672,7 @@ class 描边演示 {
     上下文.fillText("%", 不透明度条.x + 不透明度条.宽度, 不透明度条.y + 24);
 
     const 颜色代码 = this.描边颜色.toUpperCase();
-    上下文.font = "12px 'Google Sans Code', Consolas, monospace";
+    上下文.font = `12px ${等宽字体}`;
     上下文.textBaseline = "middle";
     上下文.textAlign = "left";
     const 井号 = "#";
@@ -1161,7 +1164,7 @@ class 填充演示 {
     上下文.strokeStyle = 悬停 ? "#f0f6fc" : 选中 ? "#63c7b2" : "#484f58";
     上下文.lineWidth = 1;
     上下文.stroke();
-    上下文.font = "14px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+    上下文.font = `14px ${中英混合字体}`;
     上下文.textAlign = "center";
     上下文.textBaseline = "middle";
     上下文.fillStyle = 选中 ? "#f0f6fc" : "#8b949e";
@@ -1174,7 +1177,7 @@ class 填充演示 {
     const 按钮 = this.颜色按钮[类型];
     const 悬停目标 = `${类型}颜色`;
     上下文.save();
-    上下文.font = "14px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+    上下文.font = `14px ${中英混合字体}`;
     上下文.textAlign = "center";
     上下文.textBaseline = "bottom";
     上下文.fillStyle = this.悬停目标 === 悬停目标 ? "#f0f6fc" : "#abb4be";
@@ -1202,7 +1205,7 @@ class 填充演示 {
     上下文.lineTo(this.画布宽度, 84.5);
     上下文.stroke();
 
-    上下文.font = "14px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+    上下文.font = `14px ${中英混合字体}`;
     上下文.textBaseline = "bottom";
     上下文.fillStyle = this.悬停目标 === "描边宽度" ? "#f0f6fc" : "#abb4be";
     上下文.textAlign = "left";
@@ -1352,7 +1355,7 @@ class 填充演示 {
     上下文.lineWidth = 1.5;
     上下文.stroke();
 
-    上下文.font = "12px 'Google Sans Code', 'JetBrains Mono', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+    上下文.font = `12px ${中英混合字体}`;
     上下文.textBaseline = "middle";
     上下文.textAlign = "left";
     上下文.fillStyle = "#abb4be";
@@ -1366,7 +1369,7 @@ class 填充演示 {
     上下文.fillText("%", 不透明度条.x + 不透明度条.宽度, 不透明度条.y + 24);
 
     const 颜色代码 = (this.拾色器类型 === "填充" ? this.填充颜色 : this.描边颜色).toUpperCase();
-    上下文.font = "12px 'Google Sans Code', Consolas, monospace";
+    上下文.font = `12px ${等宽字体}`;
     上下文.textBaseline = "middle";
     上下文.textAlign = "left";
     const 井号 = "#";
@@ -1778,7 +1781,7 @@ class 线头演示 {
   绘制颜色按钮() {
     const 上下文 = this.ctx;
     上下文.save();
-    上下文.font = "14px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+    上下文.font = `14px ${中英混合字体}`;
     上下文.textAlign = "center";
     上下文.textBaseline = "bottom";
     上下文.fillStyle = this.悬停目标 === "描边颜色" ? "#f0f6fc" : "#abb4be";
@@ -1805,7 +1808,7 @@ class 线头演示 {
     上下文.lineTo(this.画布宽度, 84.5);
     上下文.stroke();
 
-    上下文.font = "14px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+    上下文.font = `14px ${中英混合字体}`;
     上下文.textBaseline = "bottom";
     上下文.fillStyle = this.悬停目标 === "描边宽度" ? "#f0f6fc" : "#abb4be";
     上下文.textAlign = "left";
@@ -1852,7 +1855,7 @@ class 线头演示 {
     上下文.fillStyle = 滑块激活 ? "#ffffff" : "#c9d1d9";
     上下文.fill();
 
-    上下文.font = "14px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+    上下文.font = `14px ${中英混合字体}`;
     上下文.textAlign = "center";
     上下文.fillStyle = "#abb4be";
     上下文.fillText("线头", this.线头组.x + this.线头组.宽度 / 2, 30);
@@ -1971,7 +1974,7 @@ class 线头演示 {
     上下文.lineWidth = 1.5;
     上下文.stroke();
 
-    上下文.font = "12px 'Google Sans Code', 'JetBrains Mono', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+    上下文.font = `12px ${中英混合字体}`;
     上下文.textBaseline = "middle";
     上下文.textAlign = "left";
     上下文.fillStyle = "#abb4be";
@@ -1985,7 +1988,7 @@ class 线头演示 {
     上下文.fillText("%", 不透明度条.x + 不透明度条.宽度, 不透明度条.y + 24);
 
     const 颜色代码 = this.描边颜色.toUpperCase();
-    上下文.font = "12px 'Google Sans Code', Consolas, monospace";
+    上下文.font = `12px ${等宽字体}`;
     上下文.textBaseline = "middle";
     上下文.textAlign = "left";
     const 井号 = "#";
@@ -2415,7 +2418,7 @@ class 拐角演示 {
     上下文.strokeStyle = 悬停 && !选中 ? "#f0f6fc" : 选中 ? "#63c7b2" : "#484f58";
     上下文.lineWidth = 1;
     上下文.stroke();
-    上下文.font = `${字号}px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif`;
+    上下文.font = `${字号}px ${中英混合字体}`;
     上下文.textAlign = "center";
     上下文.textBaseline = "middle";
     上下文.fillStyle = 选中 ? "#f0f6fc" : "#8b949e";
@@ -2426,7 +2429,7 @@ class 拐角演示 {
   绘制颜色按钮() {
     const 上下文 = this.ctx;
     上下文.save();
-    上下文.font = "14px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+    上下文.font = `14px ${中英混合字体}`;
     上下文.textAlign = "center";
     上下文.textBaseline = "bottom";
     上下文.fillStyle = this.悬停目标 === "描边颜色" ? "#f0f6fc" : "#abb4be";
@@ -2453,7 +2456,7 @@ class 拐角演示 {
     上下文.lineTo(this.画布宽度, 84.5);
     上下文.stroke();
 
-    上下文.font = "14px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+    上下文.font = `14px ${中英混合字体}`;
     上下文.textBaseline = "bottom";
     上下文.fillStyle = this.悬停目标 === "描边宽度" ? "#f0f6fc" : "#abb4be";
     上下文.textAlign = "left";
@@ -2500,7 +2503,7 @@ class 拐角演示 {
     上下文.fillStyle = 滑块激活 ? "#ffffff" : "#c9d1d9";
     上下文.fill();
 
-    上下文.font = "14px 'Google Sans Code', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+    上下文.font = `14px ${中英混合字体}`;
     上下文.textAlign = "center";
     上下文.fillStyle = "#abb4be";
     上下文.fillText("拐角", this.拐角组.x + this.拐角组.宽度 / 2, 30);
@@ -2619,7 +2622,7 @@ class 拐角演示 {
     上下文.lineWidth = 1.5;
     上下文.stroke();
 
-    上下文.font = "12px 'Google Sans Code', 'JetBrains Mono', Consolas, MiSans, 'Noto Sans SC', 微软雅黑, sans-serif";
+    上下文.font = `12px ${中英混合字体}`;
     上下文.textBaseline = "middle";
     上下文.textAlign = "left";
     上下文.fillStyle = "#abb4be";
@@ -2633,7 +2636,7 @@ class 拐角演示 {
     上下文.fillText("%", 不透明度条.x + 不透明度条.宽度, 不透明度条.y + 24);
 
     const 颜色代码 = this.描边颜色.toUpperCase();
-    上下文.font = "12px 'Google Sans Code', Consolas, monospace";
+    上下文.font = `12px ${等宽字体}`;
     上下文.textBaseline = "middle";
     上下文.textAlign = "left";
     const 井号 = "#";

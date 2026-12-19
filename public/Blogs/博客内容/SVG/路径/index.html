@@ -11,7 +11,7 @@
         <span class="日期文本"
           ><span class="日期文本-数字 日期文本-年">2026</span>年<span class="日期文本-数字 日期文本-月">12</span>月<span
             class="日期文本-数字 日期文本-日"
-            >待定</span
+            >19</span
           >日</span
         >
       </p>
@@ -68,9 +68,13 @@
 </article>
 <div class="专题正文区">
   <article class="正文分区">
-    <h2 class="分区标题 分区2级标题">原点与坐标</h2>
+    <h2 class="分区标题 分区2级标题">原点<span class="次要">和</span>坐标</h2>
 
     <h3 class="分区标题 分区3级标题">原点</h3>
+    <p class="分区普通文本">
+      原点就是坐标轴的<span class="专业名词 等宽">0, 0</span>，如果<span class="行内专业名词 等宽">viewBox</span
+      >的坐标也是<span class="专业名词 等宽">0, 0</span>，则用户空间和视口空间的原点就是重叠的。
+    </p>
     <figure
       class="截图容器 绘图演示容器"
       style="width: 100%; aspect-ratio: 1.75; border-radius: 0 0 10px 10px"
@@ -80,6 +84,7 @@
     </figure>
 
     <h3 class="分区标题 分区3级标题">绝对坐标<span class="次要">和</span>相对坐标</h3>
+    <p class="分区普通文本">绝对坐标和相对坐标各有优缺点。相对坐标指的是相对于前一个坐标的偏移量。</p>
     <figure
       class="截图容器 绘图演示容器"
       style="width: 100%; aspect-ratio: 1.5; border-radius: 0 0 10px 10px"
@@ -94,18 +99,95 @@
     <h2 class="分区标题 分区2级标题">路径</h2>
 
     <h3 class="分区标题 分区3级标题">直线命令</h3>
+    <p class="分区普通文本">
+      直线命令主要用<span class="代码">L<span class="次要">/</span>l</span
+      >命令，在上一个坐标和当前坐标之间创建一条直线。
+    </p>
     <figure class="截图容器" data-desc="直线命令">
       <iframe class="内嵌直线命令 内嵌页面" src="./直线命令.html" title="直线命令"></iframe>
     </figure>
+    <p class="分区普通文本">
+      如果当前坐标相对于上一个坐标仅仅进行了水平移动，则用<span class="代码">H<span class="次要">/</span>h</span
+      >命令；如果仅进行了垂直移动，则用<span class="代码">V<span class="次要">/</span>v</span
+      >命令。如果水平和垂直都进行了移动，则必须用<span class="代码">L<span class="次要">/</span>l</span>命令。
+    </p>
 
     <h3 class="分区标题 分区3级标题">贝塞尔曲线命令</h3>
+    <p class="分区普通文本">
+      贝塞尔曲线主要分为<span class="行内专业名词">二次</span>和<span class="行内专业名词">三次</span>，<span
+        class="行内专业名词"
+        >三次贝塞尔曲线</span
+      >更复杂也更为强大。
+    </p>
+    <ul class="分区列表">
+      <li class="分区列表项">
+        <h4>二次贝塞尔曲线</h4>
+        <p class="分区普通文本">
+          需要<span class="行内专业名词 等宽">3</span>个坐标，将前一个坐标作为第<span class="等宽" style="margin: 0 2px"
+            >1</span
+          >个坐标，<span class="代码">Q<span class="次要">/</span>q</span>命令只需提供后面<span
+            class="行内专业名词 等宽"
+            >2</span
+          >个坐标。<br />如果要产生连续的曲线，则需要前一个命令是<span class="代码">Q<span class="次要">/</span>q</span
+          >或<span class="代码">T<span class="次要">/</span>t</span>，以前一个命令的最后<span
+            class="等宽"
+            style="margin: 0 2px"
+            >2</span
+          >个坐标为准，下一个命令用<span class="代码">T<span class="次要">/</span>t</span>，只需提供<span
+            class="行内专业名词 等宽"
+            >1</span
+          >个坐标即可。
+        </p>
+      </li>
+      <li class="分区列表项">
+        <h4>三次贝塞尔曲线</h4>
+        <p class="分区普通文本">
+          需要<span class="行内专业名词 等宽">4</span>个坐标，将前一个坐标作为第<span class="等宽" style="margin: 0 2px"
+            >1</span
+          >个坐标，<span class="代码">C<span class="次要">/</span>c</span>命令只需提供后面<span
+            class="行内专业名词 等宽"
+            >3</span
+          >个坐标。<br />如果要产生连续的曲线，则需要前一个命令是<span class="代码">C<span class="次要">/</span>c</span
+          >或<span class="代码">S<span class="次要">/</span>s</span>，以前一个命令的最后<span
+            class="等宽"
+            style="margin: 0 2px"
+            >2</span
+          >个坐标为准，下一个命令用<span class="代码">S<span class="次要">/</span>s</span>，只需提供<span
+            class="行内专业名词 等宽"
+            >2</span
+          >个坐标即可。
+        </p>
+      </li>
+    </ul>
     <figure class="截图容器" data-desc="贝塞尔曲线命令">
       <iframe class="内嵌贝塞尔曲线命令 内嵌页面" src="./贝塞尔曲线命令.html" title="贝塞尔曲线命令"></iframe>
     </figure>
+    <p class="分区普通文本">
+      在<span class="行内专业名词 等宽">SVG</span
+      >中，如果是连续的贝塞尔曲线，则连接两条曲线的控制点会有一个不可见的自动对称镜像的控制点。如果不希望控制点自动对称镜像，就不要用<span
+        class="代码"
+        >S<span class="次要">/</span>s</span
+      >或<span class="代码">T<span class="次要">/</span>t</span>。
+    </p>
 
     <h3 class="分区标题 分区3级标题">弧线命令</h3>
+    <p class="分区普通文本">
+      <span class="行内专业名词 等宽">SVG</span>的弧线比<span class="行内专业名词 等宽">Canvas</span
+      >更强大，但也更难以理解。简单地说，<span class="行内专业名词 等宽">SVG</span>的弧线是在<span
+        class="行内专业名词 等宽"
+        >2</span
+      >个椭圆中进行选择。
+    </p>
     <figure class="截图容器" data-desc="弧线命令">
       <iframe class="内嵌弧线命令 内嵌页面" src="./弧线命令.html" title="弧线命令"></iframe>
     </figure>
+    <p class="分区普通文本">
+      <span class="代码">A<span class="次要">/</span>a</span>命令的参数较多，也有些拗口：
+    </p>
+    <pre>
+      <code class="lang-svg">
+        &lt;path d="A 水平半径 垂直半径 旋转角度 大弧线标志 扫掠标志 结束水平坐标 结束垂直坐标" /&gt;
+      </code>
+    </pre>
   </article>
 </div>

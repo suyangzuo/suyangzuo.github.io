@@ -1,0 +1,2 @@
+const 中英混合字体 = "'BitstromWera Nerd Font', 'JetBrainsMono Nerd Font', 'JetBrains Mono', 'Google Sans Code', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Roboto Mono', 'MiSans', 'Noto Sans SC', 微软雅黑, sans-serif";
+const 等宽字体 = "'BitstromWera Nerd Font', 'JetBrainsMono Nerd Font', 'JetBrains Mono', 'Google Sans Code', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Roboto Mono', monospace"
