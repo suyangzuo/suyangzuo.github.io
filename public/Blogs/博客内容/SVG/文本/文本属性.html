@@ -1,0 +1,1739 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SVG 文本属性配置器</title>
+    <style>
+      :root {
+        --bg: #121212;
+        --panel-bg: rgba(28, 28, 30, 0.45);
+        --border: #3a3a3c;
+        --text: #e8e8ea;
+        --muted: #9a9a9e;
+        --accent: #4fc3f7;
+        --track: #2c2c30;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "JetBrains Mono", "Google Sans Code", Consolas, "Noto Sans SC", 微软雅黑, sans-serif;
+      }
+      #canvas {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+      }
+      #ticksTop,
+      #ticksLeft {
+        user-select: none;
+      }
+      #anchorDot {
+        cursor: grab;
+      }
+      #anchorDot.is-dragging {
+        cursor: grabbing;
+      }
+      /* ---- 控制面板 ---- */
+      #panel {
+        position: absolute;
+        top: 30px;
+        left: 40px;
+        z-index: 10;
+        max-width: calc(100vw - 80px);
+        max-height: calc(100vh - 20px);
+        padding: 12px 14px 14px;
+        overflow: auto;
+        background: var(--panel-bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        transition: box-shadow 100ms ease;
+      }
+      #panel.is-padding-drag-active {
+        cursor: move;
+        box-shadow:
+          0 8px 24px rgba(0, 0, 0, 0.4),
+          inset 0 12px #fff1,
+          inset 0 -14px #fff1,
+          inset 14px 0 #fff1,
+          inset -14px 0 #fff1;
+      }
+      #panel::-webkit-scrollbar {
+        width: 8px;
+      }
+      #panel::-webkit-scrollbar-thumb {
+        background: #3a3a3c;
+        border-radius: 4px;
+      }
+      .row {
+        margin-bottom: 12px;
+      }
+      .row:last-child {
+        margin-bottom: 0;
+      }
+      .slider-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+        margin-bottom: 5px;
+        padding-left: 2px;
+      }
+      .slider-head .val {
+        font-variant-numeric: tabular-nums;
+        color: var(--accent);
+        font-size: 12px;
+      }
+      .sub-label {
+        display: block;
+        font-size: 12px;
+        color: lightskyblue;
+        margin-bottom: 6px;
+      }
+      .dual {
+        display: flex;
+        gap: 8px;
+      }
+      .dual .field {
+        flex: 1;
+        min-width: 0;
+      }
+      .field {
+        min-width: 0;
+      }
+      .field > span {
+        display: block;
+        font-size: 12px;
+        color: lightskyblue;
+        margin-bottom: 5px;
+      }
+      /* ---- 选项按钮组（参照直线命令.html 的线头样式） ---- */
+      .switch-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px 20px;
+      }
+      /* 每个「标题 + 按钮组」包装为一个整体容器 */
+      .switch-field {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .switch-field > span {
+        flex-shrink: 0;
+        font-size: 12px;
+        color: lightskyblue;
+      }
+      .switch-group {
+        display: flex;
+        gap: 0;
+        flex-wrap: wrap;
+      }
+      .switch-btn {
+        min-width: 30px;
+        padding: 4px 7px;
+        background: #1c1c1e;
+        border: 1px solid var(--border);
+        color: var(--muted);
+        font-family: inherit;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .switch-btn:first-child {
+        border-radius: 5px 0 0 5px;
+      }
+      .switch-btn:last-child {
+        border-radius: 0 5px 5px 0;
+      }
+      .switch-btn:hover {
+        border-color: var(--accent);
+      }
+      .switch-btn.active {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: #222a30;
+      }
+      /* 字重滑块较短（仅 5 个值），字号滑块较长 */
+      .dual-row {
+        display: grid;
+        grid-template-columns: 0.8fr 1.2fr;
+        gap: 12px 24px;
+      }
+      .color-row .switch-btn {
+        flex-shrink: 0;
+      }
+      /* 独立按钮，四角均为圆角 */
+      #anchorHelper {
+        border-radius: 5px;
+      }
+
+      /* ---- 滑块：4px 轨道 + 整圈描边、拇指无描边、深色未填充 ---- */
+      input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 4px;
+        background: transparent;
+        outline: none;
+        cursor: pointer;
+      }
+      input[type="range"]::-webkit-slider-runnable-track {
+        height: 4px;
+        box-sizing: border-box;
+        border: 1px solid #e8e8ea55;
+        border-radius: 2px;
+        background: linear-gradient(to right, var(--accent) 0 var(--fill, 0%), var(--track) var(--fill, 0%) 100%);
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--accent);
+        border: none;
+        margin-top: -6px;
+        cursor: pointer;
+      }
+      input[type="range"]::-moz-range-track {
+        height: 4px;
+        box-sizing: border-box;
+        border: 1px solid #e8e8ea55;
+        border-radius: 2px;
+        background: var(--track);
+      }
+      input[type="range"]::-moz-range-progress {
+        height: 4px;
+        border-radius: 2px;
+        background: var(--accent);
+      }
+      input[type="range"]::-moz-range-thumb {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--accent);
+        border: none;
+        cursor: pointer;
+      }
+
+      /* ---- 非侵入式颜色拾取器 ---- */
+      .color-row {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin-top: 2px;
+      }
+      .color-field {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex: 1;
+        min-width: 0;
+      }
+      .color-field > span {
+        flex-shrink: 0;
+        font-size: 12px;
+        color: lightskyblue;
+      }
+      .color-trigger {
+        flex: 1;
+        min-width: 0;
+        height: 30px;
+        padding: 0;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        cursor: pointer;
+        display: block;
+      }
+      .color-trigger:hover {
+        border-color: var(--accent);
+      }
+      .color-popover {
+        position: fixed;
+        z-index: 45;
+        display: none;
+        width: 232px;
+        padding: 12px;
+        background: #1e1e21;
+        border: 1px solid #444;
+        border-radius: 10px;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      }
+      .sv-panel {
+        position: relative;
+        width: 100%;
+        height: 120px;
+        border-radius: 6px;
+        cursor: crosshair;
+        touch-action: none;
+        background:
+          linear-gradient(to top, #000, rgba(0, 0, 0, 0)),
+          linear-gradient(to right, #fff, hsl(var(--hue, 200), 100%, 50%));
+      }
+      .sv-cursor {
+        position: absolute;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        border: 2px solid #fff;
+        box-shadow:
+          0 0 0 1px #000,
+          0 1px 3px rgba(0, 0, 0, 0.6);
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+      }
+      .hue-bar {
+        position: relative;
+        width: 100%;
+        height: 14px;
+        margin-top: 10px;
+        border-radius: 7px;
+        cursor: pointer;
+        touch-action: none;
+        background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+      }
+      .hue-cursor {
+        position: absolute;
+        top: 50%;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        border: 2px solid #fff;
+        box-shadow: 0 0 0 1px #000;
+        transform: translateY(-50%);
+        pointer-events: none;
+      }
+      .color-presets {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-top: 12px;
+      }
+      .preset {
+        width: 18px;
+        height: 18px;
+        border-radius: 4px;
+        border: 1px solid #555;
+        cursor: pointer;
+        padding: 0;
+      }
+      .preset:hover {
+        outline: 1px solid var(--accent);
+      }
+      .color-hex {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 12px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .color-hex input {
+        flex: 1;
+        min-width: 0;
+        padding: 6px 8px;
+        background: #141416;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        color: var(--text);
+        font-family: inherit;
+        font-size: 13px;
+        outline: none;
+        text-transform: uppercase;
+      }
+      .color-hex input:focus {
+        border-color: var(--accent);
+      }
+      .alpha-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .alpha-row > span {
+        flex-shrink: 0;
+        font-size: 12px;
+        color: lightskyblue;
+      }
+      .alpha-row .alpha-val {
+        width: 30px;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        color: var(--accent);
+      }
+      .alpha-val .alpha-num {
+        color: var(--accent);
+      }
+      .alpha-val .alpha-pct {
+        margin-left: 1px;
+        color: var(--muted);
+      }
+      .alpha-bar {
+        position: relative;
+        flex: 1;
+        min-width: 0;
+        height: 14px;
+        border-radius: 7px;
+        cursor: pointer;
+        touch-action: none;
+        background-color: #fff;
+        background-image:
+          linear-gradient(45deg, #999 25%, transparent 25%, transparent 75%, #999 75%),
+          linear-gradient(45deg, #999 25%, transparent 25%, transparent 75%, #999 75%);
+        background-size: 8px 8px;
+        background-position:
+          0 0,
+          4px 4px;
+      }
+      .alpha-bar-fill {
+        position: absolute;
+        inset: 0;
+        border-radius: 7px;
+        background: linear-gradient(to right, transparent, var(--alpha-color, #fff));
+      }
+      .alpha-cursor {
+        position: absolute;
+        top: 50%;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        border: 2px solid #fff;
+        box-shadow: 0 0 0 1px #000;
+        transform: translateY(-50%);
+        pointer-events: none;
+      }
+
+      /* ---- 面板移回视口的小球 ---- */
+      #panelOrb,
+      #codeBoxOrb {
+        position: fixed;
+        z-index: 40;
+        display: none;
+        cursor: pointer;
+        touch-action: none;
+        user-select: none;
+        filter: brightness(0.55) drop-shadow(0 3px 4px #0008);
+        transition: filter 150ms ease;
+      }
+      #panelOrb {
+        width: 40px;
+        height: 40px;
+      }
+      #codeBoxOrb {
+        width: 40px;
+        height: 40px;
+      }
+      #panelOrb:hover,
+      #panelOrb.is-dragging,
+      #codeBoxOrb:hover,
+      #codeBoxOrb.is-dragging {
+        filter: brightness(1) drop-shadow(0 3px 4px #0008);
+      }
+      #panelOrb.is-dragging,
+      #codeBoxOrb.is-dragging {
+        cursor: grabbing;
+      }
+
+      /* ---- 左下角：实时 SVG 代码面板 ---- */
+      #codeBox {
+        position: absolute;
+        bottom: 20px;
+        left: 40px;
+        z-index: 10;
+        background: var(--panel-bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        overflow: hidden;
+      }
+      #copyBtn {
+        position: absolute;
+        right: 10px;
+        bottom: 8px;
+        z-index: 1;
+        padding: 4px 10px;
+        background: #242428;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        color: var(--text);
+        font-size: 13px;
+        cursor: pointer;
+      }
+      #copyBtn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      #codeOut {
+        margin: 0;
+        padding: 12px 14px;
+        overflow: auto;
+        font-family: inherit;
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--text);
+        white-space: pre;
+        tab-size: 2;
+        transition: box-shadow 100ms ease;
+      }
+      #codeOut.is-padding-drag-active {
+        cursor: move;
+        box-shadow:
+          inset 0 12px #fff1,
+          inset 0 -12px #fff1,
+          inset 14px 0 #fff1,
+          inset -14px 0 #fff1;
+      }
+      #codeOut::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      #codeOut::-webkit-scrollbar-thumb {
+        background: #3a3a3c;
+        border-radius: 4px;
+      }
+
+      /* ---- 代码高亮 ---- */
+      .tok-comment {
+        color: #7a7a7e;
+      }
+      .tok-tag {
+        color: #4fc3f7;
+      }
+      .tok-attr {
+        color: #c792ea;
+      }
+      .tok-eq {
+        color: #789;
+      }
+      .tok-str {
+        color: #c3e88d;
+      }
+      .tok-hash {
+        color: #15ac15;
+      }
+      .tok-quote {
+        color: #c48;
+      }
+      .code-number {
+        color: #f78c6c;
+      }
+    </style>
+  </head>
+  <body>
+    <svg id="canvas" xmlns="http://www.w3.org/2000/svg">
+      <g id="ticksTop" pointer-events="none"></g>
+      <g id="ticksLeft" pointer-events="none"></g>
+      <!-- 两个 tspan 必须紧邻、不留空白文本节点：空白会并入前一文本块参与 text-anchor 对齐，导致 middle/end 时可见文字左移 -->
+      <text id="textLine" text-anchor="start"><tspan id="tspanCn">中文，测试结果</tspan><tspan id="tspanEn">English, test result</tspan></text>
+      <g id="anchorGuide" style="display: none" pointer-events="none">
+        <line id="anchorGuideV" stroke="#888" stroke-width="1" stroke-dasharray="6 5" />
+        <line id="anchorGuideH" stroke="#888" stroke-width="1" stroke-dasharray="6 5" />
+      </g>
+      <rect id="gapZone" fill="transparent" pointer-events="all" />
+      <g id="gapGuide" style="display: none" pointer-events="none">
+        <line id="gapTopLine" stroke="greenyellow" stroke-width="1" stroke-dasharray="5 4" />
+        <line id="gapBottomLine" stroke="greenyellow" stroke-width="1" stroke-dasharray="5 4" />
+        <line id="gapArrow" stroke="orange" stroke-width="1" />
+        <line id="gapArrowTopL" stroke="orange" stroke-width="1" />
+        <line id="gapArrowTopR" stroke="orange" stroke-width="1" />
+        <line id="gapArrowBottomL" stroke="orange" stroke-width="1" />
+        <line id="gapArrowBottomR" stroke="orange" stroke-width="1" />
+        <text id="gapLabel" text-anchor="start" dominant-baseline="middle" font-size="13" font-family="inherit">
+          <tspan id="gapValue" fill="#fff"></tspan><tspan id="gapUnit" dx="1" fill="#9a9a9e"></tspan>
+        </text>
+        <line id="gapTopHit" stroke="transparent" stroke-width="12" pointer-events="stroke" style="cursor: ns-resize" />
+        <line id="gapBottomHit" stroke="transparent" stroke-width="12" pointer-events="stroke" style="cursor: ns-resize" />
+      </g>
+      <!-- 锚点圆点置于最上层：悬停/拖拽优先于间隔虚线及其容差区域（含描边） -->
+      <circle id="anchorDot" r="5" fill="#246" stroke="gold" stroke-width="1" />
+    </svg>
+
+    <svg id="panelOrb" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="button" aria-label="将面板移回视口">
+      <image href="../Images/配置.svg" width="24" height="24" />
+    </svg>
+    <svg
+      id="codeBoxOrb"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 52 52"
+      role="button"
+      aria-label="将代码面板移回视口"
+    >
+      <image href="../Images/代码.svg" width="52" height="52" />
+    </svg>
+
+    <div id="panel">
+      <div class="row switch-row">
+        <div class="switch-field">
+          <span>第一字体</span>
+          <div class="switch-group" id="switch-fontFamily1"></div>
+        </div>
+      </div>
+
+      <div class="row switch-row">
+        <div class="switch-field">
+          <span>第二字体</span>
+          <div class="switch-group" id="switch-fontFamily2"></div>
+        </div>
+      </div>
+
+      <div class="row switch-row">
+        <div class="switch-field">
+          <span>字形</span>
+          <div class="switch-group" id="switch-fontStyle"></div>
+        </div>
+        <div class="switch-field">
+          <span>文本锚点</span>
+          <div class="switch-group" id="switch-textAnchor"></div>
+        </div>
+      </div>
+
+      <div class="row switch-row">
+        <div class="switch-field">
+          <span>主基线</span>
+          <div class="switch-group" id="switch-dominantBaseline"></div>
+        </div>
+      </div>
+
+      <div class="row dual-row">
+        <div class="field">
+          <div class="slider-head"><label>字重</label><span class="val" id="val-fontWeight"></span></div>
+          <input type="range" id="range-fontWeight" min="400" max="800" step="100" />
+        </div>
+        <div class="field">
+          <div class="slider-head"><label>字号</label><span class="val" id="val-fontSize"></span></div>
+          <input type="range" id="range-fontSize" min="12" max="100" step="1" />
+        </div>
+      </div>
+
+      <div class="row dual-row">
+        <div class="field">
+          <div class="slider-head"><label>字间距</label><span class="val" id="val-letterSpacing"></span></div>
+          <input type="range" id="range-letterSpacing" min="0" max="50" step="1" />
+        </div>
+        <div class="field">
+          <div class="slider-head"><label>词间距</label><span class="val" id="val-wordSpacing"></span></div>
+          <input type="range" id="range-wordSpacing" min="0" max="50" step="1" />
+        </div>
+      </div>
+
+      <div class="row switch-row">
+        <div class="switch-field">
+          <span>文本装饰</span>
+          <div class="switch-group" id="switch-textDecoration"></div>
+        </div>
+      </div>
+
+      <div class="row color-row">
+        <button type="button" class="switch-btn active" id="anchorHelper" aria-pressed="true">文本锚点辅助</button>
+        <div class="color-field">
+          <span>填充</span><button type="button" class="color-trigger" id="fillTrigger" data-target="fill"></button>
+        </div>
+        <div class="color-field">
+          <span>描边</span><button type="button" class="color-trigger" id="strokeTrigger" data-target="stroke"></button>
+        </div>
+      </div>
+    </div>
+
+    <div id="colorPopover" class="color-popover">
+      <div class="sv-panel" id="svPanel"><div class="sv-cursor" id="svCursor"></div></div>
+      <div class="hue-bar" id="hueBar"><div class="hue-cursor" id="hueCursor"></div></div>
+      <div class="alpha-row">
+        <span>不透明度</span>
+        <div class="alpha-bar" id="alphaBar">
+          <div class="alpha-bar-fill"></div>
+          <div class="alpha-cursor" id="alphaCursor"></div>
+        </div>
+        <span class="alpha-val" id="alphaVal"
+          ><span class="alpha-num" id="alphaNum">100</span><span class="alpha-pct">%</span></span
+        >
+      </div>
+      <div class="color-presets" id="colorPresets"></div>
+      <div class="color-hex"><span>HEX</span><input type="text" id="hexInput" spellcheck="false" /></div>
+    </div>
+
+    <div id="codeBox">
+      <pre id="codeOut"><code></code></pre>
+      <button id="copyBtn" type="button">复制</button>
+    </div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const canvas = $("canvas");
+      const textLine = $("textLine");
+      const tspanCn = $("tspanCn");
+      const tspanEn = $("tspanEn");
+      const anchorDot = $("anchorDot");
+      const anchorGuide = $("anchorGuide"),
+        anchorGuideV = $("anchorGuideV"),
+        anchorGuideH = $("anchorGuideH");
+      const gapZone = $("gapZone"),
+        gapGuide = $("gapGuide"),
+        gapTopLine = $("gapTopLine"),
+        gapBottomLine = $("gapBottomLine"),
+        gapArrow = $("gapArrow"),
+        gapArrowTopL = $("gapArrowTopL"),
+        gapArrowTopR = $("gapArrowTopR"),
+        gapArrowBottomL = $("gapArrowBottomL"),
+        gapArrowBottomR = $("gapArrowBottomR"),
+        gapLabel = $("gapLabel"),
+        gapValue = $("gapValue"),
+        gapUnit = $("gapUnit"),
+        gapTopHit = $("gapTopHit"),
+        gapBottomHit = $("gapBottomHit");
+      const panel = $("panel");
+      const codeBox = $("codeBox");
+      const codeOut = $("codeOut");
+      const copyBtn = $("copyBtn");
+      const panelOrb = $("panelOrb");
+      const codeBoxOrb = $("codeBoxOrb");
+      const ticksTop = $("ticksTop"),
+        ticksLeft = $("ticksLeft");
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const COLOR_TICK = "#4fc3f7";
+      const COLOR_TICK_TEXT = "#9a9a9e";
+      const PANEL_VIEWPORT_MARGIN = 10;
+      const PANEL_ORB_RADIUS = 20;
+      const PANEL_ORB_VIEWPORT_MARGIN = 10;
+      const CODE_BOX_ORB_RADIUS = 20;
+      const CODE_BOX_ORB_VIEWPORT_MARGIN = 10;
+
+      /* ---------- 状态 ---------- */
+      // font-family 由两个下拉按钮组成一个字体栈：第一个优先用于英文，第二个用于中文
+      const state = {
+        fontFamily1: "Consolas",
+        fontFamily2: "微软雅黑",
+        fontStyle: "normal",
+        dominantBaseline: "auto",
+        textAnchor: "start",
+        fontWeight: 400,
+        fontSize: 32,
+        letterSpacing: 0,
+        wordSpacing: 0,
+        textDecoration: "none",
+        anchorHelper: true,
+      };
+      const colors = { stroke: "#000000", fill: "#aaa" };
+      const alphas = { stroke: 1, fill: 1 };
+      // 锚点坐标：初始随视口居中，拖拽后保留用户位置
+      let anchorX = null;
+      let anchorY = null;
+      let anchorDrag = null;
+      let anchorDragged = false;
+      let lineGap = 50;
+      let gapDrag = null;
+
+      function fmtAlpha(a) {
+        return parseFloat(Number(a).toFixed(2)).toString();
+      }
+      function viewport() {
+        return { w: window.innerWidth, h: window.innerHeight };
+      }
+
+      /* ---------- 视口刻度 ---------- */
+      function drawTicks() {
+        const { w, h } = viewport();
+        let top = "",
+          left = "";
+        for (let x = 100; x < w; x += 100) {
+          top += '<line x1="' + x + '" y1="0" x2="' + x + '" y2="10" stroke="' + COLOR_TICK + '" stroke-width="1"/>';
+          top +=
+            '<text x="' +
+            x +
+            '" y="24" fill="' +
+            COLOR_TICK_TEXT +
+            '" font-size="11" text-anchor="middle" font-family="inherit">' +
+            x +
+            "</text>";
+        }
+        for (let y = 100; y < h; y += 100) {
+          left += '<line x1="0" y1="' + y + '" x2="10" y2="' + y + '" stroke="' + COLOR_TICK + '" stroke-width="1"/>';
+          left +=
+            '<text x="14" y="' +
+            (y + 4) +
+            '" fill="' +
+            COLOR_TICK_TEXT +
+            '" font-size="11" font-family="inherit">' +
+            y +
+            "</text>";
+        }
+        ticksTop.innerHTML = top;
+        ticksLeft.innerHTML = left;
+      }
+
+      /* ---------- 选项按钮组 ---------- */
+      // options 支持 { 中文显示名, 实际值 }，保持生成代码使用标准 SVG 值
+      function bindSwitchGroup(groupId, key, options) {
+        const group = $(groupId);
+        options.forEach((opt) => {
+          const label = typeof opt === "string" ? opt : opt.label;
+          const value = typeof opt === "string" ? opt : opt.value;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "switch-btn" + (state[key] === value ? " active" : "");
+          btn.textContent = label;
+          btn.addEventListener("click", () => {
+            if (state[key] === value) return;
+            state[key] = value;
+            group.querySelectorAll(".switch-btn").forEach((b) => b.classList.toggle("active", b === btn));
+            render();
+          });
+          group.appendChild(btn);
+        });
+      }
+
+      /* ---------- 滑块 ---------- */
+      function bindSlider(key, min, max, format) {
+        const range = $("range-" + key);
+        const valEl = $("val-" + key);
+        const sync = () => {
+          valEl.textContent = format(state[key]);
+          range.value = state[key];
+          range.style.setProperty("--fill", ((state[key] - min) / (max - min)) * 100 + "%");
+        };
+        range.addEventListener("input", () => {
+          state[key] = parseFloat(range.value);
+          sync();
+          positionText();
+          render();
+        });
+        sync();
+      }
+
+      /* ---------- 渲染文本 ---------- */
+      function positionText() {
+        const { w, h } = viewport();
+        const cx = w / 2,
+          cy = h / 2;
+        // 初始锚点位于视口正中间，仅拖拽后才改为新位置
+        if (anchorX === null || anchorY === null) {
+          anchorX = cx;
+          anchorY = cy;
+        }
+        // 单个 text 元素：用 tspan 的 dy 实现中英文换行
+        textLine.setAttribute("y", anchorY);
+        tspanCn.setAttribute("x", anchorX);
+        tspanEn.setAttribute("x", anchorX);
+        tspanEn.setAttribute("dy", lineGap);
+        updateAnchorDot();
+        updateAnchorGuide();
+        updateGapGuide();
+      }
+
+      /* ---------- 锚点坐标虚线 ---------- */
+      function updateAnchorGuide() {
+        anchorGuideV.setAttribute("x1", anchorX);
+        anchorGuideV.setAttribute("y1", 0);
+        anchorGuideV.setAttribute("x2", anchorX);
+        anchorGuideV.setAttribute("y2", anchorY);
+        anchorGuideH.setAttribute("x1", 0);
+        anchorGuideH.setAttribute("y1", anchorY);
+        anchorGuideH.setAttribute("x2", anchorX);
+        anchorGuideH.setAttribute("y2", anchorY);
+      }
+      function showAnchorGuide() {
+        updateAnchorGuide();
+        anchorGuide.style.display = "";
+      }
+      function hideAnchorGuide() {
+        anchorGuide.style.display = "none";
+      }
+
+      /* ---------- 行间距辅助线 ---------- */
+      function updateGapGuide() {
+        const cnW = tspanCn.getComputedTextLength();
+        const enW = tspanEn.getComputedTextLength();
+        const maxW = Math.max(cnW, enW);
+        const minW = Math.min(cnW, enW);
+        const topY = anchorY;
+        const bottomY = anchorY + lineGap;
+        // 水平起点随 text-anchor 调整：取文本实际左边缘 + 4px
+        let textLeft;
+        if (state.textAnchor === "middle") textLeft = anchorX - maxW / 2;
+        else if (state.textAnchor === "end") textLeft = anchorX - maxW;
+        else textLeft = anchorX;
+        const x1 = textLeft + 4;
+        let x2 = x1 + maxW;
+        // end 锚点：右端停在锚点圆点左边缘（含描边）再向左 4px
+        if (state.textAnchor === "end") {
+          const dotLeft =
+            anchorX - parseFloat(anchorDot.getAttribute("r")) - parseFloat(anchorDot.getAttribute("stroke-width")) / 2;
+          x2 = dotLeft - 4;
+        }
+        const zoneW = x2 - x1;
+        // 悬停区域始终跟随两行文本更新，与辅助线是否显示无关
+        gapZone.setAttribute("x", x1);
+        // 上下各留 6px 容差，离开该范围才隐藏辅助线
+        const tolerance = 6;
+        gapZone.setAttribute("y", topY - tolerance);
+        gapZone.setAttribute("width", zoneW);
+        gapZone.setAttribute("height", lineGap + tolerance * 2);
+        if (!gapGuideVisible) return;
+        [gapTopLine, gapTopHit].forEach((el) => {
+          el.setAttribute("x1", x1);
+          el.setAttribute("x2", x2);
+          el.setAttribute("y1", topY);
+          el.setAttribute("y2", topY);
+        });
+        [gapBottomLine, gapBottomHit].forEach((el) => {
+          el.setAttribute("x1", x1);
+          el.setAttribute("x2", x2);
+          el.setAttribute("y1", bottomY);
+          el.setAttribute("y2", bottomY);
+        });
+        // 竖线始终位于较短那一行的水平中点
+        let arrowX;
+        if (state.textAnchor === "middle") arrowX = anchorX;
+        else if (state.textAnchor === "end") arrowX = anchorX - minW / 2;
+        else arrowX = anchorX + minW / 2;
+        gapArrow.setAttribute("x1", arrowX);
+        gapArrow.setAttribute("y1", topY);
+        gapArrow.setAttribute("x2", arrowX);
+        gapArrow.setAttribute("y2", bottomY);
+        // 箭头两翼用两条短线表示，尖端正好落在间隔线上
+        const wingX = 5;
+        const wingY = Math.min(8, lineGap / 3);
+        [
+          [gapArrowTopL, arrowX, topY, arrowX - wingX, topY + wingY],
+          [gapArrowTopR, arrowX, topY, arrowX + wingX, topY + wingY],
+          [gapArrowBottomL, arrowX, bottomY, arrowX - wingX, bottomY - wingY],
+          [gapArrowBottomR, arrowX, bottomY, arrowX + wingX, bottomY - wingY],
+        ].forEach(([el, ax, ay, bx, by]) => {
+          el.setAttribute("x1", ax);
+          el.setAttribute("y1", ay);
+          el.setAttribute("x2", bx);
+          el.setAttribute("y2", by);
+        });
+        gapValue.textContent = String(Math.round(lineGap));
+        gapUnit.textContent = "px";
+        gapLabel.setAttribute("x", arrowX + 12);
+        gapLabel.setAttribute("y", (topY + bottomY) / 2);
+      }
+      let gapGuideVisible = false;
+      function setGapGuideVisible(visible) {
+        gapGuideVisible = visible;
+        gapGuide.style.display = visible ? "" : "none";
+        if (visible) updateGapGuide();
+      }
+      function applyText() {
+        const family = '"' + state.fontFamily1 + '", "' + state.fontFamily2 + '"';
+        const props = {
+          "font-family": family,
+          "font-style": state.fontStyle,
+          "dominant-baseline": state.dominantBaseline,
+          "text-anchor": state.textAnchor,
+          "font-weight": String(state.fontWeight),
+          "font-size": state.fontSize + "px",
+          "letter-spacing": state.letterSpacing + "px",
+          "word-spacing": state.wordSpacing + "px",
+          "text-decoration": state.textDecoration,
+          fill: colors.fill,
+          "fill-opacity": fmtAlpha(alphas.fill),
+          stroke: colors.stroke,
+          "stroke-opacity": fmtAlpha(alphas.stroke),
+        };
+        for (const k in props) textLine.style.setProperty(k, props[k]);
+        updateAnchorDot();
+      }
+      // 文本锚点辅助：在第一行的锚点坐标处绘制圆点，使用独立的深色填充与金色描边
+      function updateAnchorDot() {
+        anchorDot.setAttribute("cx", tspanCn.getAttribute("x"));
+        anchorDot.setAttribute("cy", textLine.getAttribute("y"));
+        anchorDot.style.display = state.anchorHelper ? "" : "none";
+      }
+
+      /* ---------- 实时 SVG 代码 ---------- */
+      function escapeHtml(s) {
+        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+      function highlight(code) {
+        return code.replace(
+          /(&lt;!--[\s\S]*?--&gt;)|(&lt;\/?[a-zA-Z][\w-]*)|(\/?&gt;)|([a-zA-Z][\w-]*)(=)("[^"]*")/g,
+          (m, comment, tag, close, attr, eq, val) => {
+            if (comment) return '<span class="tok-comment">' + comment + "</span>";
+            if (tag) return '<span class="tok-tag">' + tag + "</span>";
+            if (close) return '<span class="tok-tag">' + close + "</span>";
+            // 十六进制颜色：# 单独包装，其余十六进制字符整体包装且不参与数字着色
+            const valuePattern = /#([0-9a-fA-F]{3,8})|#|"/g;
+            const highlightedValue = val.replace(valuePattern, (token, hex) => {
+              if (hex) return '<span class="tok-hash">#</span><span class="tok-hex">' + hex + "</span>";
+              return token === "#" ? '<span class="tok-hash">#</span>' : '<span class="tok-quote">"</span>';
+            });
+            return (
+              '<span class="tok-attr">' +
+              attr +
+              "</span>" +
+              '<span class="tok-eq">' +
+              eq +
+              "</span>" +
+              '<span class="tok-str">' +
+              highlightedValue +
+              "</span>"
+            );
+          },
+        );
+      }
+      function wrapCodeNumbers(root) {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        const textNodes = [];
+        while (walker.nextNode()) {
+          // 十六进制颜色值整体跳过，避免其中的数字被单独包装
+          if (walker.currentNode.parentElement.closest(".tok-hex")) continue;
+          if (/\d/.test(walker.currentNode.nodeValue)) textNodes.push(walker.currentNode);
+        }
+        textNodes.forEach((textNode) => {
+          const fragment = document.createDocumentFragment();
+          textNode.nodeValue.split(/(\d+)/).forEach((text) => {
+            if (!text) return;
+            if (/^\d+$/.test(text)) {
+              const number = document.createElement("span");
+              number.className = "code-number";
+              number.textContent = text;
+              fragment.append(number);
+            } else {
+              fragment.append(text);
+            }
+          });
+          textNode.replaceWith(fragment);
+        });
+      }
+      function buildSVGCode(compact = false) {
+        const cmt = (text) => "<!-- " + text + " -->";
+        const cx = Math.round(anchorX);
+        const firstY = Math.round(anchorY);
+        const gap = Math.round(lineGap);
+        // 单个 text 元素，属性写在 text 上由 tspan 继承；用 tspan 的 dy 实现中英文换行
+        const cn = '<tspan x="' + cx + '">中文，测试结果</tspan>';
+        const en = '<tspan x="' + cx + '" dy="' + gap + '">English, test result</tspan>';
+        // 展示时两行独立；复制时紧邻输出，避免 tspan 间的空白文本节点影响 text-anchor
+        const tspanLines = compact ? ["    " + cn + en] : ["    " + cn, "    " + en];
+        return [
+          "<svg>",
+          '  <text y="' + firstY + '" stroke="' + colors.stroke + '" fill="' + colors.fill + '"',
+          '    dominant-baseline="' + state.dominantBaseline + '" ' + cmt("主基线"),
+          '    text-anchor="' + state.textAnchor + '" ' + cmt("文本锚点"),
+          "    font-family=\"'" + state.fontFamily1 + "', '" + state.fontFamily2 + "'\" " + cmt("字体"),
+          '    font-style="' + state.fontStyle + '" ' + cmt("字形"),
+          '    font-weight="' + state.fontWeight + '" ' + cmt("字重"),
+          '    font-size="' + state.fontSize + '" ' + cmt("字号"),
+          '    letter-spacing="' + state.letterSpacing + '" ' + cmt("字间距"),
+          '    word-spacing="' + state.wordSpacing + '" ' + cmt("词间距"),
+          '    text-decoration="' + state.textDecoration + '"> ' + cmt("文本装饰"),
+          ...tspanLines,
+          "  </text>",
+          "</svg>",
+        ].join("\n");
+      }
+      function updateCode() {
+        codeOut.innerHTML = highlight(escapeHtml(buildSVGCode()));
+        wrapCodeNumbers(codeOut);
+      }
+      function copyCode(text) {
+        const done = () => {
+          copyBtn.textContent = "已复制";
+          setTimeout(() => {
+            copyBtn.textContent = "复制";
+          }, 1500);
+        };
+        const fallback = () => {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand("copy");
+            done();
+          } catch (e) {}
+          document.body.removeChild(ta);
+        };
+        if (navigator.clipboard && window.isSecureContext)
+          navigator.clipboard.writeText(text).then(done).catch(fallback);
+        else fallback();
+      }
+      copyBtn.addEventListener("click", () => copyCode(buildSVGCode(true)));
+      $("anchorHelper").addEventListener("click", () => {
+        state.anchorHelper = !state.anchorHelper;
+        const btn = $("anchorHelper");
+        btn.classList.toggle("active", state.anchorHelper);
+        btn.setAttribute("aria-pressed", String(state.anchorHelper));
+        updateAnchorDot();
+      });
+
+      /* ---------- 拖拽锚点：直接修改文本坐标 ---------- */
+      anchorDot.addEventListener("pointerdown", (e) => {
+        if (!state.anchorHelper || (e.pointerType === "mouse" && e.button !== 0)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        anchorDrag = {
+          pointerId: e.pointerId,
+          offsetX: e.clientX - anchorX,
+          offsetY: e.clientY - anchorY,
+        };
+        anchorDot.classList.add("is-dragging");
+        anchorDot.setPointerCapture(e.pointerId);
+        showAnchorGuide();
+      });
+      anchorDot.addEventListener("pointermove", (e) => {
+        if (!anchorDrag || anchorDrag.pointerId !== e.pointerId) return;
+        e.stopPropagation();
+        anchorX = e.clientX - anchorDrag.offsetX;
+        anchorY = e.clientY - anchorDrag.offsetY;
+        anchorDragged = true;
+        positionText();
+        render();
+      });
+      const endAnchorDrag = (e) => {
+        if (!anchorDrag || anchorDrag.pointerId !== e.pointerId) return;
+        anchorDrag = null;
+        anchorDot.classList.remove("is-dragging");
+        hideAnchorGuide();
+      };
+      anchorDot.addEventListener("pointerup", endAnchorDrag);
+      anchorDot.addEventListener("pointercancel", endAnchorDrag);
+
+      /* ---------- 行间距：按指针位置判断悬停，拖拽上下边缘调整间距 ---------- */
+      // 锚点圆点（含描边）优先于间隔范围：指针落在圆点上时不显示间隔辅助线，也不触发间隔拖拽
+      function isPointerOnAnchor(e) {
+        if (!state.anchorHelper || anchorDot.style.display === "none" || anchorX === null || anchorY === null) return false;
+        const svgRect = canvas.getBoundingClientRect();
+        const cx = svgRect.left + anchorX;
+        const cy = svgRect.top + anchorY;
+        const radius = parseFloat(anchorDot.getAttribute("r")) + parseFloat(anchorDot.getAttribute("stroke-width")) / 2;
+        return (e.clientX - cx) ** 2 + (e.clientY - cy) ** 2 <= radius ** 2;
+      }
+      // 拖拽时区域会移动，指针捕获期间不会触发 pointerleave，因此改用位置判定
+      function isPointerInGap(e) {
+        if (isPointerOnAnchor(e)) return false;
+        const r = gapZone.getBoundingClientRect();
+        return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      }
+      function syncGapGuideHover(e) {
+        if (anchorDrag || gapDrag) return;
+        const want = isPointerInGap(e);
+        if (want !== gapGuideVisible) setGapGuideVisible(want);
+      }
+      document.addEventListener("pointermove", syncGapGuideHover);
+      window.addEventListener("blur", () => setGapGuideVisible(false));
+      function bindGapEdge(hitEl, isTop) {
+        hitEl.addEventListener("pointerdown", (e) => {
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          e.preventDefault();
+          e.stopPropagation();
+          gapDrag = {
+            pointerId: e.pointerId,
+            isTop,
+            startY: e.clientY,
+            startGap: lineGap,
+            startAnchorY: anchorY,
+          };
+          hitEl.setPointerCapture(e.pointerId);
+        });
+        hitEl.addEventListener("pointermove", (e) => {
+          if (!gapDrag || gapDrag.pointerId !== e.pointerId) return;
+          e.stopPropagation();
+          const dy = e.clientY - gapDrag.startY;
+          const nextGap = gapDrag.isTop ? gapDrag.startGap - dy : gapDrag.startGap + dy;
+          lineGap = Math.max(10, nextGap);
+          if (gapDrag.isTop) anchorY = gapDrag.startAnchorY + (gapDrag.startGap - lineGap);
+          positionText();
+          render();
+        });
+        const end = (e) => {
+          if (!gapDrag || gapDrag.pointerId !== e.pointerId) return;
+          gapDrag = null;
+          // 拖拽结束时按当前指针位置重新判定，避免区域移动后辅助线残留
+          if (Number.isFinite(e.clientX)) syncGapGuideHover(e);
+          else setGapGuideVisible(false);
+        };
+        hitEl.addEventListener("pointerup", end);
+        hitEl.addEventListener("pointercancel", end);
+      }
+      bindGapEdge(gapTopHit, true);
+      bindGapEdge(gapBottomHit, false);
+
+      /* ---------- 非侵入式颜色拾取器 ---------- */
+      const popover = $("colorPopover");
+      const svPanel = $("svPanel"),
+        svCursor = $("svCursor");
+      const hueBar = $("hueBar"),
+        hueCursor = $("hueCursor");
+      const alphaBar = $("alphaBar"),
+        alphaCursor = $("alphaCursor"),
+        alphaNum = $("alphaNum");
+      const hexInput = $("hexInput"),
+        presetsBox = $("colorPresets");
+      const triggers = Array.from(document.querySelectorAll(".color-trigger"));
+      let colorTarget = "fill";
+      let curHsv = { h: 0, s: 0, v: 0 };
+      let curAlpha = 1;
+      const CHECKER_BG =
+        "linear-gradient(45deg, #999 25%, transparent 25%, transparent 75%, #999 75%)," +
+        "linear-gradient(45deg, #999 25%, transparent 25%, transparent 75%, #999 75%)";
+
+      function hexToRgb(hex) {
+        hex = hex.replace("#", "");
+        if (hex.length === 3)
+          hex = hex
+            .split("")
+            .map((c) => c + c)
+            .join("");
+        return { r: parseInt(hex.slice(0, 2), 16), g: parseInt(hex.slice(2, 4), 16), b: parseInt(hex.slice(4, 6), 16) };
+      }
+      function rgbToHex(r, g, b) {
+        return "#" + [r, g, b].map((x) => Math.round(x).toString(16).padStart(2, "0")).join("");
+      }
+      function rgbToHsv(r, g, b) {
+        r /= 255;
+        g /= 255;
+        b /= 255;
+        const max = Math.max(r, g, b),
+          min = Math.min(r, g, b),
+          d = max - min;
+        let h = 0;
+        if (d) {
+          if (max === r) h = ((g - b) / d) % 6;
+          else if (max === g) h = (b - r) / d + 2;
+          else h = (r - g) / d + 4;
+          h *= 60;
+          if (h < 0) h += 360;
+        }
+        return { h, s: max ? d / max : 0, v: max };
+      }
+      function hsvToRgb(h, s, v) {
+        const c = v * s,
+          x = c * (1 - Math.abs(((h / 60) % 2) - 1)),
+          m = v - c;
+        let r = 0,
+          g = 0,
+          b = 0;
+        if (h < 60) {
+          r = c;
+          g = x;
+        } else if (h < 120) {
+          r = x;
+          g = c;
+        } else if (h < 180) {
+          g = c;
+          b = x;
+        } else if (h < 240) {
+          g = x;
+          b = c;
+        } else if (h < 300) {
+          r = x;
+          b = c;
+        } else {
+          r = c;
+          b = x;
+        }
+        return { r: (r + m) * 255, g: (g + m) * 255, b: (b + m) * 255 };
+      }
+      function updateTriggers() {
+        triggers.forEach((t) => {
+          const rgb = hexToRgb(colors[t.dataset.target]);
+          const c = "rgba(" + rgb.r + "," + rgb.g + "," + rgb.b + "," + alphas[t.dataset.target] + ")";
+          t.style.backgroundImage = "linear-gradient(" + c + "," + c + ")," + CHECKER_BG;
+          t.style.backgroundSize = "auto, 8px 8px, 8px 8px";
+          t.style.backgroundPosition = "0 0, 0 0, 4px 4px";
+        });
+      }
+      function updateColorUI() {
+        svPanel.style.setProperty("--hue", curHsv.h);
+        svCursor.style.left = curHsv.s * 100 + "%";
+        svCursor.style.top = (1 - curHsv.v) * 100 + "%";
+        hueCursor.style.left = "calc(" + (curHsv.h / 360) * 100 + "% - " + (curHsv.h / 360) * 14 + "px)";
+        alphaBar.style.setProperty("--alpha-color", colors[colorTarget]);
+        alphaCursor.style.left = "calc(" + curAlpha * 100 + "% - " + curAlpha * 14 + "px)";
+        alphaNum.textContent = Math.round(curAlpha * 100);
+        hexInput.value =
+          colors[colorTarget] +
+          Math.round(parseFloat(fmtAlpha(curAlpha)) * 255)
+            .toString(16)
+            .padStart(2, "0");
+      }
+      function commitHsv(hsv, a) {
+        curHsv = hsv;
+        if (a !== undefined) {
+          curAlpha = Math.max(0, Math.min(1, a));
+          alphas[colorTarget] = curAlpha;
+        }
+        const rgb = hsvToRgb(hsv.h, hsv.s, hsv.v);
+        colors[colorTarget] = rgbToHex(rgb.r, rgb.g, rgb.b);
+        updateColorUI();
+        updateTriggers();
+        render();
+      }
+      function openColor(target, trigger) {
+        colorTarget = target;
+        curAlpha = alphas[target];
+        const rgb = hexToRgb(colors[target]);
+        curHsv = rgbToHsv(rgb.r, rgb.g, rgb.b);
+        popover.style.display = "block";
+        const r = trigger.getBoundingClientRect();
+        let left = r.left,
+          top = r.bottom + 6;
+        const pw = popover.offsetWidth,
+          ph = popover.offsetHeight;
+        if (left + pw > window.innerWidth - 8) left = window.innerWidth - pw - 8;
+        if (top + ph > window.innerHeight - 8) top = r.top - ph - 6;
+        popover.style.left = Math.max(8, left) + "px";
+        popover.style.top = Math.max(8, top) + "px";
+        updateColorUI();
+      }
+      function closeColor() {
+        popover.style.display = "none";
+      }
+      function bindDrag(el, onMove) {
+        let dragging = false;
+        const move = (e) => {
+          const r = el.getBoundingClientRect();
+          const x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+          const y = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+          onMove(x, y);
+        };
+        el.addEventListener("pointerdown", (e) => {
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          e.preventDefault();
+          dragging = true;
+          el.setPointerCapture(e.pointerId);
+          move(e);
+        });
+        el.addEventListener("pointermove", (e) => {
+          if (dragging) move(e);
+        });
+        el.addEventListener("pointerup", () => {
+          dragging = false;
+        });
+        el.addEventListener("pointercancel", () => {
+          dragging = false;
+        });
+      }
+      bindDrag(svPanel, (x, y) => commitHsv({ h: curHsv.h, s: x, v: 1 - y }));
+      bindDrag(hueBar, (x) => commitHsv({ h: x * 360, s: curHsv.s, v: curHsv.v }));
+      bindDrag(alphaBar, (x) => commitHsv(curHsv, x));
+      const PRESETS = [
+        "#ffffff",
+        "#9a9a9e",
+        "#4fc3f7",
+        "#4d6bd6",
+        "#ff5b5b",
+        "#ffd166",
+        "#c792ea",
+        "#4fd1c5",
+        "#e07b39",
+        "#000000",
+      ];
+      PRESETS.forEach((c) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "preset";
+        b.style.background = c;
+        b.title = c;
+        b.addEventListener("click", () => {
+          const rgb = hexToRgb(c);
+          commitHsv(rgbToHsv(rgb.r, rgb.g, rgb.b));
+        });
+        presetsBox.appendChild(b);
+      });
+      hexInput.addEventListener("change", () => {
+        const m = /^#?([0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{4}|[0-9a-f]{3})$/i.exec(hexInput.value.trim());
+        if (!m) {
+          updateColorUI();
+          return;
+        }
+        let hex = m[1];
+        if (hex.length === 4 || hex.length === 8)
+          hex = hex
+            .split("")
+            .map((c) => c + c)
+            .join("");
+        if (hex.length === 8) {
+          const rgb = hexToRgb(hex.slice(0, 6));
+          commitHsv(rgbToHsv(rgb.r, rgb.g, rgb.b), parseInt(hex.slice(6, 8), 16) / 255);
+        } else {
+          const rgb = hexToRgb(hex);
+          commitHsv(rgbToHsv(rgb.r, rgb.g, rgb.b));
+        }
+      });
+      triggers.forEach((t) =>
+        t.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (popover.style.display === "block" && colorTarget === t.dataset.target) closeColor();
+          else openColor(t.dataset.target, t);
+        }),
+      );
+      document.addEventListener("pointerdown", (e) => {
+        if (popover.style.display === "block" && !popover.contains(e.target) && !e.target.closest(".color-trigger"))
+          closeColor();
+      });
+
+      /* ---------- 面板拖拽与小球 ---------- */
+      function isPaddingPoint(e, el) {
+        if (e.target !== el) return false;
+        const rect = el.getBoundingClientRect();
+        const style = getComputedStyle(el);
+        const innerLeft = rect.left + parseFloat(style.borderLeftWidth);
+        const innerRight = rect.right - parseFloat(style.borderRightWidth);
+        const innerTop = rect.top + parseFloat(style.borderTopWidth);
+        const innerBottom = rect.bottom - parseFloat(style.borderBottomWidth);
+        if (e.clientX < innerLeft || e.clientX >= innerRight || e.clientY < innerTop || e.clientY >= innerBottom)
+          return false;
+        const contentLeft = innerLeft + parseFloat(style.paddingLeft);
+        const contentRight = innerRight - parseFloat(style.paddingRight);
+        const contentTop = innerTop + parseFloat(style.paddingTop);
+        const contentBottom = innerBottom - parseFloat(style.paddingBottom);
+        return (
+          e.clientX < contentLeft || e.clientX >= contentRight || e.clientY < contentTop || e.clientY >= contentBottom
+        );
+      }
+      function isOutsideViewport(el) {
+        const rect = el.getBoundingClientRect();
+        return rect.right <= 0 || rect.bottom <= 0 || rect.left >= window.innerWidth || rect.top >= window.innerHeight;
+      }
+      let panelOrbDrag = null;
+      function setPanelOrbPosition(x, y) {
+        const margin = PANEL_ORB_RADIUS + PANEL_ORB_VIEWPORT_MARGIN;
+        x = Math.max(margin, Math.min(window.innerWidth - margin, x));
+        y = Math.max(margin, Math.min(window.innerHeight - margin, y));
+        panelOrb.style.left = x - PANEL_ORB_RADIUS + "px";
+        panelOrb.style.top = y - PANEL_ORB_RADIUS + "px";
+      }
+      function hidePanelOrb() {
+        panelOrb.style.display = "none";
+      }
+      function updatePanelOrb() {
+        if (!isOutsideViewport(panel)) {
+          hidePanelOrb();
+          return;
+        }
+        if (panelOrbDrag) return;
+        const rect = panel.getBoundingClientRect();
+        const viewportCenter = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+        const panelCenter = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+        const dx = panelCenter.x - viewportCenter.x;
+        const dy = panelCenter.y - viewportCenter.y;
+        const margin = PANEL_ORB_RADIUS + PANEL_ORB_VIEWPORT_MARGIN;
+        let scale = Infinity;
+        if (dx > 0) scale = Math.min(scale, (window.innerWidth - margin - viewportCenter.x) / dx);
+        if (dx < 0) scale = Math.min(scale, (margin - viewportCenter.x) / dx);
+        if (dy > 0) scale = Math.min(scale, (window.innerHeight - margin - viewportCenter.y) / dy);
+        if (dy < 0) scale = Math.min(scale, (margin - viewportCenter.y) / dy);
+        if (!isFinite(scale)) return;
+        panelOrb.style.display = "block";
+        setPanelOrbPosition(viewportCenter.x + dx * scale, viewportCenter.y + dy * scale);
+      }
+      function returnPanelFromOrb() {
+        const orbRect = panelOrb.getBoundingClientRect();
+        const side = [
+          { name: "left", distance: orbRect.left },
+          { name: "top", distance: orbRect.top },
+          { name: "right", distance: window.innerWidth - orbRect.right },
+          { name: "bottom", distance: window.innerHeight - orbRect.bottom },
+        ].sort((a, b) => a.distance - b.distance)[0].name;
+        const rect = panel.getBoundingClientRect();
+        const maxLeft = Math.max(PANEL_VIEWPORT_MARGIN, window.innerWidth - rect.width - PANEL_VIEWPORT_MARGIN);
+        const maxTop = Math.max(PANEL_VIEWPORT_MARGIN, window.innerHeight - rect.height - PANEL_VIEWPORT_MARGIN);
+        const orbCenterX = orbRect.left + orbRect.width / 2;
+        const orbCenterY = orbRect.top + orbRect.height / 2;
+        const targetLeft = Math.max(PANEL_VIEWPORT_MARGIN, Math.min(maxLeft, orbCenterX - rect.width / 2));
+        const targetTop = Math.max(PANEL_VIEWPORT_MARGIN, Math.min(maxTop, orbCenterY - rect.height / 2));
+        let startLeft = targetLeft;
+        let startTop = targetTop;
+        if (side === "left") startLeft = -rect.width;
+        if (side === "right") startLeft = window.innerWidth;
+        if (side === "top") startTop = -rect.height;
+        if (side === "bottom") startTop = window.innerHeight;
+        panel.style.transition = "left 0s, top 0s, box-shadow 100ms ease";
+        panel.style.right = "auto";
+        panel.style.bottom = "auto";
+        panel.style.left = startLeft + "px";
+        panel.style.top = startTop + "px";
+        panel.getBoundingClientRect();
+        panelReturnToViewport(true, { left: targetLeft, top: targetTop });
+      }
+      panelOrb.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const rect = panelOrb.getBoundingClientRect();
+        panelOrbDrag = {
+          pointerId: e.pointerId,
+          offsetX: e.clientX - (rect.left + rect.width / 2),
+          offsetY: e.clientY - (rect.top + rect.height / 2),
+          startX: e.clientX,
+          startY: e.clientY,
+          moved: false,
+        };
+        panelOrb.classList.add("is-dragging");
+        panelOrb.setPointerCapture(e.pointerId);
+      });
+      panelOrb.addEventListener("pointermove", (e) => {
+        if (!panelOrbDrag || panelOrbDrag.pointerId !== e.pointerId) return;
+        e.stopPropagation();
+        if (Math.hypot(e.clientX - panelOrbDrag.startX, e.clientY - panelOrbDrag.startY) > 3) panelOrbDrag.moved = true;
+        setPanelOrbPosition(e.clientX - panelOrbDrag.offsetX, e.clientY - panelOrbDrag.offsetY);
+      });
+      panelOrb.addEventListener("pointerup", (e) => {
+        if (!panelOrbDrag || panelOrbDrag.pointerId !== e.pointerId) return;
+        e.stopPropagation();
+        const shouldReturn = !panelOrbDrag.moved;
+        panelOrbDrag = null;
+        panelOrb.classList.remove("is-dragging");
+        if (shouldReturn) {
+          returnPanelFromOrb();
+          hidePanelOrb();
+        }
+      });
+      panelOrb.addEventListener("pointercancel", () => {
+        panelOrbDrag = null;
+        panelOrb.classList.remove("is-dragging");
+      });
+
+      let codeBoxOrbDrag = null;
+      function setCodeBoxOrbPosition(x, y) {
+        const margin = CODE_BOX_ORB_RADIUS + CODE_BOX_ORB_VIEWPORT_MARGIN;
+        x = Math.max(margin, Math.min(window.innerWidth - margin, x));
+        y = Math.max(margin, Math.min(window.innerHeight - margin, y));
+        codeBoxOrb.style.left = x - CODE_BOX_ORB_RADIUS + "px";
+        codeBoxOrb.style.top = y - CODE_BOX_ORB_RADIUS + "px";
+      }
+      function hideCodeBoxOrb() {
+        codeBoxOrb.style.display = "none";
+      }
+      function updateCodeBoxOrb() {
+        if (!isOutsideViewport(codeBox)) {
+          hideCodeBoxOrb();
+          return;
+        }
+        if (codeBoxOrbDrag) return;
+        const rect = codeBox.getBoundingClientRect();
+        const viewportCenter = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+        const center = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+        const dx = center.x - viewportCenter.x;
+        const dy = center.y - viewportCenter.y;
+        const margin = CODE_BOX_ORB_RADIUS + CODE_BOX_ORB_VIEWPORT_MARGIN;
+        let scale = Infinity;
+        if (dx > 0) scale = Math.min(scale, (window.innerWidth - margin - viewportCenter.x) / dx);
+        if (dx < 0) scale = Math.min(scale, (margin - viewportCenter.x) / dx);
+        if (dy > 0) scale = Math.min(scale, (window.innerHeight - margin - viewportCenter.y) / dy);
+        if (dy < 0) scale = Math.min(scale, (margin - viewportCenter.y) / dy);
+        if (!isFinite(scale)) return;
+        codeBoxOrb.style.display = "block";
+        setCodeBoxOrbPosition(viewportCenter.x + dx * scale, viewportCenter.y + dy * scale);
+      }
+      function returnCodeBoxFromOrb() {
+        const orbRect = codeBoxOrb.getBoundingClientRect();
+        const side = [
+          { name: "left", distance: orbRect.left },
+          { name: "top", distance: orbRect.top },
+          { name: "right", distance: window.innerWidth - orbRect.right },
+          { name: "bottom", distance: window.innerHeight - orbRect.bottom },
+        ].sort((a, b) => a.distance - b.distance)[0].name;
+        const rect = codeBox.getBoundingClientRect();
+        const maxLeft = Math.max(PANEL_VIEWPORT_MARGIN, window.innerWidth - rect.width - PANEL_VIEWPORT_MARGIN);
+        const maxTop = Math.max(PANEL_VIEWPORT_MARGIN, window.innerHeight - rect.height - PANEL_VIEWPORT_MARGIN);
+        const orbCenterX = orbRect.left + orbRect.width / 2;
+        const orbCenterY = orbRect.top + orbRect.height / 2;
+        const targetLeft = Math.max(PANEL_VIEWPORT_MARGIN, Math.min(maxLeft, orbCenterX - rect.width / 2));
+        const targetTop = Math.max(PANEL_VIEWPORT_MARGIN, Math.min(maxTop, orbCenterY - rect.height / 2));
+        let startLeft = targetLeft;
+        let startTop = targetTop;
+        if (side === "left") startLeft = -rect.width;
+        if (side === "right") startLeft = window.innerWidth;
+        if (side === "top") startTop = -rect.height;
+        if (side === "bottom") startTop = window.innerHeight;
+        codeBox.style.transition = "left 0s, top 0s, box-shadow 100ms ease";
+        codeBox.style.right = "auto";
+        codeBox.style.bottom = "auto";
+        codeBox.style.left = startLeft + "px";
+        codeBox.style.top = startTop + "px";
+        codeBox.getBoundingClientRect();
+        codeBoxReturnToViewport(true, { left: targetLeft, top: targetTop });
+      }
+      codeBoxOrb.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const rect = codeBoxOrb.getBoundingClientRect();
+        codeBoxOrbDrag = {
+          pointerId: e.pointerId,
+          offsetX: e.clientX - (rect.left + rect.width / 2),
+          offsetY: e.clientY - (rect.top + rect.height / 2),
+          startX: e.clientX,
+          startY: e.clientY,
+          moved: false,
+        };
+        codeBoxOrb.classList.add("is-dragging");
+        codeBoxOrb.setPointerCapture(e.pointerId);
+      });
+      codeBoxOrb.addEventListener("pointermove", (e) => {
+        if (!codeBoxOrbDrag || codeBoxOrbDrag.pointerId !== e.pointerId) return;
+        e.stopPropagation();
+        if (Math.hypot(e.clientX - codeBoxOrbDrag.startX, e.clientY - codeBoxOrbDrag.startY) > 3)
+          codeBoxOrbDrag.moved = true;
+        setCodeBoxOrbPosition(e.clientX - codeBoxOrbDrag.offsetX, e.clientY - codeBoxOrbDrag.offsetY);
+      });
+      codeBoxOrb.addEventListener("pointerup", (e) => {
+        if (!codeBoxOrbDrag || codeBoxOrbDrag.pointerId !== e.pointerId) return;
+        e.stopPropagation();
+        const shouldReturn = !codeBoxOrbDrag.moved;
+        codeBoxOrbDrag = null;
+        codeBoxOrb.classList.remove("is-dragging");
+        if (shouldReturn) {
+          returnCodeBoxFromOrb();
+          hideCodeBoxOrb();
+        }
+      });
+      codeBoxOrb.addEventListener("pointercancel", () => {
+        codeBoxOrbDrag = null;
+        codeBoxOrb.classList.remove("is-dragging");
+      });
+
+      function bindViewportDrag(el, dragArea = el) {
+        let drag = null;
+        let returnTimer = null;
+        const setPosition = (left, top) => {
+          el.style.right = "auto";
+          el.style.bottom = "auto";
+          el.style.left = left + "px";
+          el.style.top = top + "px";
+        };
+        const returnToViewport = (animate = true, target = null) => {
+          clearTimeout(returnTimer);
+          const rect = el.getBoundingClientRect();
+          const maxLeft = Math.max(PANEL_VIEWPORT_MARGIN, window.innerWidth - rect.width - PANEL_VIEWPORT_MARGIN);
+          const maxTop = Math.max(PANEL_VIEWPORT_MARGIN, window.innerHeight - rect.height - PANEL_VIEWPORT_MARGIN);
+          const left = target ? target.left : Math.max(PANEL_VIEWPORT_MARGIN, Math.min(maxLeft, rect.left));
+          const top = target ? target.top : Math.max(PANEL_VIEWPORT_MARGIN, Math.min(maxTop, rect.top));
+          if (rect.left === left && rect.top === top) return;
+          el.style.transition = animate
+            ? "left 250ms ease, top 250ms ease, box-shadow 100ms ease"
+            : "left 0s, top 0s, box-shadow 100ms ease";
+          setPosition(left, top);
+          returnTimer = setTimeout(
+            () => {
+              el.style.transition = "";
+            },
+            animate ? 250 : 0,
+          );
+        };
+        dragArea.addEventListener("pointerdown", (e) => {
+          if (!isPaddingPoint(e, dragArea) || e.pointerType !== "mouse" || e.button !== 0) return;
+          e.preventDefault();
+          clearTimeout(returnTimer);
+          if (el === panel) hidePanelOrb();
+          else hideCodeBoxOrb();
+          const rect = el.getBoundingClientRect();
+          if (el === panel) el.style.width = rect.width + "px";
+          el.style.transition = "left 0s, top 0s, box-shadow 100ms ease";
+          setPosition(rect.left, rect.top);
+          drag = {
+            pointerId: e.pointerId,
+            offsetX: e.clientX - rect.left,
+            offsetY: e.clientY - rect.top,
+          };
+          dragArea.classList.add("is-padding-drag-active");
+          dragArea.setPointerCapture(e.pointerId);
+        });
+        dragArea.addEventListener("pointermove", (e) => {
+          if (drag && drag.pointerId === e.pointerId) {
+            setPosition(e.clientX - drag.offsetX, e.clientY - drag.offsetY);
+            if (el === panel) updatePanelOrb();
+            else updateCodeBoxOrb();
+            return;
+          }
+          dragArea.classList.toggle("is-padding-drag-active", isPaddingPoint(e, dragArea));
+        });
+        dragArea.addEventListener("pointerleave", () => {
+          if (!drag) dragArea.classList.remove("is-padding-drag-active");
+        });
+        const finishDrag = (e) => {
+          if (!drag || drag.pointerId !== e.pointerId) return;
+          drag = null;
+          if (el === panel) updatePanelOrb();
+          else updateCodeBoxOrb();
+          dragArea.classList.toggle("is-padding-drag-active", e.type === "pointerup" && isPaddingPoint(e, dragArea));
+        };
+        dragArea.addEventListener("pointerup", finishDrag);
+        dragArea.addEventListener("pointercancel", finishDrag);
+        return returnToViewport;
+      }
+      const panelReturnToViewport = bindViewportDrag(panel);
+      const codeBoxReturnToViewport = bindViewportDrag(codeBox, $("codeOut"));
+      const panelReturnHandlers = [panelReturnToViewport, codeBoxReturnToViewport];
+
+      /* ---------- 总渲染 ---------- */
+      function render() {
+        applyText();
+        updateGapGuide();
+        updateCode();
+      }
+
+      window.addEventListener("resize", () => {
+        drawTicks();
+        // 首次布局时视口尺寸可能尚未稳定；未拖拽过则按最新视口重新居中
+        if (!anchorDragged) {
+          anchorX = null;
+          anchorY = null;
+        }
+        positionText();
+        render();
+        hidePanelOrb();
+        hideCodeBoxOrb();
+        panelReturnHandlers.forEach((returnToViewport) => returnToViewport());
+      });
+
+      /* ---------- 初始化 ---------- */
+      bindSwitchGroup("switch-fontFamily1", "fontFamily1", ["Consolas", "Courier New", "Tahoma"]);
+      bindSwitchGroup("switch-fontFamily2", "fontFamily2", ["微软雅黑", "华文行楷", "新宋体"]);
+      bindSwitchGroup("switch-fontStyle", "fontStyle", [
+        { label: "正常", value: "normal" },
+        { label: "斜体", value: "italic" },
+        { label: "倾斜", value: "oblique" },
+      ]);
+      bindSwitchGroup("switch-dominantBaseline", "dominantBaseline", [
+        { label: "自动", value: "auto" },
+        { label: "表意", value: "ideographic" },
+        { label: "字母", value: "alphabetic" },
+        { label: "悬挂", value: "hanging" },
+        { label: "居中", value: "middle" },
+        { label: "中心", value: "central" },
+        { label: "数学", value: "mathematical" },
+        { label: "文本下", value: "text-bottom" },
+        { label: "文本上", value: "text-top" },
+      ]);
+      bindSwitchGroup("switch-textAnchor", "textAnchor", [
+        { label: "起始", value: "start" },
+        { label: "居中", value: "middle" },
+        { label: "结束", value: "end" },
+      ]);
+      bindSwitchGroup("switch-textDecoration", "textDecoration", [
+        { label: "无", value: "none" },
+        { label: "下划线", value: "underline" },
+        { label: "上划线", value: "overline" },
+        { label: "删除线", value: "line-through" },
+      ]);
+      bindSlider("fontWeight", 400, 800, (v) => String(v));
+      bindSlider("fontSize", 12, 100, (v) => v + "px");
+      bindSlider("letterSpacing", 0, 50, (v) => v + "px");
+      bindSlider("wordSpacing", 0, 50, (v) => v + "px");
+      updateTriggers();
+      drawTicks();
+      positionText();
+      render();
+    </script>
+  </body>
+</html>
