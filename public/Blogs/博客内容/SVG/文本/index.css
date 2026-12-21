@@ -1,3 +1,10 @@
+:root {
+  --中文代码混合字体:
+    font-family: "BitstromWera Nerd Font", "JetBrainsMono Nerd Font", "JetBrains Mono", "Google Sans Code",
+    ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Roboto Mono", "MiSans", "Noto Sans SC", 微软雅黑,
+    sans-serif;
+}
+
 canvas {
   display: block;
   touch-action: none;

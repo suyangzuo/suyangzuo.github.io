@@ -1,0 +1,1384 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SVG textPath 文本路径教程</title>
+    <style>
+      :root {
+        --bg: #121212;
+        --panel-bg: rgba(28, 28, 30, 0.45);
+        --border: #3a3a3c;
+        --text: #e8e8ea;
+        --muted: #9a9a9e;
+        --accent: #4fc3f7;
+        --track: #2c2c30;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "JetBrains Mono", "Google Sans Code", Consolas, MiSans, "Noto Sans SC", 微软雅黑, sans-serif;
+      }
+      #canvas {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+      }
+      #ticksTop,
+      #ticksLeft {
+        user-select: none;
+      }
+      /* 曲线命中区域：悬停显示可移动光标 */
+      #pathHit {
+        cursor: move;
+        pointer-events: stroke;
+      }
+      /* 坐标手柄：控制点用黄色描边 */
+      #vertexHandles circle {
+        cursor: grab;
+      }
+      #vertexHandles circle.control-handle {
+        stroke: #f8da63;
+      }
+      /* ---- 文本锚点切换按钮组 ---- */
+      .switch-field {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .switch-field > span {
+        flex-shrink: 0;
+        font-size: 12px;
+        color: lightskyblue;
+      }
+      .switch-group {
+        display: flex;
+        gap: 0;
+        flex-wrap: wrap;
+      }
+      .switch-btn {
+        min-width: 30px;
+        height: 27px;
+        padding: 0 7px;
+        background: #1c1c1e;
+        border: 1px solid var(--border);
+        color: var(--muted);
+        font-family: inherit;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .switch-btn:first-child {
+        border-radius: 5px 0 0 5px;
+      }
+      .switch-btn:last-child {
+        border-radius: 0 5px 5px 0;
+      }
+      .switch-btn:hover {
+        border-color: var(--accent);
+      }
+      .switch-btn.active {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: #222a30;
+      }
+      /* ---- 控制面板 ---- */
+      #panel {
+        position: absolute;
+        top: 30px;
+        left: 40px;
+        z-index: 10;
+        max-width: calc(100vw - 80px);
+        max-height: calc(100vh - 20px);
+        padding: 12px 14px 14px;
+        overflow: auto;
+        background: var(--panel-bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        transition: box-shadow 100ms ease;
+      }
+      #panel.is-padding-drag-active {
+        cursor: move;
+        box-shadow:
+          0 8px 24px rgba(0, 0, 0, 0.4),
+          inset 0 12px #fff1,
+          inset 0 -14px #fff1,
+          inset 14px 0 #fff1,
+          inset -14px 0 #fff1;
+      }
+      #panel::-webkit-scrollbar {
+        width: 8px;
+      }
+      #panel::-webkit-scrollbar-thumb {
+        background: #3a3a3c;
+        border-radius: 4px;
+      }
+      .row {
+        margin-bottom: 12px;
+      }
+      .row:last-child {
+        margin-bottom: 0;
+      }
+      .slider-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+        margin-bottom: 2px;
+        padding-left: 2px;
+      }
+      .slider-head .val {
+        font-variant-numeric: tabular-nums;
+        color: var(--accent);
+        font-size: 12px;
+      }
+      .slider-head .val .unit {
+        color: var(--muted);
+        margin-left: 2px;
+      }
+      #pointsList {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .point-row-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 6px;
+      }
+      .point-title {
+        font-size: 12px;
+        color: lightskyblue;
+      }
+      #pointsList .point-row .dual {
+        flex-direction: column;
+        gap: 6px;
+      }
+      /* ---- 数字输入：参照弧线命令.html ---- */
+      .num-field {
+        display: flex;
+        gap: 3px;
+        position: relative;
+      }
+      .num-field .axis-label {
+        position: absolute;
+        left: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 12px;
+        color: var(--muted);
+        pointer-events: none;
+      }
+      input[type="number"] {
+        -moz-appearance: textfield;
+        appearance: textfield;
+        font-family: inherit;
+        width: 0;
+        flex: 1;
+        min-width: 86px;
+        padding: 7px 8px 7px 44px;
+        background: #1c1c1e;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        color: transparent;
+        caret-color: var(--text);
+        font-size: 13px;
+        outline: none;
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+        line-height: 18px;
+      }
+      .num-display {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        right: 23px;
+        padding: 7px 8px 7px 44px;
+        border: 1px solid transparent;
+        text-align: right;
+        pointer-events: none;
+        overflow: hidden;
+        white-space: nowrap;
+        color: #fff;
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+        line-height: 18px;
+      }
+      .num-display .minus {
+        color: #aaa;
+        margin-right: 2px;
+      }
+      .num-display .digits {
+        color: #fff;
+      }
+      input[type="number"]::-webkit-inner-spin-button,
+      input[type="number"]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        appearance: none;
+        margin: 0;
+      }
+      input[type="number"]:focus {
+        border-color: var(--accent);
+      }
+      .stepper {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        width: 20px;
+        flex: 0 0 20px;
+      }
+      .step-btn {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        background: #242428;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        color: var(--muted);
+        cursor: pointer;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: none;
+      }
+      .step-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .step-btn:active,
+      .step-btn.pressing {
+        background: #343439;
+        color: var(--accent);
+      }
+      .step-btn svg {
+        display: block;
+      }
+      .dual {
+        display: flex;
+        gap: 20px;
+      }
+      .dual .field {
+        flex: 1;
+        min-width: 0;
+      }
+      .field {
+        min-width: 0;
+      }
+      .field > span {
+        display: block;
+        font-size: 12px;
+        color: lightskyblue;
+        margin-bottom: 5px;
+      }
+      /* ---- 滑块：4px 轨道 + 整圈描边、拇指无描边、深色未填充 ---- */
+      input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 4px;
+        background: transparent;
+        outline: none;
+        cursor: pointer;
+      }
+      input[type="range"]::-webkit-slider-runnable-track {
+        height: 4px;
+        box-sizing: border-box;
+        border: 1px solid #e8e8ea55;
+        border-radius: 2px;
+        background: linear-gradient(to right, var(--accent) 0 var(--fill, 0%), var(--track) var(--fill, 0%) 100%);
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--accent);
+        border: none;
+        margin-top: -6px;
+        cursor: pointer;
+      }
+      input[type="range"]::-moz-range-track {
+        height: 4px;
+        box-sizing: border-box;
+        border: 1px solid #e8e8ea55;
+        border-radius: 2px;
+        background: var(--track);
+      }
+      input[type="range"]::-moz-range-progress {
+        height: 4px;
+        border-radius: 2px;
+        background: var(--accent);
+      }
+      input[type="range"]::-moz-range-thumb {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--accent);
+        border: none;
+        cursor: pointer;
+      }
+
+      /* ---- 面板移回视口的小球 ---- */
+      #panelOrb,
+      #codeBoxOrb {
+        position: fixed;
+        z-index: 40;
+        display: none;
+        cursor: pointer;
+        touch-action: none;
+        user-select: none;
+        filter: brightness(0.55) drop-shadow(0 3px 4px #0008);
+        transition: filter 150ms ease;
+      }
+      #panelOrb {
+        width: 40px;
+        height: 40px;
+      }
+      #codeBoxOrb {
+        width: 40px;
+        height: 40px;
+      }
+      #panelOrb:hover,
+      #panelOrb.is-dragging,
+      #codeBoxOrb:hover,
+      #codeBoxOrb.is-dragging {
+        filter: brightness(1) drop-shadow(0 3px 4px #0008);
+      }
+      #panelOrb.is-dragging,
+      #codeBoxOrb.is-dragging {
+        cursor: grabbing;
+      }
+
+      /* ---- 左下角：实时 SVG 代码面板 ---- */
+      #codeBox {
+        position: absolute;
+        bottom: 20px;
+        left: 40px;
+        z-index: 10;
+        background: var(--panel-bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        overflow: hidden;
+      }
+      #copyBtn {
+        position: absolute;
+        right: 10px;
+        bottom: 8px;
+        z-index: 1;
+        padding: 4px 10px;
+        background: #242428;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        color: var(--text);
+        font-size: 13px;
+        cursor: pointer;
+      }
+      #copyBtn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      #codeOut {
+        margin: 0;
+        padding: 12px 14px;
+        overflow: auto;
+        font-family: inherit;
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--text);
+        white-space: pre;
+        tab-size: 2;
+        transition: box-shadow 100ms ease;
+      }
+      #codeOut.is-padding-drag-active {
+        cursor: move;
+        box-shadow:
+          inset 0 12px #fff1,
+          inset 0 -12px #fff1,
+          inset 14px 0 #fff1,
+          inset -14px 0 #fff1;
+      }
+      #codeOut::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      #codeOut::-webkit-scrollbar-thumb {
+        background: #3a3a3c;
+        border-radius: 4px;
+      }
+
+      /* ---- 代码高亮 ---- */
+      .tok-comment {
+        color: #7a7a7e;
+      }
+      .tok-tag {
+        color: #4fc3f7;
+      }
+      .tok-bracket {
+        color: #579;
+      }
+      .tok-attr {
+        color: #c792ea;
+      }
+      .tok-eq {
+        color: #789;
+      }
+      .tok-str {
+        color: #c3e88d;
+      }
+      .tok-hash {
+        color: #15ac15;
+      }
+      .tok-quote {
+        color: #c48;
+      }
+      /* 路径命令：字母、逗号分别着色，数字沿用 .tok-str 的颜色 */
+      .tok-path-command {
+        color: #ffa657;
+      }
+      .tok-path-comma {
+        color: #8c8c8c;
+      }
+      /* .code-number {
+        color: #f78c6c;
+      } */
+    </style>
+  </head>
+  <body>
+    <svg id="canvas" xmlns="http://www.w3.org/2000/svg">
+      <g id="ticksTop" pointer-events="none"></g>
+      <g id="ticksLeft" pointer-events="none"></g>
+      <defs>
+        <!-- 二次贝塞尔曲线：M 起点 Q 控制点 终点 -->
+        <path id="路径" />
+      </defs>
+      <!-- 控制点虚线：仅用于查看曲线，不参与生成代码 -->
+      <g id="controlGuides" pointer-events="none"></g>
+      <!-- 辅助线：仅用于查看曲线，不参与生成代码 -->
+      <path id="guidePath" fill="none" stroke="#4fc3f7" stroke-opacity="0.5" stroke-width="1" pointer-events="none" />
+      <text id="textLine" text-anchor="middle" fill="#666" stroke="none">
+        <textPath id="textPathEl" href="#路径" startOffset="50%">让我们随着曲线动起来 DongCi DaCi DongCi DaCi</textPath>
+      </text>
+      <!-- 曲线命中区域：透明描边，悬停可拖拽整条路径 -->
+      <path id="pathHit" fill="none" stroke="transparent" stroke-width="20" pointer-events="stroke" />
+      <g id="vertexHandles"></g>
+      <!-- 文本锚点：用描边和填充绘制 -->
+      <circle id="anchorDot" r="3" fill="#246" stroke="#fff" stroke-width="1" />
+    </svg>
+
+    <svg id="panelOrb" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="button" aria-label="将面板移回视口">
+      <image href="../Images/配置.svg" width="24" height="24" />
+    </svg>
+    <svg
+      id="codeBoxOrb"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 52 52"
+      role="button"
+      aria-label="将代码面板移回视口"
+    >
+      <image href="../Images/代码.svg" width="52" height="52" />
+    </svg>
+
+    <div id="panel">
+      <div class="row">
+        <div id="pointsList"></div>
+      </div>
+
+      <div class="row">
+        <div class="dual">
+          <div class="field">
+            <div class="slider-head">
+              <label>字间距</label
+              ><span class="val"><span id="val-letterSpacing"></span><span class="unit">px</span></span>
+            </div>
+            <input type="range" id="range-letterSpacing" />
+          </div>
+          <div class="field">
+            <div class="slider-head">
+              <label>文本尺寸</label
+              ><span class="val"><span id="val-fontSize"></span><span class="unit">px</span></span>
+            </div>
+            <input type="range" id="range-fontSize" />
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="dual">
+          <div class="field">
+            <div class="slider-head">
+              <label>起始偏移</label
+              ><span class="val"><span id="val-startOffset"></span><span class="unit">%</span></span>
+            </div>
+            <input type="range" id="range-startOffset" />
+          </div>
+          <div class="switch-field">
+            <span>文本锚点</span>
+            <div class="switch-group" id="switch-textAnchor"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="switch-field">
+          <span>主基线</span>
+          <div class="switch-group" id="switch-dominantBaseline"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="codeBox">
+      <pre id="codeOut"><code></code></pre>
+      <button id="copyBtn" type="button">复制</button>
+    </div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const canvas = $("canvas");
+      const textLine = $("textLine");
+      const textPathEl = $("textPathEl");
+      const pathEl = $("路径");
+      const guideEl = $("guidePath");
+      const pathHit = $("pathHit");
+      const controlGuides = $("controlGuides");
+      const vertexHandles = $("vertexHandles");
+      const anchorDot = $("anchorDot");
+      const pointsList = $("pointsList");
+      const panel = $("panel");
+      const codeBox = $("codeBox");
+      const codeOut = $("codeOut");
+      const copyBtn = $("copyBtn");
+      const panelOrb = $("panelOrb");
+      const codeBoxOrb = $("codeBoxOrb");
+      const ticksTop = $("ticksTop"),
+        ticksLeft = $("ticksLeft");
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const COLOR_TICK = "#4fc3f7";
+      const COLOR_TICK_TEXT = "#9a9a9e";
+      const PANEL_VIEWPORT_MARGIN = 10;
+      const PANEL_ORB_RADIUS = 20;
+      const PANEL_ORB_VIEWPORT_MARGIN = 10;
+      const CODE_BOX_ORB_RADIUS = 20;
+      const CODE_BOX_ORB_VIEWPORT_MARGIN = 10;
+
+      /* ---------- 状态 ---------- */
+      // 三点整体垂直居中，中间控制点比两侧高 100px；水平均匀分布，左右各留 12.5% 边距
+      // 以「视口比例」描述初始位置，便于在外层 figure/iframe 完成布局后重新校正
+      function defaultPoints() {
+        const { w, h } = viewport();
+        return [
+          { x: Math.round(w * 0.125), y: Math.round(h / 2 + 50) },
+          { x: Math.round(w * 0.5), y: Math.round(h / 2 - 50) },
+          { x: Math.round(w * 0.875), y: Math.round(h / 2 + 50) },
+        ];
+      }
+      let points = defaultPoints();
+      // 用户手动改过坐标（输入框或拖拽）后，resize 不再用默认比例覆盖
+      let pointsEdited = false;
+      const state = {
+        letterSpacing: 2,
+        fontSize: 20,
+        startOffset: 50,
+        textAnchor: "middle",
+        dominantBaseline: "auto",
+      };
+      const SPIN_DELAY = 400;
+      const SPIN_INTERVAL = 33;
+      let draggingVertex = -1;
+
+      function viewport() {
+        return { w: window.innerWidth, h: window.innerHeight };
+      }
+
+      /* ---------- 视口刻度 ---------- */
+      function drawTicks() {
+        const { w, h } = viewport();
+        let top = "",
+          left = "";
+        for (let x = 100; x < w; x += 100) {
+          top += '<line x1="' + x + '" y1="0" x2="' + x + '" y2="10" stroke="' + COLOR_TICK + '" stroke-width="1"/>';
+          top +=
+            '<text x="' +
+            x +
+            '" y="24" fill="' +
+            COLOR_TICK_TEXT +
+            '" font-size="11" text-anchor="middle" font-family="inherit">' +
+            x +
+            "</text>";
+        }
+        for (let y = 100; y < h; y += 100) {
+          left += '<line x1="0" y1="' + y + '" x2="10" y2="' + y + '" stroke="' + COLOR_TICK + '" stroke-width="1"/>';
+          left +=
+            '<text x="14" y="' +
+            (y + 4) +
+            '" fill="' +
+            COLOR_TICK_TEXT +
+            '" font-size="11" font-family="inherit">' +
+            y +
+            "</text>";
+        }
+        ticksTop.innerHTML = top;
+        ticksLeft.innerHTML = left;
+      }
+
+      /* ---------- 滑块 ---------- */
+      function bindSlider(key, min, max, format) {
+        const range = $("range-" + key);
+        const valEl = $("val-" + key);
+        range.min = min;
+        range.max = max;
+        range.step = 1;
+        const sync = () => {
+          valEl.textContent = format(state[key]);
+          range.value = state[key];
+          range.style.setProperty("--fill", ((state[key] - min) / (max - min)) * 100 + "%");
+        };
+        range.addEventListener("input", () => {
+          state[key] = parseFloat(range.value);
+          sync();
+          render();
+        });
+        sync();
+      }
+
+      /* ---------- 文本锚点切换 ---------- */
+      function bindSwitchGroup(groupId, key, options) {
+        const group = $(groupId);
+        group.innerHTML = "";
+        options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "switch-btn" + (state[key] === opt.value ? " active" : "");
+          btn.textContent = opt.label;
+          btn.addEventListener("click", () => {
+            if (state[key] === opt.value) return;
+            state[key] = opt.value;
+            group.querySelectorAll(".switch-btn").forEach((b) => b.classList.toggle("active", b === btn));
+            render();
+          });
+          group.appendChild(btn);
+        });
+      }
+
+      /* ---------- 坐标输入 ---------- */
+      function stepperHtml() {
+        return (
+          '<div class="stepper">' +
+          '<button type="button" class="step-btn" data-dir="1" aria-label="增加"><svg viewBox="0 0 10 6" width="9" height="6"><path d="M1 5 L5 1 L9 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>' +
+          '<button type="button" class="step-btn" data-dir="-1" aria-label="减少"><svg viewBox="0 0 10 6" width="9" height="6"><path d="M1 1 L5 5 L9 1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>' +
+          "</div>"
+        );
+      }
+      function pointRowHtml(i) {
+        return (
+          '<div class="point-row">' +
+          '<div class="point-row-head"><span class="point-title">坐标' +
+          (i + 1) +
+          "</span></div>" +
+          '<div class="dual">' +
+          '<div class="field"><div class="num-field"><span class="axis-label">水平</span>' +
+          '<input type="number" data-index="' +
+          i +
+          '" data-axis="x" step="1" />' +
+          '<span class="num-display"></span>' +
+          stepperHtml() +
+          "</div></div>" +
+          '<div class="field"><div class="num-field"><span class="axis-label">垂直</span>' +
+          '<input type="number" data-index="' +
+          i +
+          '" data-axis="y" step="1" />' +
+          '<span class="num-display"></span>' +
+          stepperHtml() +
+          "</div></div>" +
+          "</div></div>"
+        );
+      }
+      function renderNumDisplay(inp, dispEl) {
+        const raw = String(inp.value);
+        dispEl.textContent = "";
+        if (raw.charAt(0) === "-") {
+          const minus = document.createElement("span");
+          minus.className = "minus";
+          minus.textContent = "-";
+          const digits = document.createElement("span");
+          digits.className = "digits";
+          digits.textContent = raw.slice(1);
+          dispEl.appendChild(minus);
+          dispEl.appendChild(digits);
+        } else {
+          const digits = document.createElement("span");
+          digits.className = "digits";
+          digits.textContent = raw;
+          dispEl.appendChild(digits);
+        }
+      }
+      function syncNumDisplays() {
+        document.querySelectorAll(".num-field").forEach((nf) => {
+          renderNumDisplay(nf.querySelector('input[type="number"]'), nf.querySelector(".num-display"));
+        });
+      }
+      function writeInputs() {
+        pointsList.querySelectorAll('input[type="number"]').forEach((inp) => {
+          inp.value = points[+inp.dataset.index][inp.dataset.axis];
+        });
+        syncNumDisplays();
+      }
+      function onNumInput(e) {
+        const inp = e.currentTarget;
+        const raw = parseInt(inp.value, 10);
+        if (!isFinite(raw)) return;
+        points[+inp.dataset.index][inp.dataset.axis] = raw;
+        pointsEdited = true;
+        render();
+        syncNumDisplays();
+      }
+      function applyStepper(input, dir) {
+        const cur = parseInt(input.value, 10);
+        input.value = (isFinite(cur) ? cur : 0) + dir;
+        onNumInput({ currentTarget: input });
+      }
+      function bindStepper(btn) {
+        const dir = +btn.dataset.dir;
+        const input = btn.closest(".num-field").querySelector('input[type="number"]');
+        let delayTimer = null,
+          repeatTimer = null;
+        const stop = () => {
+          clearTimeout(delayTimer);
+          clearInterval(repeatTimer);
+          delayTimer = repeatTimer = null;
+          btn.classList.remove("pressing");
+        };
+        btn.addEventListener("pointerdown", (e) => {
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          e.preventDefault();
+          input.focus();
+          btn.classList.add("pressing");
+          applyStepper(input, dir);
+          delayTimer = setTimeout(() => {
+            repeatTimer = setInterval(() => applyStepper(input, dir), SPIN_INTERVAL);
+          }, SPIN_DELAY);
+        });
+        btn.addEventListener("pointerleave", stop);
+        btn.addEventListener("pointerup", stop);
+        btn.addEventListener("pointercancel", stop);
+        window.addEventListener("pointerup", stop);
+        btn.addEventListener("contextmenu", (e) => e.preventDefault());
+      }
+      function buildPointRows() {
+        pointsList.innerHTML = points.map((_, i) => pointRowHtml(i)).join("");
+        pointsList.querySelectorAll('input[type="number"]').forEach((inp) => inp.addEventListener("input", onNumInput));
+        pointsList.querySelectorAll(".step-btn").forEach(bindStepper);
+        writeInputs();
+      }
+
+      /* ---------- SVG 上的可拖拽坐标点 ---------- */
+      // 控制点与两端点之间用虚线连接（仅预览，不进入生成代码）
+      function renderControlGuides() {
+        controlGuides.innerHTML = [0, 1]
+          .map(
+            (i) =>
+              '<line x1="' +
+              points[1].x +
+              '" y1="' +
+              points[1].y +
+              '" x2="' +
+              points[i].x +
+              '" y2="' +
+              points[i].y +
+              '" stroke="#444" stroke-width="1.5" stroke-dasharray="6 5"/>',
+          )
+          .join("");
+      }
+      function bindHandle(circle) {
+        circle.addEventListener("pointerdown", (e) => {
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          e.preventDefault();
+          e.stopPropagation();
+          draggingVertex = +circle.dataset.index;
+          circle.style.cursor = "grabbing";
+          circle.classList.add("is-dragging");
+          circle.setPointerCapture(e.pointerId);
+        });
+        circle.addEventListener("pointermove", (e) => {
+          if (draggingVertex !== +circle.dataset.index) return;
+          points[draggingVertex].x = Math.round(e.clientX);
+          points[draggingVertex].y = Math.round(e.clientY);
+          pointsEdited = true;
+          render();
+          writeInputs();
+        });
+        const end = () => {
+          if (draggingVertex === +circle.dataset.index) draggingVertex = -1;
+          circle.style.cursor = "grab";
+          circle.classList.remove("is-dragging");
+        };
+        circle.addEventListener("pointerup", end);
+        circle.addEventListener("pointercancel", end);
+      }
+      function renderHandles() {
+        while (vertexHandles.children.length < points.length) {
+          const c = document.createElementNS(SVG_NS, "circle");
+          c.setAttribute("r", 5);
+          c.setAttribute("fill", "#1c1c1e");
+          c.setAttribute("stroke", COLOR_TICK);
+          c.setAttribute("stroke-width", "1.5");
+          c.style.cursor = "grab";
+          bindHandle(c);
+          vertexHandles.appendChild(c);
+        }
+        while (vertexHandles.children.length > points.length) vertexHandles.lastChild.remove();
+        points.forEach((p, i) => {
+          const c = vertexHandles.children[i];
+          c.setAttribute("cx", p.x);
+          c.setAttribute("cy", p.y);
+          c.dataset.index = i;
+          c.classList.toggle("control-handle", i === 1);
+        });
+      }
+
+      /* ---------- 拖拽整条路径 ---------- */
+      let pathDrag = null;
+      function pathCenter() {
+        return {
+          x: points.reduce((sum, p) => sum + p.x, 0) / points.length,
+          y: points.reduce((sum, p) => sum + p.y, 0) / points.length,
+        };
+      }
+      pathHit.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        e.preventDefault();
+        const c = pathCenter();
+        pathDrag = { pointerId: e.pointerId, offsetX: e.clientX - c.x, offsetY: e.clientY - c.y };
+        pathHit.style.cursor = "grabbing";
+        pathHit.setPointerCapture(e.pointerId);
+      });
+      pathHit.addEventListener("pointermove", (e) => {
+        if (!pathDrag || pathDrag.pointerId !== e.pointerId) return;
+        const c = pathCenter();
+        const dx = Math.round(e.clientX - pathDrag.offsetX - c.x);
+        const dy = Math.round(e.clientY - pathDrag.offsetY - c.y);
+        points.forEach((p) => {
+          p.x += dx;
+          p.y += dy;
+        });
+        pointsEdited = true;
+        render();
+        writeInputs();
+      });
+      const endPathDrag = () => {
+        pathDrag = null;
+        pathHit.style.cursor = "move";
+      };
+      pathHit.addEventListener("pointerup", endPathDrag);
+      pathHit.addEventListener("pointercancel", endPathDrag);
+
+      /* ---------- 渲染文本 ---------- */
+      function buildPathD() {
+        // 与「贝塞尔曲线命令.html」一致：x,y 用逗号分隔，坐标对之间用空格，取整数
+        const coord = (p) => Math.round(p.x) + "," + Math.round(p.y);
+        return ["M" + coord(points[0]), "Q" + coord(points[1]) + " " + coord(points[2])].join(" ");
+      }
+
+      function applyText() {
+        const d = buildPathD();
+        pathEl.setAttribute("d", d);
+        guideEl.setAttribute("d", d);
+        pathHit.setAttribute("d", d);
+        textLine.style.setProperty("font-size", state.fontSize + "px");
+        textLine.style.setProperty("letter-spacing", state.letterSpacing + "px");
+        textLine.setAttribute("text-anchor", state.textAnchor);
+        textLine.setAttribute("dominant-baseline", state.dominantBaseline);
+        textPathEl.setAttribute("startOffset", state.startOffset + "%");
+        // 锚点描边+填充圆点：定位到路径上 startOffset 对应的位置。
+        // 首帧路径可能尚未布局，getTotalLength 可能为 0，此时跳过，等布局稳定后的重绘再定位。
+        try {
+          const len = pathEl.getTotalLength();
+          if (len > 0) {
+            const pt = pathEl.getPointAtLength((len * state.startOffset) / 100);
+            anchorDot.setAttribute("cx", pt.x);
+            anchorDot.setAttribute("cy", pt.y);
+          }
+        } catch (e) {}
+      }
+
+      /* ---------- 实时 SVG 代码 ---------- */
+      function escapeHtml(s) {
+        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+      function highlight(code) {
+        return code.replace(
+          /(&lt;!--[\s\S]*?--&gt;)|(&lt;\/?[a-zA-Z][\w-]*)|(\/?&gt;)|([a-zA-Z][\w-]*)(=)("[^"]*")/g,
+          (m, comment, tag, close, attr, eq, val) => {
+            if (comment) return '<span class="tok-comment">' + comment + "</span>";
+            if (tag)
+              return tag.replace(/(&lt;|\/|[a-zA-Z][\w-]*)/g, (part) =>
+                /^[a-zA-Z]/.test(part)
+                  ? '<span class="tok-tag">' + part + "</span>"
+                  : '<span class="tok-bracket">' + part + "</span>",
+              );
+            if (close) return close.replace(/(\/|&gt;)/g, '<span class="tok-bracket">$1</span>');
+            // 参照贝塞尔曲线命令.html：d 属性中的命令字母、逗号、#、引号分别着色，数字留给 wrapCodeNumbers
+            const valuePattern = attr === "d" ? /[MmCcHhVvZzSsQqTtAaLl]|,|#|"/g : /#|"/g;
+            const highlightedValue = val.replace(valuePattern, (token) => {
+              const className =
+                token === ","
+                  ? "tok-path-comma"
+                  : token === "#"
+                    ? "tok-hash"
+                    : token === '"'
+                      ? "tok-quote"
+                      : "tok-path-command";
+              return '<span class="' + className + '">' + token + "</span>";
+            });
+            return (
+              '<span class="tok-attr">' +
+              attr +
+              "</span>" +
+              '<span class="tok-eq">' +
+              eq +
+              "</span>" +
+              '<span class="tok-str">' +
+              highlightedValue +
+              "</span>"
+            );
+          },
+        );
+      }
+      function wrapCodeNumbers(root) {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        const textNodes = [];
+        while (walker.nextNode()) {
+          // 十六进制颜色值整体跳过，避免其中的数字被单独包装
+          if (walker.currentNode.parentElement.closest(".tok-hex")) continue;
+          if (/\d/.test(walker.currentNode.nodeValue)) textNodes.push(walker.currentNode);
+        }
+        textNodes.forEach((textNode) => {
+          const fragment = document.createDocumentFragment();
+          textNode.nodeValue.split(/(\d+)/).forEach((text) => {
+            if (!text) return;
+            if (/^\d+$/.test(text)) {
+              const number = document.createElement("span");
+              number.className = "code-number";
+              number.textContent = text;
+              fragment.append(number);
+            } else {
+              fragment.append(text);
+            }
+          });
+          textNode.replaceWith(fragment);
+        });
+      }
+      function buildSVGCode() {
+        const d = buildPathD();
+        return [
+          "<svg>",
+          '  <path id="路径" d="' + d + '"/>',
+          "  <text",
+          '    text-anchor="' + state.textAnchor + '"',
+          '    dominant-baseline="' + state.dominantBaseline + '"',
+          '    font-size="' + state.fontSize + '" letter-spacing="' + state.letterSpacing + '" fill="#fff">',
+          '    <textPath href="#路径" startOffset="' + state.startOffset + '%">',
+          "      让我们随着曲线动起来 DongCi DaCi DongCi DaCi",
+          "    </textPath>",
+          "  </text>",
+          "</svg>",
+        ].join("\n");
+      }
+      function updateCode() {
+        codeOut.innerHTML = highlight(escapeHtml(buildSVGCode()));
+        wrapCodeNumbers(codeOut);
+      }
+      function copyCode(text) {
+        const done = () => {
+          copyBtn.textContent = "已复制";
+          setTimeout(() => {
+            copyBtn.textContent = "复制";
+          }, 1500);
+        };
+        const fallback = () => {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand("copy");
+            done();
+          } catch (e) {}
+          document.body.removeChild(ta);
+        };
+        if (navigator.clipboard && window.isSecureContext)
+          navigator.clipboard.writeText(text).then(done).catch(fallback);
+        else fallback();
+      }
+      copyBtn.addEventListener("click", () => copyCode(buildSVGCode()));
+
+      /* ---------- 面板拖拽与小球 ---------- */
+      function isPaddingPoint(e, el) {
+        if (e.target !== el) return false;
+        const rect = el.getBoundingClientRect();
+        const style = getComputedStyle(el);
+        const innerLeft = rect.left + parseFloat(style.borderLeftWidth);
+        const innerRight = rect.right - parseFloat(style.borderRightWidth);
+        const innerTop = rect.top + parseFloat(style.borderTopWidth);
+        const innerBottom = rect.bottom - parseFloat(style.borderBottomWidth);
+        if (e.clientX < innerLeft || e.clientX >= innerRight || e.clientY < innerTop || e.clientY >= innerBottom)
+          return false;
+        const contentLeft = innerLeft + parseFloat(style.paddingLeft);
+        const contentRight = innerRight - parseFloat(style.paddingRight);
+        const contentTop = innerTop + parseFloat(style.paddingTop);
+        const contentBottom = innerBottom - parseFloat(style.paddingBottom);
+        return (
+          e.clientX < contentLeft || e.clientX >= contentRight || e.clientY < contentTop || e.clientY >= contentBottom
+        );
+      }
+      function isOutsideViewport(el) {
+        const rect = el.getBoundingClientRect();
+        return rect.right <= 0 || rect.bottom <= 0 || rect.left >= window.innerWidth || rect.top >= window.innerHeight;
+      }
+      let panelOrbDrag = null;
+      function setPanelOrbPosition(x, y) {
+        const margin = PANEL_ORB_RADIUS + PANEL_ORB_VIEWPORT_MARGIN;
+        x = Math.max(margin, Math.min(window.innerWidth - margin, x));
+        y = Math.max(margin, Math.min(window.innerHeight - margin, y));
+        panelOrb.style.left = x - PANEL_ORB_RADIUS + "px";
+        panelOrb.style.top = y - PANEL_ORB_RADIUS + "px";
+      }
+      function hidePanelOrb() {
+        panelOrb.style.display = "none";
+      }
+      function updatePanelOrb() {
+        if (!isOutsideViewport(panel)) {
+          hidePanelOrb();
+          return;
+        }
+        if (panelOrbDrag) return;
+        const rect = panel.getBoundingClientRect();
+        const viewportCenter = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+        const panelCenter = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+        const dx = panelCenter.x - viewportCenter.x;
+        const dy = panelCenter.y - viewportCenter.y;
+        const margin = PANEL_ORB_RADIUS + PANEL_ORB_VIEWPORT_MARGIN;
+        let scale = Infinity;
+        if (dx > 0) scale = Math.min(scale, (window.innerWidth - margin - viewportCenter.x) / dx);
+        if (dx < 0) scale = Math.min(scale, (margin - viewportCenter.x) / dx);
+        if (dy > 0) scale = Math.min(scale, (window.innerHeight - margin - viewportCenter.y) / dy);
+        if (dy < 0) scale = Math.min(scale, (margin - viewportCenter.y) / dy);
+        if (!isFinite(scale)) return;
+        panelOrb.style.display = "block";
+        setPanelOrbPosition(viewportCenter.x + dx * scale, viewportCenter.y + dy * scale);
+      }
+      function returnPanelFromOrb() {
+        const orbRect = panelOrb.getBoundingClientRect();
+        const side = [
+          { name: "left", distance: orbRect.left },
+          { name: "top", distance: orbRect.top },
+          { name: "right", distance: window.innerWidth - orbRect.right },
+          { name: "bottom", distance: window.innerHeight - orbRect.bottom },
+        ].sort((a, b) => a.distance - b.distance)[0].name;
+        const rect = panel.getBoundingClientRect();
+        const maxLeft = Math.max(PANEL_VIEWPORT_MARGIN, window.innerWidth - rect.width - PANEL_VIEWPORT_MARGIN);
+        const maxTop = Math.max(PANEL_VIEWPORT_MARGIN, window.innerHeight - rect.height - PANEL_VIEWPORT_MARGIN);
+        const orbCenterX = orbRect.left + orbRect.width / 2;
+        const orbCenterY = orbRect.top + orbRect.height / 2;
+        const targetLeft = Math.max(PANEL_VIEWPORT_MARGIN, Math.min(maxLeft, orbCenterX - rect.width / 2));
+        const targetTop = Math.max(PANEL_VIEWPORT_MARGIN, Math.min(maxTop, orbCenterY - rect.height / 2));
+        let startLeft = targetLeft;
+        let startTop = targetTop;
+        if (side === "left") startLeft = -rect.width;
+        if (side === "right") startLeft = window.innerWidth;
+        if (side === "top") startTop = -rect.height;
+        if (side === "bottom") startTop = window.innerHeight;
+        panel.style.transition = "left 0s, top 0s, box-shadow 100ms ease";
+        panel.style.right = "auto";
+        panel.style.bottom = "auto";
+        panel.style.left = startLeft + "px";
+        panel.style.top = startTop + "px";
+        panel.getBoundingClientRect();
+        panelReturnToViewport(true, { left: targetLeft, top: targetTop });
+      }
+      panelOrb.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const rect = panelOrb.getBoundingClientRect();
+        panelOrbDrag = {
+          pointerId: e.pointerId,
+          offsetX: e.clientX - (rect.left + rect.width / 2),
+          offsetY: e.clientY - (rect.top + rect.height / 2),
+          startX: e.clientX,
+          startY: e.clientY,
+          moved: false,
+        };
+        panelOrb.classList.add("is-dragging");
+        panelOrb.setPointerCapture(e.pointerId);
+      });
+      panelOrb.addEventListener("pointermove", (e) => {
+        if (!panelOrbDrag || panelOrbDrag.pointerId !== e.pointerId) return;
+        e.stopPropagation();
+        if (Math.hypot(e.clientX - panelOrbDrag.startX, e.clientY - panelOrbDrag.startY) > 3) panelOrbDrag.moved = true;
+        setPanelOrbPosition(e.clientX - panelOrbDrag.offsetX, e.clientY - panelOrbDrag.offsetY);
+      });
+      panelOrb.addEventListener("pointerup", (e) => {
+        if (!panelOrbDrag || panelOrbDrag.pointerId !== e.pointerId) return;
+        e.stopPropagation();
+        const shouldReturn = !panelOrbDrag.moved;
+        panelOrbDrag = null;
+        panelOrb.classList.remove("is-dragging");
+        if (shouldReturn) {
+          returnPanelFromOrb();
+          hidePanelOrb();
+        }
+      });
+      panelOrb.addEventListener("pointercancel", () => {
+        panelOrbDrag = null;
+        panelOrb.classList.remove("is-dragging");
+      });
+
+      let codeBoxOrbDrag = null;
+      function setCodeBoxOrbPosition(x, y) {
+        const margin = CODE_BOX_ORB_RADIUS + CODE_BOX_ORB_VIEWPORT_MARGIN;
+        x = Math.max(margin, Math.min(window.innerWidth - margin, x));
+        y = Math.max(margin, Math.min(window.innerHeight - margin, y));
+        codeBoxOrb.style.left = x - CODE_BOX_ORB_RADIUS + "px";
+        codeBoxOrb.style.top = y - CODE_BOX_ORB_RADIUS + "px";
+      }
+      function hideCodeBoxOrb() {
+        codeBoxOrb.style.display = "none";
+      }
+      function updateCodeBoxOrb() {
+        if (!isOutsideViewport(codeBox)) {
+          hideCodeBoxOrb();
+          return;
+        }
+        if (codeBoxOrbDrag) return;
+        const rect = codeBox.getBoundingClientRect();
+        const viewportCenter = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+        const center = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+        const dx = center.x - viewportCenter.x;
+        const dy = center.y - viewportCenter.y;
+        const margin = CODE_BOX_ORB_RADIUS + CODE_BOX_ORB_VIEWPORT_MARGIN;
+        let scale = Infinity;
+        if (dx > 0) scale = Math.min(scale, (window.innerWidth - margin - viewportCenter.x) / dx);
+        if (dx < 0) scale = Math.min(scale, (margin - viewportCenter.x) / dx);
+        if (dy > 0) scale = Math.min(scale, (window.innerHeight - margin - viewportCenter.y) / dy);
+        if (dy < 0) scale = Math.min(scale, (margin - viewportCenter.y) / dy);
+        if (!isFinite(scale)) return;
+        codeBoxOrb.style.display = "block";
+        setCodeBoxOrbPosition(viewportCenter.x + dx * scale, viewportCenter.y + dy * scale);
+      }
+      function returnCodeBoxFromOrb() {
+        const orbRect = codeBoxOrb.getBoundingClientRect();
+        const side = [
+          { name: "left", distance: orbRect.left },
+          { name: "top", distance: orbRect.top },
+          { name: "right", distance: window.innerWidth - orbRect.right },
+          { name: "bottom", distance: window.innerHeight - orbRect.bottom },
+        ].sort((a, b) => a.distance - b.distance)[0].name;
+        const rect = codeBox.getBoundingClientRect();
+        const maxLeft = Math.max(PANEL_VIEWPORT_MARGIN, window.innerWidth - rect.width - PANEL_VIEWPORT_MARGIN);
+        const maxTop = Math.max(PANEL_VIEWPORT_MARGIN, window.innerHeight - rect.height - PANEL_VIEWPORT_MARGIN);
+        const orbCenterX = orbRect.left + orbRect.width / 2;
+        const orbCenterY = orbRect.top + orbRect.height / 2;
+        const targetLeft = Math.max(PANEL_VIEWPORT_MARGIN, Math.min(maxLeft, orbCenterX - rect.width / 2));
+        const targetTop = Math.max(PANEL_VIEWPORT_MARGIN, Math.min(maxTop, orbCenterY - rect.height / 2));
+        let startLeft = targetLeft;
+        let startTop = targetTop;
+        if (side === "left") startLeft = -rect.width;
+        if (side === "right") startLeft = window.innerWidth;
+        if (side === "top") startTop = -rect.height;
+        if (side === "bottom") startTop = window.innerHeight;
+        codeBox.style.transition = "left 0s, top 0s, box-shadow 100ms ease";
+        codeBox.style.right = "auto";
+        codeBox.style.bottom = "auto";
+        codeBox.style.left = startLeft + "px";
+        codeBox.style.top = startTop + "px";
+        codeBox.getBoundingClientRect();
+        codeBoxReturnToViewport(true, { left: targetLeft, top: targetTop });
+      }
+      codeBoxOrb.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const rect = codeBoxOrb.getBoundingClientRect();
+        codeBoxOrbDrag = {
+          pointerId: e.pointerId,
+          offsetX: e.clientX - (rect.left + rect.width / 2),
+          offsetY: e.clientY - (rect.top + rect.height / 2),
+          startX: e.clientX,
+          startY: e.clientY,
+          moved: false,
+        };
+        codeBoxOrb.classList.add("is-dragging");
+        codeBoxOrb.setPointerCapture(e.pointerId);
+      });
+      codeBoxOrb.addEventListener("pointermove", (e) => {
+        if (!codeBoxOrbDrag || codeBoxOrbDrag.pointerId !== e.pointerId) return;
+        e.stopPropagation();
+        if (Math.hypot(e.clientX - codeBoxOrbDrag.startX, e.clientY - codeBoxOrbDrag.startY) > 3)
+          codeBoxOrbDrag.moved = true;
+        setCodeBoxOrbPosition(e.clientX - codeBoxOrbDrag.offsetX, e.clientY - codeBoxOrbDrag.offsetY);
+      });
+      codeBoxOrb.addEventListener("pointerup", (e) => {
+        if (!codeBoxOrbDrag || codeBoxOrbDrag.pointerId !== e.pointerId) return;
+        e.stopPropagation();
+        const shouldReturn = !codeBoxOrbDrag.moved;
+        codeBoxOrbDrag = null;
+        codeBoxOrb.classList.remove("is-dragging");
+        if (shouldReturn) {
+          returnCodeBoxFromOrb();
+          hideCodeBoxOrb();
+        }
+      });
+      codeBoxOrb.addEventListener("pointercancel", () => {
+        codeBoxOrbDrag = null;
+        codeBoxOrb.classList.remove("is-dragging");
+      });
+
+      function bindViewportDrag(el, dragArea = el) {
+        let drag = null;
+        let returnTimer = null;
+        const setPosition = (left, top) => {
+          el.style.right = "auto";
+          el.style.bottom = "auto";
+          el.style.left = left + "px";
+          el.style.top = top + "px";
+        };
+        const returnToViewport = (animate = true, target = null) => {
+          // 未被拖动过的元素保持 CSS 定位（如代码面板的 bottom/left）。
+          // 若在 iframe 布局未就绪时测量并钳到视口内，会被错误地固定在页面顶部。
+          if (!target && !el.style.left) return;
+          clearTimeout(returnTimer);
+          const rect = el.getBoundingClientRect();
+          const maxLeft = Math.max(PANEL_VIEWPORT_MARGIN, window.innerWidth - rect.width - PANEL_VIEWPORT_MARGIN);
+          const maxTop = Math.max(PANEL_VIEWPORT_MARGIN, window.innerHeight - rect.height - PANEL_VIEWPORT_MARGIN);
+          const left = target ? target.left : Math.max(PANEL_VIEWPORT_MARGIN, Math.min(maxLeft, rect.left));
+          const top = target ? target.top : Math.max(PANEL_VIEWPORT_MARGIN, Math.min(maxTop, rect.top));
+          if (rect.left === left && rect.top === top) return;
+          el.style.transition = animate
+            ? "left 250ms ease, top 250ms ease, box-shadow 100ms ease"
+            : "left 0s, top 0s, box-shadow 100ms ease";
+          setPosition(left, top);
+          returnTimer = setTimeout(
+            () => {
+              el.style.transition = "";
+            },
+            animate ? 250 : 0,
+          );
+        };
+        dragArea.addEventListener("pointerdown", (e) => {
+          if (!isPaddingPoint(e, dragArea) || e.pointerType !== "mouse" || e.button !== 0) return;
+          e.preventDefault();
+          clearTimeout(returnTimer);
+          if (el === panel) hidePanelOrb();
+          else hideCodeBoxOrb();
+          const rect = el.getBoundingClientRect();
+          if (el === panel) el.style.width = rect.width + "px";
+          el.style.transition = "left 0s, top 0s, box-shadow 100ms ease";
+          setPosition(rect.left, rect.top);
+          drag = {
+            pointerId: e.pointerId,
+            offsetX: e.clientX - rect.left,
+            offsetY: e.clientY - rect.top,
+          };
+          dragArea.classList.add("is-padding-drag-active");
+          dragArea.setPointerCapture(e.pointerId);
+        });
+        dragArea.addEventListener("pointermove", (e) => {
+          if (drag && drag.pointerId === e.pointerId) {
+            setPosition(e.clientX - drag.offsetX, e.clientY - drag.offsetY);
+            if (el === panel) updatePanelOrb();
+            else updateCodeBoxOrb();
+            return;
+          }
+          dragArea.classList.toggle("is-padding-drag-active", isPaddingPoint(e, dragArea));
+        });
+        dragArea.addEventListener("pointerleave", () => {
+          if (!drag) dragArea.classList.remove("is-padding-drag-active");
+        });
+        const finishDrag = (e) => {
+          if (!drag || drag.pointerId !== e.pointerId) return;
+          drag = null;
+          if (el === panel) updatePanelOrb();
+          else updateCodeBoxOrb();
+          dragArea.classList.toggle("is-padding-drag-active", e.type === "pointerup" && isPaddingPoint(e, dragArea));
+        };
+        dragArea.addEventListener("pointerup", finishDrag);
+        dragArea.addEventListener("pointercancel", finishDrag);
+        return returnToViewport;
+      }
+      const panelReturnToViewport = bindViewportDrag(panel);
+      const codeBoxReturnToViewport = bindViewportDrag(codeBox, $("codeOut"));
+      const panelReturnHandlers = [panelReturnToViewport, codeBoxReturnToViewport];
+
+      /* ---------- 总渲染 ---------- */
+      function render() {
+        applyText();
+        renderControlGuides();
+        renderHandles();
+        updateCode();
+      }
+
+      // 外层 figure/iframe 可能在脚本执行之后才完成布局并改变视口尺寸，
+      // 因此在 resize、ResizeObserver 与首帧 rAF 中按最新视口重新校正三点。
+      function syncViewport() {
+        if (!pointsEdited) {
+          const fresh = defaultPoints();
+          points.forEach((p, i) => {
+            p.x = fresh[i].x;
+            p.y = fresh[i].y;
+          });
+          writeInputs();
+        }
+        drawTicks();
+        render();
+        hidePanelOrb();
+        hideCodeBoxOrb();
+        panelReturnHandlers.forEach((returnToViewport) => returnToViewport());
+      }
+      window.addEventListener("resize", syncViewport);
+      if (typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(syncViewport).observe(document.documentElement);
+      }
+      syncViewport();
+
+      /* ---------- 初始化 ---------- */
+      buildPointRows();
+      bindSlider("letterSpacing", 0, 40, String);
+      bindSlider("fontSize", 12, 100, String);
+      bindSlider("startOffset", 0, 100, String);
+      bindSwitchGroup("switch-textAnchor", "textAnchor", [
+        { label: "起始", value: "start" },
+        { label: "居中", value: "middle" },
+        { label: "结束", value: "end" },
+      ]);
+      bindSwitchGroup("switch-dominantBaseline", "dominantBaseline", [
+        { label: "自动", value: "auto" },
+        { label: "表意", value: "ideographic" },
+        { label: "字母", value: "alphabetic" },
+        { label: "悬挂", value: "hanging" },
+        { label: "居中", value: "middle" },
+        { label: "文本下", value: "text-bottom" },
+        { label: "文本上", value: "text-top" },
+      ]);
+      drawTicks();
+      render();
+    </script>
+  </body>
+</html>
