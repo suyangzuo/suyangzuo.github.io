@@ -42,12 +42,34 @@
         cursor: move;
         pointer-events: stroke;
       }
+      /* 悬停到路径命中区时高亮曲线 */
+      #guidePath.is-hover {
+        stroke: #4fc3f7;
+        stroke-opacity: 1;
+        stroke-width: 1;
+      }
       /* 坐标手柄：控制点用黄色描边 */
       #vertexHandles circle {
         cursor: grab;
       }
       #vertexHandles circle.control-handle {
         stroke: #f8da63;
+      }
+      /* 悬停或拖拽坐标点时高亮 */
+      #vertexHandles circle:hover,
+      #vertexHandles circle.is-hover {
+        fill: #444;
+        stroke: #4fa3d7;
+        stroke-width: 2;
+        r: 7px;
+      }
+      /* 控制点描边为黄色，悬停时单独高亮，避免被通用蓝色覆盖 */
+      #vertexHandles circle.control-handle:hover,
+      #vertexHandles circle.control-handle.is-hover {
+        fill: #444;
+        stroke: #ffe483;
+        stroke-width: 2;
+        r: 7px;
       }
       /* ---- 文本锚点切换按钮组 ---- */
       .switch-field {
@@ -805,6 +827,11 @@
           .join("");
       }
       function bindHandle(circle) {
+        // 悬停高亮（拖拽期间用 is-hover 保持，离开视口后由 :hover / pointerleave 复原）
+        circle.addEventListener("pointerenter", () => circle.classList.add("is-hover"));
+        circle.addEventListener("pointerleave", () => {
+          if (draggingVertex !== +circle.dataset.index) circle.classList.remove("is-hover");
+        });
         circle.addEventListener("pointerdown", (e) => {
           if (e.pointerType === "mouse" && e.button !== 0) return;
           e.preventDefault();
@@ -826,6 +853,7 @@
           if (draggingVertex === +circle.dataset.index) draggingVertex = -1;
           circle.style.cursor = "grab";
           circle.classList.remove("is-dragging");
+          circle.classList.remove("is-hover");
         };
         circle.addEventListener("pointerup", end);
         circle.addEventListener("pointercancel", end);
@@ -853,6 +881,14 @@
 
       /* ---------- 拖拽整条路径 ---------- */
       let pathDrag = null;
+      // 悬停整条路径时高亮曲线（拖拽期间保持高亮）
+      function setPathHighlight(on) {
+        guideEl.classList.toggle("is-hover", on);
+      }
+      pathHit.addEventListener("pointerenter", () => setPathHighlight(true));
+      pathHit.addEventListener("pointerleave", () => {
+        if (!pathDrag) setPathHighlight(false);
+      });
       function pathCenter() {
         return {
           x: points.reduce((sum, p) => sum + p.x, 0) / points.length,
