@@ -71,7 +71,9 @@
     <h2 class="分区标题 分区2级标题">绘图样式</h2>
 
     <h3 class="分区标题 分区3级标题">描边</h3>
-    <p class="分区普通文本">描边会沿着路径向两侧填充相同宽度的像素：</p>
+    <p class="分区普通文本">
+      描边会沿着路径向两侧填充相同宽度的像素，可以用<span class="代码">stroke-opacity</span>独立调整描边的不透明度。
+    </p>
     <figure class="截图容器 绘图演示容器" style="width: 100%; aspect-ratio: 1.5; min-height: 440px" data-desc="描边">
       <canvas id="cvs-描边" style="width: 100%; height: calc(100% - 42px); background-color: #0d1117"></canvas>
       <pre class="画布SVG代码"><code id="代码-描边"></code></pre>
@@ -81,7 +83,9 @@
     </p>
 
     <h3 class="分区标题 分区3级标题">填充</h3>
-    <p class="分区普通文本">填充会将路径以闭合形态进行填色：</p>
+    <p class="分区普通文本">
+      填充会将路径以闭合形态进行填色，可以用<span class="代码">fill-opacity</span>独立调整填充的不透明度。
+    </p>
     <figure class="截图容器 绘图演示容器" style="width: 100%; aspect-ratio: 1.5; min-height: 440px" data-desc="填充">
       <canvas id="cvs-填充" style="width: 100%; height: calc(100% - 42px); background-color: #0d1117"></canvas>
       <pre class="画布SVG代码"><code id="代码-填充"></code></pre>

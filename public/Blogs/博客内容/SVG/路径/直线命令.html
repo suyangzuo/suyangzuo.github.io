@@ -457,7 +457,7 @@
         position: fixed;
         z-index: 30;
         display: none;
-        width: 232px;
+        width: 251px;
         padding: 12px;
         background: #1e1e21;
         border: 1px solid #444;
@@ -722,7 +722,8 @@
       <g id="guide" style="display: none" pointer-events="none">
         <line id="guideV" stroke="#888" stroke-width="1.5" stroke-dasharray="6 5" />
         <line id="guideH" stroke="#888" stroke-width="1.5" stroke-dasharray="6 5" />
-        <text id="coordLabel" font-size="14" font-family="inherit" text-anchor="end" filter="url(#labelShadow)"><tspan id="coordX" fill="#fff"></tspan><tspan fill="#aaa">,</tspan><tspan id="coordY" dx="4" fill="#fff"></tspan></text>
+        <circle id="seqBadge" class="seq-badge" />
+        <text id="coordLabel" font-size="14" font-family="inherit" text-anchor="end"><tspan id="coordSeq" class="seq-num">1</tspan><tspan id="coordX" dx="12" fill="#fff"></tspan><tspan fill="#aaa">,</tspan><tspan id="coordY" dx="4" fill="#fff"></tspan></text>
       </g>
       <g id="allGuides" style="display: none" pointer-events="none"></g>
       <g id="ticksTop" pointer-events="none"></g>
@@ -911,6 +912,8 @@
         coordX = $("coordX"),
         coordY = $("coordY"),
         coordLabel = $("coordLabel"),
+        coordSeq = $("coordSeq"),
+        seqBadge = $("seqBadge"),
         allGuides = $("allGuides");
 
       const SPIN_DELAY = 400;
@@ -1015,6 +1018,15 @@
           tspan.textContent = s;
         }
       }
+      // 将圆形序号徽标定位到坐标数字左侧的序号 tspan 背后：
+      // 文本右对齐，父级 text 的 bbox 左端即整行起点，序号 tspan 的排版宽度即徽标直径范围
+      function positionBadge(label, seqTspan, badge) {
+        const bbox = label.getBBox();
+        const seqW = seqTspan.getComputedTextLength();
+        if (!bbox.width) return;
+        badge.setAttribute("cx", bbox.x + seqW / 2);
+        badge.setAttribute("cy", bbox.y + bbox.height / 2);
+      }
       function guideOrigin(index) {
         const origin = coordinateType === "relative" ? previousActivePoint(index) : null;
         return origin || { x: 0, y: 0 };
@@ -1045,6 +1057,8 @@
         setCoordTspan(coordY, guideVal(displayedPoint.y));
         coordLabel.setAttribute("x", p.x - 10);
         coordLabel.setAttribute("y", p.y - 10);
+        coordSeq.textContent = guideIndex + 1;
+        positionBadge(coordLabel, coordSeq, seqBadge);
       }
       function coordTspanHtml(v, axis, m) {
         const s = String(guideVal(v, axis, m));
@@ -1082,19 +1096,24 @@
             '" y2="' +
             p.y +
             '" stroke="#888" stroke-width="1.5" stroke-dasharray="6 5"/>';
+          html += '<circle class="seq-badge"/>';
           html +=
             '<text x="' +
             (p.x - 10) +
             '" y="' +
             (p.y - 10) +
-            '" fill="#fff" font-size="14" font-family="inherit" text-anchor="end" filter="url(#labelShadow)">' +
-            coordTspanHtml(displayedPoint.x, "x", m) +
+            '" fill="#fff" font-size="14" font-family="inherit" text-anchor="end">' +
+            '<tspan class="seq-num">' + (i + 1) + '</tspan>' +
+            '<tspan dx="12">' + coordTspanHtml(displayedPoint.x, "x", m) + '</tspan>' +
             '<tspan fill="#aaa">,</tspan><tspan dx="4">' +
             coordTspanHtml(displayedPoint.y, "y", m) +
             "</text>";
         });
         allGuides.innerHTML = html;
         allGuides.style.display = "";
+        const nums = allGuides.querySelectorAll(".seq-num");
+        const badges = allGuides.querySelectorAll(".seq-badge");
+        nums.forEach((num, i) => positionBadge(num.parentNode, num, badges[i]));
       }
 
       /* ---------- 坐标输入行 ---------- */
@@ -1478,8 +1497,13 @@
           /(&lt;!--[\s\S]*?--&gt;)|(&lt;\/?[a-zA-Z][\w-]*)|(\/?&gt;)|([a-zA-Z][\w-]*)(=)("[^"]*")/g,
           (m, comment, tag, close, attr, eq, val) => {
             if (comment) return '<span class="tok-comment">' + comment + "</span>";
-            if (tag) return '<span class="tok-tag">' + tag + "</span>";
-            if (close) return '<span class="tok-tag">' + close + "</span>";
+            if (tag)
+              return tag.replace(/(&lt;|\/|[a-zA-Z][\w-]*)/g, (part) =>
+                /^[a-zA-Z]/.test(part)
+                  ? '<span class="tok-tag">' + part + "</span>"
+                  : '<span class="tok-bracket">' + part + "</span>",
+              );
+            if (close) return close.replace(/(\/|&gt;)/g, '<span class="tok-bracket">$1</span>');
             const valuePattern = attr === "d" ? /[MmCcHhVvZzSsQqTtAaLl]|,|#|"/g : /#|"/g;
             const highlightedValue = val.replace(valuePattern, (token) => {
               const className =
@@ -1510,7 +1534,7 @@
         const val = (key) => String(dispVal[key]);
         const cmt = (text) => "  <!-- " + text + " -->";
         const lines = [
-          '<svg xmlns="http://www.w3.org/2000/svg">',
+          "<svg>",
           "  <path",
           '    <!-- "m"如果位于第1个，则相当于"M" -->',
           '    d="' + buildPathData(true) + '"',

@@ -106,6 +106,10 @@
   color: #4fc3f7;
 }
 
+.tok-bracket {
+  color: #579;
+}
+
 .tok-attr {
   color: #c792ea;
 }
@@ -136,6 +140,18 @@
 
 .tok-comment {
   color: #7a7a7e;
+}
+
+/* ---- 坐标序号徽标：三个绘图配置器共用 ---- */
+.seq-badge {
+  fill: #861;
+  r: 9px;
+}
+
+.seq-num {
+  fill: #fff;
+  font-size: 12px;
+  font-weight: bold;
 }
 
 figure[data-desc*="绘制"] {

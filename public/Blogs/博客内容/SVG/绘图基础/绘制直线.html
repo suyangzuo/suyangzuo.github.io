@@ -414,7 +414,7 @@
         position: fixed;
         z-index: 30;
         display: none;
-        width: 232px;
+        width: 251px;
         padding: 12px;
         background: #1e1e21;
         border: 1px solid #444;
@@ -676,12 +676,14 @@
       <g id="guideStart" style="display: none" pointer-events="none">
         <line id="guideStartV" stroke="#888" stroke-width="1.5" stroke-dasharray="6 5" />
         <line id="guideStartH" stroke="#888" stroke-width="1.5" stroke-dasharray="6 5" />
-        <text id="coordStartLabel" font-size="14" font-family="inherit" text-anchor="end" filter="url(#labelShadow)"><tspan id="coordStartX" fill="#fff"></tspan><tspan fill="#aaa">,</tspan><tspan id="coordStartY" dx="4" fill="#fff"></tspan></text>
+        <circle id="badgeStart" class="seq-badge" />
+        <text id="coordStartLabel" font-size="14" font-family="inherit" text-anchor="end"><tspan id="coordStartSeq" class="seq-num">1</tspan><tspan id="coordStartX" dx="12" fill="#fff"></tspan><tspan fill="#aaa">,</tspan><tspan id="coordStartY" dx="4" fill="#fff"></tspan></text>
       </g>
       <g id="guideEnd" style="display: none" pointer-events="none">
         <line id="guideEndV" stroke="#888" stroke-width="1.5" stroke-dasharray="6 5" />
         <line id="guideEndH" stroke="#888" stroke-width="1.5" stroke-dasharray="6 5" />
-        <text id="coordEndLabel" font-size="14" font-family="inherit" text-anchor="end" filter="url(#labelShadow)"><tspan id="coordEndX" fill="#fff"></tspan><tspan fill="#aaa">,</tspan><tspan id="coordEndY" dx="4" fill="#fff"></tspan></text>
+        <circle id="badgeEnd" class="seq-badge" />
+        <text id="coordEndLabel" font-size="14" font-family="inherit" text-anchor="end"><tspan id="coordEndSeq" class="seq-num">2</tspan><tspan id="coordEndX" dx="12" fill="#fff"></tspan><tspan fill="#aaa">,</tspan><tspan id="coordEndY" dx="4" fill="#fff"></tspan></text>
       </g>
       <g id="ticksTop" pointer-events="none"></g>
       <g id="ticksLeft" pointer-events="none"></g>
@@ -875,13 +877,17 @@
         guideStartH = $("guideStartH"),
         coordStartX = $("coordStartX"),
         coordStartY = $("coordStartY"),
-        coordStartLabel = $("coordStartLabel");
+        coordStartLabel = $("coordStartLabel"),
+        coordStartSeq = $("coordStartSeq"),
+        badgeStart = $("badgeStart");
       const guideEnd = $("guideEnd"),
         guideEndV = $("guideEndV"),
         guideEndH = $("guideEndH"),
         coordEndX = $("coordEndX"),
         coordEndY = $("coordEndY"),
-        coordEndLabel = $("coordEndLabel");
+        coordEndLabel = $("coordEndLabel"),
+        coordEndSeq = $("coordEndSeq"),
+        badgeEnd = $("badgeEnd");
       const posRowStart = $("posRowStart"),
         posRowEnd = $("posRowEnd");
 
@@ -988,7 +994,16 @@
           tspan.textContent = s;
         }
       }
-      function updateOneGuide(g, vLine, hLine, label, xEl, yEl, gx, gy, keyX, keyY, m) {
+      // 将圆形序号徽标定位到坐标数字左侧的序号 tspan 背后：
+      // 文本右对齐，父级 text 的 bbox 左端即整行起点，序号 tspan 的排版宽度即徽标直径范围
+      function positionBadge(label, seqTspan, badge) {
+        const bbox = label.getBBox();
+        const seqW = seqTspan.getComputedTextLength();
+        if (!bbox.width) return;
+        badge.setAttribute("cx", bbox.x + seqW / 2);
+        badge.setAttribute("cy", bbox.y + bbox.height / 2);
+      }
+      function updateOneGuide(g, vLine, hLine, label, xEl, yEl, seqEl, badgeEl, gx, gy, keyX, keyY, m) {
         vLine.setAttribute("stroke", guideDirection === "vertical" ? "#f8da63" : "#888");
         hLine.setAttribute("stroke", guideDirection === "horizontal" ? "#f8da63" : "#888");
         xEl.setAttribute("fill", guideDirection === "horizontal" ? "#f8da63" : "#fff");
@@ -1006,13 +1021,14 @@
         // 坐标文本绘制到虚线角点的左上方（text-anchor=end 时 x 为文本右端）
         label.setAttribute("x", gx - 10);
         label.setAttribute("y", gy - 10);
+        positionBadge(label, seqEl, badgeEl);
       }
       function updateGuides() {
         const m = metrics();
         if (guideStart.style.display !== "none")
-          updateOneGuide(guideStart, guideStartV, guideStartH, coordStartLabel, coordStartX, coordStartY, geo.x1, geo.y1, "x1", "y1", m);
+          updateOneGuide(guideStart, guideStartV, guideStartH, coordStartLabel, coordStartX, coordStartY, coordStartSeq, badgeStart, geo.x1, geo.y1, "x1", "y1", m);
         if (guideEnd.style.display !== "none")
-          updateOneGuide(guideEnd, guideEndV, guideEndH, coordEndLabel, coordEndX, coordEndY, geo.x2, geo.y2, "x2", "y2", m);
+          updateOneGuide(guideEnd, guideEndV, guideEndH, coordEndLabel, coordEndX, coordEndY, coordEndSeq, badgeEnd, geo.x2, geo.y2, "x2", "y2", m);
       }
       posRowStart.addEventListener("mouseenter", () => {
         guideStart.style.display = "";
@@ -1239,8 +1255,13 @@
           /(&lt;!--[\s\S]*?--&gt;)|(&lt;\/?[a-zA-Z][\w-]*)|(\/?&gt;)|([a-zA-Z][\w-]*)(=)("[^"]*")/g,
           (m, comment, tag, close, attr, eq, val) => {
             if (comment) return '<span class="tok-comment">' + comment + "</span>";
-            if (tag) return '<span class="tok-tag">' + tag + "</span>";
-            if (close) return '<span class="tok-tag">' + close + "</span>";
+            if (tag)
+              return tag.replace(/(&lt;|\/|[a-zA-Z][\w-]*)/g, (part) =>
+                /^[a-zA-Z]/.test(part)
+                  ? '<span class="tok-tag">' + part + "</span>"
+                  : '<span class="tok-bracket">' + part + "</span>",
+              );
+            if (close) return close.replace(/(\/|&gt;)/g, '<span class="tok-bracket">$1</span>');
             const valuePattern = attr === "d" ? /[MmCcHhVvZzSsQqTtAaLl]|,|#|"/g : /,|#|"/g;
             const highlightedValue = val.replace(valuePattern, (token) => {
               const className =
@@ -1271,7 +1292,7 @@
         const val = (key) => (unit === "px" ? String(dispVal[key]) : dispVal[key] + "%");
         const cmt = (text) => "  <!-- " + text + " -->";
         const lines = [
-          '<svg xmlns="http://www.w3.org/2000/svg">',
+          "<svg>",
           "  <line",
           '    x1="' + val("x1") + '"' + cmt("起点水平坐标"),
           '    y1="' + val("y1") + '"' + cmt("起点垂直坐标"),

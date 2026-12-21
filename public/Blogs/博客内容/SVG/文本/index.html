@@ -69,14 +69,59 @@
 <div class="专题正文区">
   <article class="正文分区">
     <h2 class="分区标题 分区2级标题">文本元素</h2>
-
-    <h3 class="分区标题 分区3级标题">文本标签</h3>
+    <h3 class="分区标题 分区3级标题">标签</h3>
     <p class="分区普通文本">
-      <span class="行内专业名词 等宽">SVG</span>文本使用<span class="代码">&lt;text&gt;&lt;/text&gt;</span
-      >标签。与之前的路径元素不同，文本具有前后两个标签，这意味着它也是一个容器，可以在内部放入其它元素。
+      <span class="行内专业名词 等宽">SVG</span>文本使用<span class="代码">&lt;text&gt;</span
+      >标签。与之前的路径元素不同，<span class="代码">&lt;text&gt;</span
+      >具有前后两个标签，这意味着它也是一个容器，可以在内部放入其它元素。比较常见的是<span class="代码"
+        >&lt;tspan&gt;</span
+      >标签。如果一段长文本内，有一些文本需要单独设置样式，比较好的办法就是将这些文本包含在<span class="代码"
+        >&lt;tspan&gt;</span
+      >标签内。
     </p>
+    <pre class="line-numbers">
+      <code class="lang-svg">
+        &lt!-- 文本可以直接放到&lt;text&gt;标签中 --&gt;
+        &lt;svg&gt;
+          &lt;text&gt;文本片段&lt;/text&gt;
+        &lt;/svg&gt;
+        
+        &lt;!-- 也可以放到&lt;tspan&gt;标签中 --&gt;
+        &lt;svg&gt;
+          &lt;text&gt;
+            &lt;tspan&gt;文本片段1&lt;/tspan&gt;
+            &lt;tspan&gt;文本片段2&lt;/tspan&gt;
+          &lt;/text&gt;
+        &lt;/svg&gt;
+      </code>
+    </pre>
+
+    <h3 class="分区标题 分区3级标题">坐标<span class="次要">和</span>对齐</h3>
+    <p class="分区普通文本">坐标和对齐是文本最重要的属性，它们共同决定了文本出现的位置。</p>
+    <figure class="截图容器" data-desc="坐标和对齐">
+      <iframe class="内嵌坐标和对齐 内嵌页面" src="./坐标和对齐.html" title="坐标和对齐"></iframe>
+    </figure>
+    <p class="分区普通文本">
+      坐标决定了文本的<span class="行内专业名词">锚点</span>，而对齐则指定文本在水平方向和垂直方向相对于锚点的位置。
+    </p>
+
+    <h3 class="分区标题 分区3级标题">字体属性</h3>
+    <p class="分区普通文本">字体属性就是我们常用的<span class="行内专业名词 等宽">CSS</span>属性。</p>
+    <figure class="截图容器" data-desc="字体属性">
+      <iframe class="内嵌字体属性 内嵌页面" src="./字体属性.html" title="字体属性"></iframe>
+    </figure>
+    <p class="分区普通文本">
+      如果第一字体已经包含了所有字符，则第二字体不起作用。如果希望中英文字体独立设置，需要把不包含中文字符的字体设置为第一字体。
+    </p>
+
+    <h3 class="分区标题 分区3级标题">文本属性</h3>
+    <p class="分区普通文本">文本属性主要起到视觉装饰效果。</p>
     <figure class="截图容器" data-desc="文本属性">
       <iframe class="内嵌文本属性 内嵌页面" src="./文本属性.html" title="文本属性"></iframe>
     </figure>
+    <p class="分区普通文本">
+      <span class="代码">word-spacing</span
+      >必须在空白字符处方能生效。中文极少用到空白字符，因此此属性对中文没什么作用。
+    </p>
   </article>
 </div>

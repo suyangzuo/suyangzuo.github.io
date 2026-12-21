@@ -363,7 +363,7 @@
         position: fixed;
         z-index: 30;
         display: none;
-        width: 232px;
+        width: 251px;
         padding: 12px;
         background: #1e1e21;
         border: 1px solid #444;
@@ -1112,8 +1112,13 @@
           /(&lt;!--[\s\S]*?--&gt;)|(&lt;\/?[a-zA-Z][\w-]*)|(\/?&gt;)|([a-zA-Z][\w-]*)(=)("[^"]*")/g,
           (m, comment, tag, close, attr, eq, val) => {
             if (comment) return '<span class="tok-comment">' + comment + "</span>";
-            if (tag) return '<span class="tok-tag">' + tag + "</span>";
-            if (close) return '<span class="tok-tag">' + close + "</span>";
+            if (tag)
+              return tag.replace(/(&lt;|\/|[a-zA-Z][\w-]*)/g, (part) =>
+                /^[a-zA-Z]/.test(part)
+                  ? '<span class="tok-tag">' + part + "</span>"
+                  : '<span class="tok-bracket">' + part + "</span>",
+              );
+            if (close) return close.replace(/(\/|&gt;)/g, '<span class="tok-bracket">$1</span>');
             const valuePattern = attr === "d" ? /[MmCcHhVvZzSsQqTtAaLl]|,|#|"/g : /,|#|"/g;
             const highlightedValue = val.replace(valuePattern, (token) => {
               const className =
@@ -1144,7 +1149,7 @@
         const val = (key) => (unit === "px" ? String(dispVal[key]) : dispVal[key] + "%");
         const cmt = (text) => "  <!-- " + text + " -->";
         return [
-          '<svg xmlns="http://www.w3.org/2000/svg">',
+          "<svg>",
           "  <rect",
           '    x="' + val("x") + '"' + cmt("左上角水平坐标"),
           '    y="' + val("y") + '"' + cmt("左上角垂直坐标"),
