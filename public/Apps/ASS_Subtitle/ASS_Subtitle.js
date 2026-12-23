@@ -171,10 +171,183 @@ class ASSParser {
       部分[当前部分] = 当前部分内容;
     }
 
+    if (部分["[Events]"]) {
+      部分["[Events]"] = this.规范化事件行(部分["[Events]"]);
+    }
+
     this.文件数据 = 部分;
     this.原始文件数据 = this.深拷贝文件数据(部分);
     this.渲染UI();
     this.更新保存按钮状态();
+  }
+
+  // 合并同一 Dialogue 行内被 \N 拆散的同语言字幕：中文全部拼成一段，英文全部拼成一段
+  规范化事件行(行数组) {
+    const 格式行 = 行数组.find((内容) => 内容.startsWith("Format:"));
+    if (!格式行) return 行数组;
+
+    const 字段列表 = 格式行
+      .replace(/^Format:/i, "")
+      .split(",")
+      .map((字段) => 字段.trim())
+      .filter((字段) => 字段);
+
+    const 文本索引 = 字段列表.findIndex((字段) => 字段.toLowerCase() === "text");
+    if (文本索引 === -1) return 行数组;
+
+    return 行数组.map((行内容) => {
+      if (!行内容.startsWith("Dialogue:")) return 行内容;
+
+      const 事件字段 = this.解析事件行(行内容, 字段列表, 文本索引);
+      if (!事件字段) return 行内容;
+
+      const 文本值 = 事件字段[字段列表[文本索引]] || "";
+      const 规范化文本 = this.规范化字幕文本(文本值);
+      if (规范化文本 === 文本值) return 行内容;
+
+      const 新字段列表 = [];
+      for (let i = 0; i < 字段列表.length; i++) {
+        新字段列表.push(i === 文本索引 ? 规范化文本 : 事件字段[字段列表[i]] || "");
+      }
+      return `Dialogue: ${新字段列表.join(",")}`;
+    });
+  }
+
+  规范化字幕文本(文本值) {
+    const 片段列表 = 文本值.split(/\\[Nn]/);
+    if (片段列表.length <= 1) return 文本值;
+
+    const 拆分片段 = (片段) => {
+      let 剩余 = 片段;
+      const 覆盖块列表 = [];
+      while (true) {
+        const 匹配 = 剩余.match(/^\{[^}]*\}/);
+        if (!匹配) break;
+        覆盖块列表.push(匹配[0]);
+        剩余 = 剩余.substring(匹配[0].length);
+      }
+      return {
+        覆盖: 覆盖块列表.join(""),
+        标签列表: 覆盖块列表.flatMap((块) => this.拆分覆盖标签(块)),
+        文本: 剩余,
+        // 只含硬空格等空白占位符的段落（如 {\fs22}\h）视为空行，连同其样式一并删除
+        空白: /^(?:\\[hHnN]|\s)*$/.test(剩余),
+      };
+    };
+
+    const 解析片段 = 片段列表.map(拆分片段);
+    const 有效片段 = 解析片段.filter((片段) => !片段.空白);
+    const 有空行删除 = 有效片段.length !== 解析片段.length;
+    if (有效片段.length === 0) return 文本值;
+
+    const 含中文 = 有效片段.some((片段) => /[\u3400-\u9FFF\uF900-\uFAFF]/.test(片段.文本));
+    const 含纯英文段 = 有效片段.some(
+      (片段) => /[A-Za-z]/.test(片段.文本) && !/[\u3400-\u9FFF\uF900-\uFAFF]/.test(片段.文本)
+    );
+    const 是双语行 = 含中文 && 含纯英文段;
+
+    // 纯中文注释/声明等多行文本保持原样；其它非双语行（如 ♪ ♪ 音乐行）仅删除中间空行
+    if (!是双语行) {
+      return 有空行删除 ? 有效片段.map((片段) => `${片段.覆盖}${片段.文本}`).join("\\N") : 文本值;
+    }
+
+    const 识别语言 = (文本, 上一语言) => {
+      if (/[\u3400-\u9FFF\uF900-\uFAFF]/.test(文本)) return "中文";
+      if (/[A-Za-z]/.test(文本)) return "英文";
+      return 上一语言;
+    };
+
+    const 语言顺序 = [];
+    const 分组 = { 中文: [], 英文: [] };
+    const 片段语言列表 = [];
+    const 首次索引 = { 中文: -1, 英文: -1 };
+    let 上一语言 = "中文";
+
+    有效片段.forEach((片段, 索引) => {
+      const 语言 = 识别语言(片段.文本, 上一语言);
+      上一语言 = 语言;
+      片段语言列表.push(语言);
+      if (!语言顺序.includes(语言)) {
+        语言顺序.push(语言);
+        首次索引[语言] = 索引;
+      }
+      分组[语言].push(片段);
+    });
+
+    // 无空行可删且同一语言未被拆成多段时，保持原文不变
+    if (!有空行删除 && !语言顺序.some((语言) => 分组[语言].length > 1)) return 文本值;
+
+    // ASS 覆盖标签会跨 \N 延续：把被丢弃段中仍需继承的标签补到该语言首段的样式块中
+    const 累计状态 = new Map();
+    const 已保留状态 = new Map();
+    const 最终覆盖列表 = [];
+    const 应用标签 = (状态, 标签) => {
+      const 键 = this.获取覆盖标签键(标签);
+      if (键 !== null) 状态.set(键, 标签);
+    };
+
+    有效片段.forEach((片段, 索引) => {
+      const 段前累计 = new Map(累计状态);
+      const 段前已保留 = new Map(已保留状态);
+      const 自身键集合 = new Set();
+
+      片段.标签列表.forEach((标签) => {
+        应用标签(累计状态, 标签);
+        const 键 = this.获取覆盖标签键(标签);
+        if (键 !== null) 自身键集合.add(键);
+      });
+
+      if (首次索引[片段语言列表[索引]] !== 索引) {
+        最终覆盖列表[索引] = null;
+        return;
+      }
+
+      const 继承标签 = [];
+      段前累计.forEach((标签, 键) => {
+        if (自身键集合.has(键) || 段前已保留.get(键) === 标签) return;
+        继承标签.push(标签);
+      });
+      const 尾部标签 = 继承标签.join("");
+      if (片段.覆盖) {
+        最终覆盖列表[索引] = 尾部标签 ? `${片段.覆盖.slice(0, -1)}${尾部标签}}` : 片段.覆盖;
+      } else {
+        最终覆盖列表[索引] = 尾部标签 ? `{${尾部标签}}` : "";
+      }
+
+      片段.标签列表.forEach((标签) => 应用标签(已保留状态, 标签));
+      继承标签.forEach((标签) => 应用标签(已保留状态, 标签));
+    });
+
+    return 语言顺序
+      .map((语言) => {
+        const 片段组 = 分组[语言];
+        // 仅保留该语言第一段字幕的样式（含跨段继承的标签），后续段落的样式全部丢弃
+        const 样式 = 最终覆盖列表[首次索引[语言]] || "";
+        const 正文 = 片段组.reduce((结果, 当前, 索引) => {
+          if (索引 === 0) return 当前.文本;
+          if (语言 === "英文" && 结果 && 当前.文本 && !/\s$/.test(结果) && !/^\s/.test(当前.文本)) {
+            return `${结果} ${当前.文本}`;
+          }
+          return 结果 + 当前.文本;
+        }, "");
+        return `${样式}${正文}`;
+      })
+      .join("\\N");
+  }
+
+  获取覆盖标签键(标签) {
+    if (!标签) return null;
+    const 内容 = 标签.startsWith("\\") ? 标签.substring(1) : 标签;
+    if (/^alpha&H/i.test(内容)) return "全局Alpha";
+    const 字段 = this.识别标签字段(标签);
+    if (!字段) return null;
+    const 是颜色字段 =
+      字段 === "PrimaryColour" || 字段 === "SecondaryColour" || 字段 === "OutlineColour" || 字段 === "BackColour";
+    if (是颜色字段) {
+      const 是Alpha = /^([1234]?a)/i.test(内容);
+      return `${字段}-${是Alpha ? "alpha" : "color"}`;
+    }
+    return 字段;
   }
 
   解析属性行(行) {
@@ -485,6 +658,27 @@ class ASSParser {
     }, 0);
   }
 
+  // 主字幕含中文、副字幕含纯英文片段的行才视为中英双语字幕行
+  是否双语字幕行(片段列表) {
+    if (!片段列表 || 片段列表.length < 2) return false;
+
+    const 去除前导覆盖 = (片段) => {
+      let 剩余 = 片段 || "";
+      while (true) {
+        const 匹配 = 剩余.match(/^\{[^}]*\}/);
+        if (!匹配) break;
+        剩余 = 剩余.substring(匹配[0].length);
+      }
+      return 剩余;
+    };
+
+    if (!/[\u3400-\u9FFF\uF900-\uFAFF]/.test(去除前导覆盖(片段列表[0]))) return false;
+    return 片段列表.slice(1).some((片段) => {
+      const 正文 = 去除前导覆盖(片段);
+      return /[A-Za-z]/.test(正文) && !/[\u3400-\u9FFF\uF900-\uFAFF]/.test(正文);
+    });
+  }
+
   渲染副字幕(容器) {
     const 部分区 = document.createElement("div");
     部分区.className = "部分区 部分区-副字幕";
@@ -539,7 +733,8 @@ class ASSParser {
 
       const 文本值 = 事件字段[字段列表[文本索引]] || "";
       const 行拆分 = 文本值.split(/\\[Nn]/);
-      if (行拆分.length < 2) continue;
+      // 仅统计中英双语字幕行，排除纯中文的注释/声明与无英文的音乐行
+      if (!this.是否双语字幕行(行拆分)) continue;
 
       const 副文本原始 = 行拆分.slice(1).join("\\N").trim();
       const 副文本净化 = 副文本原始.replace(/^\{[^}]*\}/, "").trim();
@@ -629,7 +824,15 @@ class ASSParser {
       计数.innerHTML = `有 <span class="副字幕计数数字">${自定义列表.length}</span> 行副字幕使用自定义样式，以下表格内样式会应用到这些行。`;
       部分区.appendChild(计数);
 
-      const 基线样式 = 自定义列表[0]?.样式 ? { ...自定义列表[0].样式 } : { ...默认样式 };
+      // 基线取出现最多样式中覆盖字段最全的一行，避免被个别特殊行带偏默认值
+      const 样式计数 = new Map();
+      自定义列表.forEach((项) => 样式计数.set(项.样式名, (样式计数.get(项.样式名) || 0) + 1));
+      const 主样式名 = Array.from(样式计数.entries()).sort((a, b) => b[1] - a[1])[0]?.[0];
+      const 基线行 =
+        自定义列表
+          .filter((项) => 项.样式名 === 主样式名)
+          .sort((a, b) => (b.覆盖字段集合?.size || 0) - (a.覆盖字段集合?.size || 0))[0] || 自定义列表[0];
+      const 基线样式 = 基线行?.样式 ? { ...基线行.样式 } : { ...默认样式 };
       this.副字幕统一样式基线 = { ...基线样式 };
       this.副字幕统一样式 = { ...基线样式 };
       this.副字幕已编辑字段 = new Set();
@@ -2133,7 +2336,7 @@ class ASSParser {
         return;
       }
 
-      if (标签.startsWith("fs") && !标签.startsWith("fsc")) {
+      if (标签.startsWith("fs") && !标签.startsWith("fsc") && !标签.startsWith("fsp")) {
         const 字号 = 标签.substring(2).trim();
         if (字号) {
           样式.Fontsize = 字号;
@@ -2765,6 +2968,7 @@ class ASSParser {
     if (t.startsWith("fn")) return "Fontname";
     if (t.startsWith("fscx")) return "ScaleX";
     if (t.startsWith("fscy")) return "ScaleY";
+    if (t.startsWith("fsp")) return "Spacing";
     if (t.startsWith("fs")) return "Fontsize";
     if (/^(?:1c|c)/.test(t)) return "PrimaryColour";
     if (/^2c/.test(t)) return "SecondaryColour";
@@ -2839,7 +3043,7 @@ class ASSParser {
 
       const 文本值 = 事件字段[字段列表[文本索引]] || "";
       const 拆分 = 文本值.split(/\\[Nn]/);
-      if (拆分.length < 2) {
+      if (!this.是否双语字幕行(拆分)) {
         新事件行.push(行内容);
         continue;
       }

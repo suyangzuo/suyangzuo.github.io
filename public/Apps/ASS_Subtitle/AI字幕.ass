@@ -1,0 +1,921 @@
+[Script Info]
+Title: CIA S02E09 - 简中/英双语
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 2
+ScaledBorderAndShadow: no
+YCbCr Matrix: TV.709
+Timer: 100.0000
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: 双语,MiSans,72,&H00FFFFFF,&H000000FF,&H00141414,&H96000000,0,0,0,0,100,100,0.4,0,1,2,2,2,96,96,16,1
+Style: 注释,MiSans,39,&H0079D4FF,&H000000FF,&H00101828,&HA0000000,0,0,0,0,100,100,0.5,0,3,8,0,8,100,100,52,1
+Style: 声明,MiSans,27,&H00E8E8E8,&H00C8C8C8,&H0078D6FF,&H00000000,0,0,0,0,100,100,0.3,0,1,0,0,8,60,60,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:04.60,0:00:14.60,声明,,0,0,0,,{\fad(400,500)\an7\pos(474,22)\p1\c&H0078D6FF&\1a&HC0&\blur14}m 0 0 l 972 0 l 972 258 l 0 258
+Dialogue: 0,0:00:04.60,0:00:14.60,声明,,0,0,0,,{\fad(400,500)\an7\pos(480,28)\p1\c&H000000&\1a&H66&\bord1.8\3c&H0078D6FF&\3a&H60&}m 0 0 l 960 0 l 960 246 l 0 246
+Dialogue: 1,0:00:04.60,0:00:14.60,声明,,0,0,0,,{\fad(400,500)\an7\pos(800,79)\p1\c&H0078D6FF&\1a&H38&}m 0 0 l 320 0 l 320 3 l 0 3
+Dialogue: 2,0:00:04.60,0:00:14.60,声明,,0,0,0,,{\fad(400,500)\an8\move(960,50,960,42,0,600)\fs30\b1\c&H0078D6FF&}该作品由 SubCN 个人字幕组发布
+Dialogue: 2,0:00:04.60,0:00:14.60,声明,,0,0,0,,{\fad(400,500)\an8\move(960,100,960,92,0,600)\fs27\fsp0.2}{\c&H00E8E8E8&}自研外剧翻译 AI 大模型，近 20 年人工精翻字幕训练\N{\c&H00E8E8E8&}持续优化打磨、逐步成熟，即将开源免费发布\N{\c&H00E8E8E8&}GPU 仅需 12-16G 显存即可稳定运行，支持多模态视频抽帧\N{\c&H00E8E8E8&}按人物表情与背景场景化翻译，可记忆整部剧集内容\N{\c&H00E8E8E8&}顶端注释辅助理解剧情——普通机翻与文本 AI 做不到\N{\c&H0078D6FF&}感谢大家支持关注 SubHD 中的 AIWorld 账号
+Dialogue: 1,0:00:15.90,0:00:19.20,注释,,0,0,0,,{\fad(180,180)\c&H00FFD47F&}注{\c&H0079D4FF&}｜{\c&H00B0E6FF&}比尔·古德曼：FBI 特别探员，被派进 CIA-FBI 联合特遣队，\N与 CIA 探员科林·格拉斯搭档。
+Dialogue: 1,0:03:22.50,0:03:28.50,注释,,0,0,0,,{\fad(180,180)\c&H00FFD47F&}注{\c&H0079D4FF&}｜{\c&H00B0E6FF&}比尔的父亲：第一季结尾住院、第二季开篇去世，\N追查发现他生前其实在替 CIA 做事。
+Dialogue: 1,0:03:44.50,0:03:50.50,注释,,0,0,0,,{\fad(180,180)\c&H00FFD47F&}注{\c&H0079D4FF&}｜{\c&H00B0E6FF&}文森特：本季登场的职业杀手，\N第二季第 6 集在纽约上东区制造过爆炸案。
+Dialogue: 1,0:04:17.50,0:04:26.50,注释,,0,0,0,,{\fad(180,180)\c&H00FFD47F&}注{\c&H0079D4FF&}｜{\c&H00B0E6FF&}NROC：国家重新安置行动中心，\NCIA 安置叛逃线人的机构，相当于线人保护计划。
+Dialogue: 1,0:05:33.00,0:05:41.50,注释,,0,0,0,,{\fad(180,180)\c&H00FFD47F&}注{\c&H0079D4FF&}｜{\c&H00B0E6FF&}政变梗：中情局在拉美策动政变的历史，\N让“军方起义”这种官方说法显得可疑。
+Dialogue: 1,0:06:16.00,0:06:21.00,注释,,0,0,0,,{\fad(180,180)\c&H00FFD47F&}注{\c&H0079D4FF&}｜{\c&H00B0E6FF&}朱巴尔·瓦伦丁：《FBI》剧集里的 FBI 纽约分局助理主管，\N本集跨剧客串协助办案。
+Dialogue: 1,0:09:59.50,0:10:05.50,注释,,0,0,0,,{\fad(180,180)\c&H00FFD47F&}注{\c&H0079D4FF&}｜{\c&H00B0E6FF&}撤离（exfil）：把线人从危险地区秘密接应出来。
+Dialogue: 1,0:11:00.00,0:11:06.50,注释,,0,0,0,,{\fad(180,180)\c&H00FFD47F&}注{\c&H0079D4FF&}｜{\c&H00B0E6FF&}@MarxLaUnion：网名把“马克思”和“联合”拼在一起，\N伪装成左翼革命者来钓鱼策反。
+Dialogue: 1,0:12:22.00,0:12:28.50,注释,,0,0,0,,{\fad(180,180)\c&H00FFD47F&}注{\c&H0079D4FF&}｜{\c&H00B0E6FF&}妮可与杰克：妮基和比尔对外使用的假身份；\N妮基是 CIA 纽约站副站长。
+Dialogue: 1,0:15:49.50,0:16:06.50,注释,,0,0,0,,{\fad(180,180)\c&H00FFD47F&}注{\c&H0079D4FF&}｜{\c&H00B0E6FF&}Mazel tov：犹太语“恭喜”。妮基结过五次婚，\N“怨夫团”是拿五个前夫组男团的玩笑。
+Dialogue: 1,0:17:59.50,0:18:06.00,注释,,0,0,0,,{\fad(180,180)\c&H00FFD47F&}注{\c&H0079D4FF&}｜{\c&H00B0E6FF&}“球就只是球”：化用弗洛伊德的名言\N“有时候雪茄就只是雪茄”。
+Dialogue: 1,0:20:09.00,0:20:13.00,注释,,0,0,0,,{\fad(180,180)\c&H00FFD47F&}注{\c&H0079D4FF&}｜{\c&H00B0E6FF&}韦格曼斯（Wegmans）：纽约州北部的连锁超市。
+Dialogue: 1,0:23:27.50,0:23:32.00,注释,,0,0,0,,{\fad(180,180)\c&H00FFD47F&}注{\c&H0079D4FF&}｜{\c&H00B0E6FF&}科林的过去：第一季他提到母亲早逝，\N父亲在他懂事前就把他带离家乡。
+Dialogue: 1,0:27:24.20,0:27:31.20,注释,,0,0,0,,{\fad(180,180)\c&H00FFD47F&}注{\c&H0079D4FF&}｜{\c&H00B0E6FF&}五位数赏金：1 万至 9.9 万美元。
+Dialogue: 1,0:29:02.50,0:29:08.00,注释,,0,0,0,,{\fad(180,180)\c&H00FFD47F&}注{\c&H0079D4FF&}｜{\c&H00B0E6FF&}桑给巴尔：东非岛国，台词借它指“远走海外、\N我们鞭长莫及”，劝妮基别亲自护送线人。
+Dialogue: 1,0:30:23.50,0:30:40.00,注释,,0,0,0,,{\fad(180,180)\c&H00FFD47F&}注{\c&H0079D4FF&}｜{\c&H00B0E6FF&}查尔斯：妮基的前夫之一，现任驻葡萄牙大使；\N12 年前那次撤离行动让两人离了婚。
+Dialogue: 1,0:32:33.90,0:32:41.00,注释,,0,0,0,,{\fad(180,180)\c&H00FFD47F&}注{\c&H0079D4FF&}｜{\c&H00B0E6FF&}宾州都柏林：宾夕法尼亚州的小镇；\N口供说住卡茨基尔山区，与证件对不上。
+Dialogue: 1,0:39:39.90,0:39:47.00,注释,,0,0,0,,{\fad(180,180)\c&H00FFD47F&}注{\c&H0079D4FF&}｜{\c&H00B0E6FF&}OPSEC：行动安全，情报行动里防止\N信息外泄的一整套规程。
+Dialogue: 1,0:42:16.90,0:42:23.00,注释,,0,0,0,,{\fad(180,180)\c&H00FFD47F&}注{\c&H0079D4FF&}｜{\c&H00B0E6FF&}联邦广场 26 号：FBI 纽约分局所在地。
+Dialogue: 0,0:00:02.48,0:00:05.57,双语,,0,0,0,,{\fad(110,110)}- 关于文森特的一切，都只能通过我。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Anything about Vincente is run through me and only me.
+Dialogue: 0,0:00:05.74,0:00:06.92,双语,,0,0,0,,{\fad(110,110)}听懂了吗？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1}Do you understand me?{\i0}
+Dialogue: 0,0:00:07.27,0:00:09.01,双语,,0,0,0,,{\fad(110,110)}- 我们还不能把他交出去。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1}- We're not{\i0} turning him in yet.{\i0}
+Dialogue: 0,0:00:09.18,0:00:11.10,双语,,0,0,0,,{\fad(110,110)}是你杀了我爸吗？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Did you kill my dad?
+Dialogue: 0,0:00:11.27,0:00:12.97,双语,,0,0,0,,{\fad(110,110)}- 文森特在哪儿？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Where's Vincente?
+Dialogue: 0,0:00:13.14,0:00:14.10,双语,,0,0,0,,{\fad(110,110)}- 他占了上风。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- He got the upper hand.
+Dialogue: 0,0:00:14.28,0:00:15.67,双语,,0,0,0,,{\fad(110,110)}- 你当时为什么不开枪？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Why didn't you shoot him?
+Dialogue: 0,0:00:15.84,0:00:17.06,双语,,0,0,0,,{\fad(110,110)}你觉得古德曼特别探员\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1}Do you think{\i0} Special Agent Goodman{\i0}
+Dialogue: 0,0:00:17.23,0:00:18.76,双语,,0,0,0,,{\fad(110,110)}适合这个位置吗？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}is suited for his role here?
+Dialogue: 0,0:00:19.24,0:00:21.63,双语,,0,0,0,,{\fad(110,110)}- 比尔·古德曼是我在这个站里最信任的人。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Bill Goodman is the person I trust the most in this station.
+Dialogue: 0,0:00:21.80,0:00:22.94,双语,,0,0,0,,{\fad(110,110)}听着，你要是想破坏规矩，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Look, if you're gonna break the rules,
+Dialogue: 0,0:00:23.11,0:00:24.76,双语,,0,0,0,,{\fad(110,110)}就得做得滴水不漏。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}you need to do it properly.
+Dialogue: 0,0:00:24.94,0:00:27.46,双语,,0,0,0,,{\fad(110,110)}- 我想请你帮忙查一个人\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- I was hoping that you might be able to look into
+Dialogue: 0,0:00:27.64,0:00:29.12,双语,,0,0,0,,{\fad(110,110)}一个我关注的目标。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}a target of interest for me.
+Dialogue: 0,0:00:29.29,0:00:30.55,双语,,0,0,0,,{\fad(110,110)}- 目标是谁？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Who's the target?
+Dialogue: 0,0:00:31.03,0:00:34.30,双语,,0,0,0,,{\fad(110,110)}- 现在还不方便透露。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1}- I'm not ready{\i0} to disclose that just now.{\i0}
+Dialogue: 0,0:00:34.99,0:00:38.04,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【直升机旋翼声】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[helicopter rotors whirring]{\1a&H00&}
+Dialogue: 0,0:00:42.69,0:00:46.00,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【欢快的摇滚乐】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1\1a&H78&}[upbeat rock music]{\1a&H00&}{\i0}
+Dialogue: 0,0:00:46.18,0:00:49.61,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【众人说西班牙语】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[all speaking Spanish]{\1a&H00&}
+Dialogue: 0,0:00:57.97,0:01:00.76,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【用西班牙语唱歌】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1}- {\1a&H78&}[singing in Spanish]{\1a&H00&}{\i0}
+Dialogue: 0,0:01:00.93,0:01:05.15,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:01:27.44,0:01:29.70,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【紧张的交谈声】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[nervous chatter]{\1a&H00&}
+Dialogue: 0,0:01:29.87,0:01:31.26,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【直升机逼近】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[helicopter rotors approaching]{\1a&H00&}
+Dialogue: 0,0:01:31.44,0:01:34.31,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【喊叫声】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[shouting]{\1a&H00&}
+Dialogue: 0,0:01:40.93,0:01:41.93,双语,,0,0,0,,{\fad(110,110)}- 一楼安全。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- First floor secure.
+Dialogue: 0,0:01:42.14,0:01:43.84,双语,,0,0,0,,{\fad(110,110)}目标往二楼去了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Target headed to the second floor.
+Dialogue: 0,0:01:46.67,0:01:48.80,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【枪声】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[gunshots]{\1a&H00&}
+Dialogue: 0,0:01:48.98,0:01:55.16,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:02:06.21,0:02:08.61,双语,,0,0,0,,{\fad(110,110)}- 把他弄进去，我们快走。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Get his ass inside. Let's get out of here.
+Dialogue: 0,0:02:08.78,0:02:10.74,双语,,0,0,0,,{\fad(110,110)}- 人已到手，正往河边去。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Cat's in the bag. Headed to the river.
+Dialogue: 0,0:02:10.91,0:02:12.65,双语,,0,0,0,,{\fad(110,110)}- 走，走！快！\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1}- Vámonos. Vámonos.{\i0}Come!
+Dialogue: 0,0:02:14.96,0:02:16.44,双语,,0,0,0,,{\fad(110,110)}快点，抓紧。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Come on. Hurry up.
+Dialogue: 0,0:02:19.14,0:02:20.14,双语,,0,0,0,,{\fad(110,110)}- 豪尔赫！\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Jorge!
+Dialogue: 0,0:02:29.93,0:02:32.24,双语,,0,0,0,,{\fad(110,110)}- {\1a&H78&}【呜咽声】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- {\1a&H78&}[whimpers]{\1a&H00&}
+Dialogue: 0,0:02:32.41,0:02:34.81,双语,,0,0,0,,{\fad(110,110)}- 不，不，求你了，不不不不。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- No, no, por favor, no, no, no, no.
+Dialogue: 0,0:02:34.98,0:02:35.94,双语,,0,0,0,,{\fad(110,110)}妮基。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Nikki.
+Dialogue: 0,0:02:36.11,0:02:37.33,双语,,0,0,0,,{\fad(110,110)}- 豪尔赫。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Jorge.
+Dialogue: 0,0:02:37.50,0:02:38.51,双语,,0,0,0,,{\fad(110,110)}我们得马上走。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}We gotta go right now.
+Dialogue: 0,0:02:38.68,0:02:41.16,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【紧张的音乐】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1\1a&H78&}[tense music]{\1a&H00&}{\i0}
+Dialogue: 0,0:02:41.34,0:02:43.77,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【听不清的交谈声】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[indistinct chatter]{\1a&H00&}
+Dialogue: 0,0:02:43.95,0:02:46.12,双语,,0,0,0,,{\fad(110,110)}- 趴下！眼睛看前面！谁也不许动！\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Stay down. Eyes forward! Nobody move!
+Dialogue: 0,0:02:46.30,0:02:47.86,双语,,0,0,0,,{\fad(110,110)}- 这是要动真格的？现在？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- So this is happening, huh? Right now?
+Dialogue: 0,0:02:48.04,0:02:49.69,双语,,0,0,0,,{\fad(110,110)}- 你信守了承诺，尽到了本分。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- You kept your promise. You did your part.
+Dialogue: 0,0:02:49.86,0:02:50.82,双语,,0,0,0,,{\fad(110,110)}接下来就看我们的了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Now it's up to us.
+Dialogue: 0,0:02:51.00,0:02:52.22,双语,,0,0,0,,{\fad(110,110)}- 好。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Okay.
+Dialogue: 0,0:02:52.48,0:02:53.74,双语,,0,0,0,,{\fad(110,110)}- 我们会把你们都送到美国。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- We're getting you all to the USA.
+Dialogue: 0,0:02:53.91,0:02:55.61,双语,,0,0,0,,{\fad(110,110)}上车。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Get in.
+Dialogue: 0,0:02:55.78,0:02:57.52,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【两人说西班牙语】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[both speaking Spanish]{\1a&H00&}
+Dialogue: 0,0:02:57.70,0:02:59.92,双语,,0,0,0,,{\fad(110,110)}- 迭戈！\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Diego!
+Dialogue: 0,0:03:01.88,0:03:03.31,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【抽泣声】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[sobbing]{\1a&H00&}
+Dialogue: 0,0:03:03.49,0:03:04.36,双语,,0,0,0,,{\fad(110,110)}- 走，走，快走！\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Go, go, go, go, go.
+Dialogue: 0,0:03:04.53,0:03:06.19,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【轮胎尖叫声】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[tires squealing]{\1a&H00&}
+Dialogue: 0,0:03:09.84,0:03:12.63,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【戏剧性的音乐】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1\1a&H78&}[dramatic music]{\1a&H00&}{\i0}
+Dialogue: 0,0:03:12.80,0:03:19.16,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:03:20.76,0:03:22.03,双语,,0,0,0,,{\fad(110,110)}- 查到什么了？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- What do you have?
+Dialogue: 0,0:03:22.20,0:03:23.81,双语,,0,0,0,,{\fad(110,110)}- 我去了你爸的临终关怀医院。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- I went to your dad's hospice.
+Dialogue: 0,0:03:23.99,0:03:26.42,双语,,0,0,0,,{\fad(110,110)}设法看到了医生的病历\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Managed to get a look at the doctor's charts
+Dialogue: 0,0:03:26.60,0:03:28.42,双语,,0,0,0,,{\fad(110,110)}就是他那晚去世时的记录。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}from the night that he died.
+Dialogue: 0,0:03:28.60,0:03:30.69,双语,,0,0,0,,{\fad(110,110)}- 然后呢？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- And?
+Dialogue: 0,0:03:30.86,0:03:33.86,双语,,0,0,0,,{\fad(110,110)}- 生命体征平稳，但已经非常虚弱。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- His vitals were stable, but they were very weak.
+Dialogue: 0,0:03:34.04,0:03:35.39,双语,,0,0,0,,{\fad(110,110)}- 好吧。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- All right.
+Dialogue: 0,0:03:35.56,0:03:37.09,双语,,0,0,0,,{\fad(110,110)}- 你妈大约七点离开时，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- When your mum left around 7:00,
+Dialogue: 0,0:03:37.26,0:03:38.91,双语,,0,0,0,,{\fad(110,110)}他是在午夜刚过走的。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}he passed away just after midnight.
+Dialogue: 0,0:03:39.09,0:03:40.87,双语,,0,0,0,,{\fad(110,110)}这中间没有任何访客。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}There were no visitors in between.
+Dialogue: 0,0:03:42.74,0:03:44.09,双语,,0,0,0,,{\fad(110,110)}- 五个小时。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Five hours.
+Dialogue: 0,0:03:44.27,0:03:45.57,双语,,0,0,0,,{\fad(110,110)}足够文森特下手了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Plenty of time for Vincente.
+Dialogue: 0,0:03:45.75,0:03:49.36,双语,,0,0,0,,{\fad(110,110)}- 老兄，他本来就在弥留之际。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Mate, he was dying.
+Dialogue: 0,0:03:49.53,0:03:50.84,双语,,0,0,0,,{\fad(110,110)}- 也可能是被谋杀的。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Or he was murdered.
+Dialogue: 0,0:03:51.01,0:03:52.88,双语,,0,0,0,,{\fad(110,110)}- 听着，我们都想甩掉过去。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Look, we all try to outrun our past.
+Dialogue: 0,0:03:53.06,0:03:54.23,双语,,0,0,0,,{\fad(110,110)}只是有些人甩不掉。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Some of us can't.
+Dialogue: 0,0:03:56.02,0:04:00.59,双语,,0,0,0,,{\fad(110,110)}不管怎样，他现在是你的麻烦了，对吧？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Either way, he's your problem now, isn't he?
+Dialogue: 0,0:04:00.76,0:04:02.98,双语,,0,0,0,,{\fad(110,110)}你那位朋友还藏在安全屋里。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Your friend stashed away in the safe house.
+Dialogue: 0,0:04:03.16,0:04:04.20,双语,,0,0,0,,{\fad(110,110)}- 是。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Yeah.
+Dialogue: 0,0:04:04.37,0:04:05.46,双语,,0,0,0,,{\fad(110,110)}我心里有数。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}I have it under control.
+Dialogue: 0,0:04:05.64,0:04:06.98,双语,,0,0,0,,{\fad(110,110)}- 真的有数吗，比尔？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Do you, Bill?
+Dialogue: 0,0:04:07.16,0:04:08.46,双语,,0,0,0,,{\fad(110,110)}嗯？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Hmm?
+Dialogue: 0,0:04:08.64,0:04:09.99,双语,,0,0,0,,{\fad(110,110)}你得尽快想清楚\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}You'll need to figure it out soon
+Dialogue: 0,0:04:10.25,0:04:13.04,双语,,0,0,0,,{\fad(110,110)}因为奥利维亚已经开始追问了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}because Olivia is starting to ask questions.
+Dialogue: 0,0:04:17.65,0:04:20.17,双语,,0,0,0,,{\fad(110,110)}- 达里尔，我最欣赏的 NROC 干员最近如何？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Darryl. How's my favorite NROC officer?
+Dialogue: 0,0:04:20.35,0:04:22.96,双语,,0,0,0,,{\fad(110,110)}- 不太好，所以找你。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Been better. Why I called you.
+Dialogue: 0,0:04:23.13,0:04:24.18,双语,,0,0,0,,{\fad(110,110)}是为了那个玻利维亚人。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}It's about the Bolivian.
+Dialogue: 0,0:04:24.35,0:04:26.44,双语,,0,0,0,,{\fad(110,110)}豪尔赫·梅迪纳。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1}Jorge Medina.{\i0}
+Dialogue: 0,0:04:26.61,0:04:28.92,双语,,0,0,0,,{\fad(110,110)}- 嗯……\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Yeah, um...
+Dialogue: 0,0:04:29.09,0:04:30.66,双语,,0,0,0,,{\fad(110,110)}帮我把门关上。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}close my door.
+Dialogue: 0,0:04:39.28,0:04:40.80,双语,,0,0,0,,{\fad(110,110)}呃，对，豪尔赫·梅迪纳。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Uh, yeah, Jorge Medina.
+Dialogue: 0,0:04:41.19,0:04:43.98,双语,,0,0,0,,{\fad(110,110)}我们把他接过来之后，他一直很安分。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Um, he has been a very good boy since we brought him over.
+Dialogue: 0,0:04:44.15,0:04:47.20,双语,,0,0,0,,{\fad(110,110)}- 是很安分，可他今早没按时报到。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- He has, but he missed his check-in this morning.
+Dialogue: 0,0:04:47.37,0:04:49.90,双语,,0,0,0,,{\fad(110,110)}- 好吧，肯定有个合理的解释。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Okay, well, I'm sure there's a very good explanation.
+Dialogue: 0,0:04:50.07,0:04:52.90,双语,,0,0,0,,{\fad(110,110)}- 听着，他以前是你的线人，我只是负责安置。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Look, he was your asset. I just relocated him.
+Dialogue: 0,0:04:53.08,0:04:54.60,双语,,0,0,0,,{\fad(110,110)}他以前从没漏过报到，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}He's never missed one before,
+Dialogue: 0,0:04:54.86,0:04:56.73,双语,,0,0,0,,{\fad(110,110)}现在他的联络员也联系不上他。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}and now his liaison officers can't get ahold of him.
+Dialogue: 0,0:04:56.90,0:04:58.69,双语,,0,0,0,,{\fad(110,110)}- 是啊，可都过去十二年了\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Yeah, well, it's been 12 years
+Dialogue: 0,0:04:58.86,0:05:01.00,双语,,0,0,0,,{\fad(110,110)}自从我们把他撤出来。- 我知道。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}since we exfil'ed him. - I know.{\i0}
+Dialogue: 0,0:05:01.17,0:05:02.56,双语,,0,0,0,,{\fad(110,110)}弗洛雷斯政权发誓要报复\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}The Flores regime vowed their revenge
+Dialogue: 0,0:05:02.74,0:05:04.30,双语,,0,0,0,,{\fad(110,110)}把他们赶下台的中情局\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}on the CIA who kicked them out of power
+Dialogue: 0,0:05:04.48,0:05:06.22,双语,,0,0,0,,{\fad(110,110)}以及所有跟我们合作的人。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1}and anyone who conspired{\i0} with us.{\i0}
+Dialogue: 0,0:05:06.39,0:05:07.96,双语,,0,0,0,,{\fad(110,110)}他们知道豪尔赫参与其中。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}They know Jorge was involved.
+Dialogue: 0,0:05:08.22,0:05:10.35,双语,,0,0,0,,{\fad(110,110)}- 除非 NROC 有内鬼，否则他们找不到他。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- And they will never find him unless NROC has a leak.
+Dialogue: 0,0:05:10.53,0:05:12.44,双语,,0,0,0,,{\fad(110,110)}- NROC 从没有线人被找到过，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- NROC has never had an asset found
+Dialogue: 0,0:05:12.62,0:05:14.84,双语,,0,0,0,,{\fad(110,110)}除非那个线人违反了我们的规定。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}unless that asset violated our rule.
+Dialogue: 0,0:05:15.01,0:05:16.49,双语,,0,0,0,,{\fad(110,110)}- 听着，不过是一次没报到。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Look, it's just one check-in.
+Dialogue: 0,0:05:16.66,0:05:19.19,双语,,0,0,0,,{\fad(110,110)}你不如……\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Why don't you, um...
+Dialogue: 0,0:05:19.36,0:05:21.36,双语,,0,0,0,,{\fad(110,110)}不如让我先把事情查清楚，嗯？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}why don't you let me get my arms around this, huh?
+Dialogue: 0,0:05:21.54,0:05:23.19,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【悬疑的音乐】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1\1a&H78&}[suspenseful music]{\1a&H00&}{\i0}
+Dialogue: 0,0:05:23.37,0:05:26.59,双语,,0,0,0,,{\fad(110,110)}豪尔赫对我很重要。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Jorge means something to me.
+Dialogue: 0,0:05:26.76,0:05:29.37,双语,,0,0,0,,{\fad(110,110)}这是豪尔赫·梅迪纳，我在玻利维亚的线人。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}This is Jorge Medina. He was my asset in Bolivia.
+Dialogue: 0,0:05:29.55,0:05:32.07,双语,,0,0,0,,{\fad(110,110)}他原本在佩德罗·弗洛雷斯总统府\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}He worked for the house staff in President Pedro Flores's
+Dialogue: 0,0:05:32.24,0:05:33.77,双语,,0,0,0,,{\fad(110,110)}当差，那是政变之前。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}palace before the coup.
+Dialogue: 0,0:05:33.94,0:05:35.86,双语,,0,0,0,,{\fad(110,110)}- 政变？你是说中情局接管吧？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Coup? You mean CIA takeover?
+Dialogue: 0,0:05:36.03,0:05:37.42,双语,,0,0,0,,{\fad(110,110)}- 比尔，别耍小聪明。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Bill, don't be cute.
+Dialogue: 0,0:05:37.60,0:05:39.21,双语,,0,0,0,,{\fad(110,110)}- 我只是说，用词是有讲究的。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Just saying words have meaning.
+Dialogue: 0,0:05:39.38,0:05:41.64,双语,,0,0,0,,{\fad(110,110)}- 官方说法是玻利维亚军方起义。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Officially, it was a Bolivian military uprising.
+Dialogue: 0,0:05:41.82,0:05:44.26,双语,,0,0,0,,{\fad(110,110)}非官方说法是，豪尔赫给我们提供情报\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Unofficially, Jorge fed us intel
+Dialogue: 0,0:05:44.43,0:05:46.39,双语,,0,0,0,,{\fad(110,110)}在总统府里干了两年。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}from the palace for two years.
+Dialogue: 0,0:05:46.56,0:05:49.57,双语,,0,0,0,,{\fad(110,110)}我把豪尔赫救出来，交给了 NROC 的联络人。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}I got Jorge out, passed him to our NROC contact.
+Dialogue: 0,0:05:49.74,0:05:52.53,双语,,0,0,0,,{\fad(110,110)}- NROC 就相当于中情局的证人保护计划。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- NROC is CIA equivalent of witness protection.
+Dialogue: 0,0:05:52.70,0:05:54.35,双语,,0,0,0,,{\fad(110,110)}- 嗯，我靠上下文猜的。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Yeah, I got it off context clues.
+Dialogue: 0,0:05:54.53,0:05:55.70,双语,,0,0,0,,{\fad(110,110)}- 弗洛雷斯从那以后一直流亡沙特。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Flores has been in exile in Saudi Arabia ever since.
+Dialogue: 0,0:05:55.88,0:05:57.70,双语,,0,0,0,,{\fad(110,110)}据说弗洛雷斯和他的死忠\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Word is, Flores and his loyalists
+Dialogue: 0,0:05:57.88,0:05:59.58,双语,,0,0,0,,{\fad(110,110)}正在策划他们自己的政变。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}are planning a coup of their own.
+Dialogue: 0,0:05:59.79,0:06:02.06,双语,,0,0,0,,{\fad(110,110)}豪尔赫一家很可能已经被盯上了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Jorge and his family likely have a target on their backs.
+Dialogue: 0,0:06:02.23,0:06:04.67,双语,,0,0,0,,{\fad(110,110)}我们把他们安置在纽约州北部，可十二年来\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}We resettled them upstate, but in 12 years,
+Dialogue: 0,0:06:04.84,0:06:08.50,双语,,0,0,0,,{\fad(110,110)}他从没漏过一次报到，直到今天。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}he hasn't missed a check-in with his handler until today.
+Dialogue: 0,0:06:08.67,0:06:09.85,双语,,0,0,0,,{\fad(110,110)}- 你们俩关系很好？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- You two were close?
+Dialogue: 0,0:06:10.02,0:06:11.37,双语,,0,0,0,,{\fad(110,110)}- {\1a&H78&}【轻笑】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- {\1a&H78&}[chuckles]{\1a&H00&}
+Dialogue: 0,0:06:11.54,0:06:13.07,双语,,0,0,0,,{\fad(110,110)}线人就是线人。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}An asset is an asset.
+Dialogue: 0,0:06:13.28,0:06:15.85,双语,,0,0,0,,{\fad(110,110)}- FBI 有弗洛雷斯的档案，还有那些玻利维亚人，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Well, FBI has files on Flores and Bolivians here
+Dialogue: 0,0:06:16.03,0:06:17.90,双语,,0,0,0,,{\fad(110,110)}想让他重新掌权的。我可以找朱巴尔。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}who want him back in power. I could call Jubal.
+Dialogue: 0,0:06:18.07,0:06:19.34,双语,,0,0,0,,{\fad(110,110)}- 我来打给他。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- I'll call him.
+Dialogue: 0,0:06:19.51,0:06:21.08,双语,,0,0,0,,{\fad(110,110)}这事我来处理。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}I'll handle it.
+Dialogue: 0,0:06:21.25,0:06:25.47,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:06:25.65,0:06:28.04,双语,,0,0,0,,{\fad(110,110)}- 所以……妮基，你怎么突然这么爱呼吸新鲜空气？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- So, uh, what's with all the-- the fresh air, Nikki?
+Dialogue: 0,0:06:28.21,0:06:30.22,双语,,0,0,0,,{\fad(110,110)}新鲜得都有点可疑了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}It's almost suspiciously fresh.
+Dialogue: 0,0:06:30.39,0:06:31.65,双语,,0,0,0,,{\fad(110,110)}怎么回事？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}What's going on?
+Dialogue: 0,0:06:31.83,0:06:33.87,双语,,0,0,0,,{\fad(110,110)}- 呃……\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Uh...
+Dialogue: 0,0:06:34.04,0:06:36.31,双语,,0,0,0,,{\fad(110,110)}关于亲弗洛雷斯势力，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}what can you tell me about the pro-Flores movement
+Dialogue: 0,0:06:36.48,0:06:37.83,双语,,0,0,0,,{\fad(110,110)}美国境内的情况，你知道多少？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}here in the U.S.?
+Dialogue: 0,0:06:38.01,0:06:40.40,双语,,0,0,0,,{\fad(110,110)}- 呃，全国各地都有零星据点。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Uh, pockets all over the country.
+Dialogue: 0,0:06:40.57,0:06:42.14,双语,,0,0,0,,{\fad(110,110)}他们往玻利维亚运送武器。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}They send arms back to Bolivia.
+Dialogue: 0,0:06:42.31,0:06:44.36,双语,,0,0,0,,{\fad(110,110)}而且弗洛雷斯流亡的周年纪念日快到了，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}And with the anniversary of Flores's exile coming up,
+Dialogue: 0,0:06:44.53,0:06:48.54,双语,,0,0,0,,{\fad(110,110)}据说他们正在准备一大批军火，要发动一场——\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}word is they're planning a massive shipment to stage a--
+Dialogue: 0,0:06:48.71,0:06:50.10,双语,,0,0,0,,{\fad(110,110)}内战。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}a civil war.
+Dialogue: 0,0:06:50.37,0:06:52.59,双语,,0,0,0,,{\fad(110,110)}可为什么我觉得只有我一个人\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}But why does it feel like I'm the only one
+Dialogue: 0,0:06:52.76,0:06:53.80,双语,,0,0,0,,{\fad(110,110)}在说话？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}doing the talking here?
+Dialogue: 0,0:06:53.98,0:06:55.85,双语,,0,0,0,,{\fad(110,110)}到底怎么回事？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}What's going on?
+Dialogue: 0,0:06:56.02,0:06:59.90,双语,,0,0,0,,{\fad(110,110)}- 我有个老线人住在纽约州北部。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- I have an old asset living upstate.
+Dialogue: 0,0:07:00.07,0:07:01.42,双语,,0,0,0,,{\fad(110,110)}当年帮我们推翻了弗洛雷斯。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Helped us depose Flores.
+Dialogue: 0,0:07:01.60,0:07:05.03,双语,,0,0,0,,{\fad(110,110)}他今天一大早没按时报到\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}He missed his check-in early this morning
+Dialogue: 0,0:07:05.21,0:07:06.43,双语,,0,0,0,,{\fad(110,110)}这是第一次。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}for the first time.
+Dialogue: 0,0:07:06.77,0:07:09.78,双语,,0,0,0,,{\fad(110,110)}- 所以你担心他们找到他了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Okay, so you're worried they found him.
+Dialogue: 0,0:07:09.95,0:07:12.08,双语,,0,0,0,,{\fad(110,110)}那你打算……亲自过去\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}And what, you're-- you're thinking of going
+Dialogue: 0,0:07:12.26,0:07:13.34,双语,,0,0,0,,{\fad(110,110)}看看他的情况？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}and checking in on him yourself?
+Dialogue: 0,0:07:15.52,0:07:17.78,双语,,0,0,0,,{\fad(110,110)}- 我知道这超出了我的权限\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- I realize that this falls outside the scope
+Dialogue: 0,0:07:17.96,0:07:19.18,双语,,0,0,0,,{\fad(110,110)}范围。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}of my authority.
+Dialogue: 0,0:07:19.35,0:07:21.09,双语,,0,0,0,,{\fad(110,110)}- 可古德曼和格拉斯呢？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- But where are Goodman and Glass?
+Dialogue: 0,0:07:22.79,0:07:25.36,双语,,0,0,0,,{\fad(110,110)}- 我总告诫他们别对线人投入感情。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- I always tell them not to get emotionally invested.
+Dialogue: 0,0:07:25.53,0:07:28.32,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【两人笑】{\1a&H00&}可十二年后，我自己还是这样。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[both chuckle]{\1a&H00&} But here I am, 12 years later.
+Dialogue: 0,0:07:28.49,0:07:32.02,双语,,0,0,0,,{\fad(110,110)}- 不过，我理解。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- But, well, I understand.
+Dialogue: 0,0:07:32.19,0:07:35.46,双语,,0,0,0,,{\fad(110,110)}你不能一个人去。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Well, you're not going up there alone.
+Dialogue: 0,0:07:35.63,0:07:37.50,双语,,0,0,0,,{\fad(110,110)}走吧。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Come on.
+Dialogue: 0,0:07:37.67,0:07:40.81,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【悬疑的音乐】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1\1a&H78&}[suspenseful music]{\1a&H00&}{\i0}
+Dialogue: 0,0:07:40.98,0:07:43.42,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【手机震动】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[phone buzzes]{\1a&H00&}
+Dialogue: 0,0:07:45.51,0:07:47.29,双语,,0,0,0,,{\fad(110,110)}怎么了？坏消息？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}What's up? Bad news?
+Dialogue: 0,0:07:47.47,0:07:49.03,双语,,0,0,0,,{\fad(110,110)}- 是我在 NROC 的人。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Oh, it's my guy at NROC.
+Dialogue: 0,0:07:49.21,0:07:50.86,双语,,0,0,0,,{\fad(110,110)}豪尔赫现在的联络官本该\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Jorge's current handlers are supposed to do
+Dialogue: 0,0:07:51.04,0:07:53.56,双语,,0,0,0,,{\fad(110,110)}去做一次平安回访，现在却彻底失联了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}a wellness check, but now they've gone radio silent.
+Dialogue: 0,0:07:57.26,0:07:58.87,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【门把手转动声】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[doorknob rattles]{\1a&H00&}
+Dialogue: 0,0:07:59.04,0:08:05.96,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:08:30.34,0:08:32.42,双语,,0,0,0,,{\fad(110,110)}这儿看起来正常。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}This looks fine.
+Dialogue: 0,0:08:32.60,0:08:33.95,双语,,0,0,0,,{\fad(110,110)}- 这边有些拖拽的痕迹。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Some scuff marks over here.
+Dialogue: 0,0:08:39.48,0:08:40.56,双语,,0,0,0,,{\fad(110,110)}没事。- 嘿。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}It's okay. - Hey.
+Dialogue: 0,0:08:41.91,0:08:43.30,双语,,0,0,0,,{\fad(110,110)}- 别。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Don't.
+Dialogue: 0,0:08:43.48,0:08:45.26,双语,,0,0,0,,{\fad(110,110)}不，别，别！【枪声】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}No, don't, don't! [gunshot]{\1a&H00&}
+Dialogue: 0,0:08:48.31,0:08:49.92,双语,,0,0,0,,{\fad(110,110)}- {\1a&H78&}【倒吸一口气】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- {\1a&H78&}[exhales sharply]{\1a&H00&}
+Dialogue: 0,0:08:50.09,0:08:51.49,双语,,0,0,0,,{\fad(110,110)}- {\1a&H78&}【叹气】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- {\1a&H78&}[sighs]{\1a&H00&}
+Dialogue: 0,0:08:58.67,0:09:00.06,双语,,0,0,0,,{\fad(110,110)}- 安全。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Clear.
+Dialogue: 0,0:09:00.24,0:09:03.11,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【紧张的音乐】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1\1a&H78&}[tense music]{\1a&H00&}{\i0}
+Dialogue: 0,0:09:03.28,0:09:05.37,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:09:05.54,0:09:06.98,双语,,0,0,0,,{\fad(110,110)}- 这儿有发现。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Got something here.
+Dialogue: 0,0:09:08.55,0:09:11.90,双语,,0,0,0,,{\fad(110,110)}我猜这两位就是那两名 NROC 联络官\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}I'm guessing these are the two NROC handlers who came
+Dialogue: 0,0:09:12.07,0:09:13.60,双语,,0,0,0,,{\fad(110,110)}来查看你线人的，对吧？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}to check in on your asset, yeah?
+Dialogue: 0,0:09:13.77,0:09:15.29,双语,,0,0,0,,{\fad(110,110)}- 应该是。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Must be.
+Dialogue: 0,0:09:15.47,0:09:16.90,双语,,0,0,0,,{\fad(110,110)}- 如果那个清理工是独自行动，他可真够忙的。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- If that cleanup guy was alone, he's been busy.
+Dialogue: 0,0:09:17.08,0:09:18.47,双语,,0,0,0,,{\fad(110,110)}还顺便练了把力气。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Caught a workout too.
+Dialogue: 0,0:09:18.78,0:09:20.69,双语,,0,0,0,,{\fad(110,110)}两具尸体，一个人可不好搬。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Two lifeless corpses are not easy to carry solo.
+Dialogue: 0,0:09:20.86,0:09:22.52,双语,,0,0,0,,{\fad(110,110)}- 尸体当然都是死的，朱巴尔。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Every corpse is lifeless, Jubal.
+Dialogue: 0,0:09:25.35,0:09:27.22,双语,,0,0,0,,{\fad(110,110)}只有一种解释，那就是敌人\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}There's only one explanation, and that's that the hostiles
+Dialogue: 0,0:09:27.39,0:09:28.96,双语,,0,0,0,,{\fad(110,110)}把线人抓走了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}have taken the asset.
+Dialogue: 0,0:09:29.18,0:09:30.92,双语,,0,0,0,,{\fad(110,110)}- 这还不确定。- 是啊，可他们人不在。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- We don't know that. - Yeah, well, they're not here.
+Dialogue: 0,0:09:31.09,0:09:32.35,双语,,0,0,0,,{\fad(110,110)}他家人也不在。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}And neither is his family.
+Dialogue: 0,0:09:32.83,0:09:34.62,双语,,0,0,0,,{\fad(110,110)}- 他们也没跟其他尸体一起\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- They're also not laid out on that floor in there
+Dialogue: 0,0:09:34.79,0:09:36.88,双语,,0,0,0,,{\fad(110,110)}躺在里面那间屋里。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}with the other bodies, so.
+Dialogue: 0,0:09:38.32,0:09:40.40,双语,,0,0,0,,{\fad(110,110)}- 或者是玻利维亚人把他们带走了？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Or the Bolivians took them?
+Dialogue: 0,0:09:40.58,0:09:43.71,双语,,0,0,0,,{\fad(110,110)}- 先别急着下结论。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Let's not jump to that.
+Dialogue: 0,0:09:43.89,0:09:45.28,双语,,0,0,0,,{\fad(110,110)}- 你去楼上搜一下？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Why don't you go search upstairs?
+Dialogue: 0,0:09:45.45,0:09:47.11,双语,,0,0,0,,{\fad(110,110)}我联系一下我的团队。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}I'm gonna call my team.
+Dialogue: 0,0:09:47.28,0:09:48.94,双语,,0,0,0,,{\fad(110,110)}- 好。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Yeah, okay.
+Dialogue: 0,0:09:50.20,0:09:51.94,双语,,0,0,0,,{\fad(110,110)}- 那我们为什么要把他处理掉？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1}- And why are we{\i0} disposing of him?{\i0}
+Dialogue: 0,0:09:52.11,0:09:53.59,双语,,0,0,0,,{\fad(110,110)}我以为 NROC 会接手。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}I thought NROC was handling this.
+Dialogue: 0,0:09:53.85,0:09:56.29,双语,,0,0,0,,{\fad(110,110)}- 我想亲自去看看那家人。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1}- I wanted to check{\i0} on the family myself.{\i0}
+Dialogue: 0,0:09:56.46,0:09:57.34,双语,,0,0,0,,{\fad(110,110)}- 都不带上我们？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Without bringing us?
+Dialogue: 0,0:09:57.51,0:09:59.21,双语,,0,0,0,,{\fad(110,110)}- {\1a&H78&}【叹气】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- {\1a&H78&}[sighs]{\1a&H00&}
+Dialogue: 0,0:09:59.38,0:10:00.95,双语,,0,0,0,,{\fad(110,110)}豪尔赫是我第一个撤出来的人。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Jorge was my first exfil.
+Dialogue: 0,0:10:01.12,0:10:04.21,双语,,0,0,0,,{\fad(110,110)}他有妻子，还有个年幼的儿子。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1}He had a wife.{\i0} He had a little boy.{\i0}
+Dialogue: 0,0:10:04.39,0:10:05.65,双语,,0,0,0,,{\fad(110,110)}他押上一切，只凭我一句话。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}And he bet it all on my word.
+Dialogue: 0,0:10:06.04,0:10:07.65,双语,,0,0,0,,{\fad(110,110)}- 我猜你平时就是在这儿\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1}- I believe this is{\i0} where you usually{\i0}
+Dialogue: 0,0:10:07.91,0:10:09.56,双语,,0,0,0,,{\fad(110,110)}教育我别跟线人走得太近。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}give me a lecture about getting too close to an asset.
+Dialogue: 0,0:10:09.74,0:10:12.05,双语,,0,0,0,,{\fad(110,110)}- 可我们还是为他们赴汤蹈火，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- And yet we go above and beyond for them,
+Dialogue: 0,0:10:12.22,0:10:14.31,双语,,0,0,0,,{\fad(110,110)}不是吗，科林？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}don't we, Colin?
+Dialogue: 0,0:10:14.48,0:10:16.18,双语,,0,0,0,,{\fad(110,110)}- 你说得对。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Touché.
+Dialogue: 0,0:10:16.35,0:10:19.23,双语,,0,0,0,,{\fad(110,110)}这个嘛，我也说不好。重新安置的日子不好过。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Well, I don't know. Uh, resettlement's a hard life.
+Dialogue: 0,0:10:19.40,0:10:21.18,双语,,0,0,0,,{\fad(110,110)}线人也会想家。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}I mean, assets get homesick.
+Dialogue: 0,0:10:21.36,0:10:22.66,双语,,0,0,0,,{\fad(110,110)}想法会变的。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1}Opinions change.{\i0}
+Dialogue: 0,0:10:22.84,0:10:24.14,双语,,0,0,0,,{\fad(110,110)}- 等等，你是说，他叛变了？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Oh, wait, you think he turned?
+Dialogue: 0,0:10:24.32,0:10:25.54,双语,,0,0,0,,{\fad(110,110)}- 或者是他生日那天喝多了\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Or he had too many drinks on his birthday
+Dialogue: 0,0:10:25.71,0:10:27.41,双语,,0,0,0,,{\fad(110,110)}给拉巴斯的表亲打了个电话。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}and called a cousin in La Paz.
+Dialogue: 0,0:10:27.58,0:10:30.06,双语,,0,0,0,,{\fad(110,110)}- 那就是太大意了。不，他清楚后果。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Well, that's sloppiness. No, he knew the consequences.
+Dialogue: 0,0:10:30.24,0:10:31.63,双语,,0,0,0,,{\fad(110,110)}不，他绝不会。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}No, he would never.
+Dialogue: 0,0:10:31.98,0:10:33.28,双语,,0,0,0,,{\fad(110,110)}- 相信我，在证人保护里，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Well, trust me, it's the only way your old life
+Dialogue: 0,0:10:33.54,0:10:34.85,双语,,0,0,0,,{\fad(110,110)}旧生活找上门只有这一种可能。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}catches up to you in witness protection.
+Dialogue: 0,0:10:35.02,0:10:36.50,双语,,0,0,0,,{\fad(110,110)}- 嘿。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Hey.
+Dialogue: 0,0:10:36.68,0:10:38.55,双语,,0,0,0,,{\fad(110,110)}看看我在放床品的柜子最里头找到了什么。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Look what I found in the back of the linen closet.
+Dialogue: 0,0:10:38.72,0:10:40.34,双语,,0,0,0,,{\fad(110,110)}最最里面。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}The way, way back.
+Dialogue: 0,0:10:40.51,0:10:42.08,双语,,0,0,0,,{\fad(110,110)}- 嘿，我让人把一台笔记本给你送过去，行吗？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Hey, I'm courier-ing a laptop over your way, okay?
+Dialogue: 0,0:10:42.25,0:10:43.82,双语,,0,0,0,,{\fad(110,110)}告诉巴克斯特，今晚要熬个通宵。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Tell Baxter it's gonna be a long night.
+Dialogue: 0,0:10:43.99,0:10:46.65,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【键盘敲击声】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[keyboard clacking]{\1a&H00&}
+Dialogue: 0,0:10:48.04,0:10:51.56,双语,,0,0,0,,{\fad(110,110)}- 好了，我恢复了豪尔赫删掉的浏览记录。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Okay, I recovered Jorge's deleted internet history.
+Dialogue: 0,0:10:51.74,0:10:54.65,双语,,0,0,0,,{\fad(110,110)}他常逛玻利维亚的 Reddit 板块。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Yeah, he was frequenting Bolivian Reddit threads.
+Dialogue: 0,0:10:54.83,0:10:57.26,双语,,0,0,0,,{\fad(110,110)}全是亲共、反美的内容。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}So pro-communist, anti-American.
+Dialogue: 0,0:10:57.44,0:10:59.62,双语,,0,0,0,,{\fad(110,110)}他发了几条表示感兴趣的帖子\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Threw out some queries showing interest
+Dialogue: 0,0:10:59.79,0:11:03.71,双语,,0,0,0,,{\fad(110,110)}随后 @MarxLaUnion 回复了他。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}and was responded to by @MarxLaUnion.
+Dialogue: 0,0:11:03.88,0:11:06.88,双语,,0,0,0,,{\fad(110,110)}那是个自豪的革命者，认为中情局\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}A proud revolutionary who believed the CIA
+Dialogue: 0,0:11:07.06,0:11:09.06,双语,,0,0,0,,{\fad(110,110)}推翻弗洛雷斯是非法的。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}deposed Flores illegally.
+Dialogue: 0,0:11:09.23,0:11:11.45,双语,,0,0,0,,{\fad(110,110)}随后把对话转到了私信。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}He moved the convo to DMs.
+Dialogue: 0,0:11:11.63,0:11:12.54,双语,,0,0,0,,{\fad(110,110)}- 听起来是标准的策反套路。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Sounds like standard recruitment.
+Dialogue: 0,0:11:12.72,0:11:13.67,双语,,0,0,0,,{\fad(110,110)}你能黑进那些聊天记录吗？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Can you hack those messages?
+Dialogue: 0,0:11:13.85,0:11:15.28,双语,,0,0,0,,{\fad(110,110)}- Reddit 私信？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Private Reddit chats?
+Dialogue: 0,0:11:15.46,0:11:16.89,双语,,0,0,0,,{\fad(110,110)}小菜一碟。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Child's play.
+Dialogue: 0,0:11:17.24,0:11:18.68,双语,,0,0,0,,{\fad(110,110)}- 那不正是你的拿手好戏吗？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Well, then it's right up your street, then, isn't it?
+Dialogue: 0,0:11:20.20,0:11:22.38,双语,,0,0,0,,{\fad(110,110)}- 哇。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Wow.
+Dialogue: 0,0:11:22.55,0:11:23.77,双语,,0,0,0,,{\fad(110,110)}行吧。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Okay.
+Dialogue: 0,0:11:24.12,0:11:25.51,双语,,0,0,0,,{\fad(110,110)}- 那就快点。- 我能黑进去。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Faster, then, come on. - I can hack it.
+Dialogue: 0,0:11:25.68,0:11:27.21,双语,,0,0,0,,{\fad(110,110)}我只是……需要一点时间。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}I just--I just need a little bit of time.
+Dialogue: 0,0:11:27.51,0:11:29.21,双语,,0,0,0,,{\fad(110,110)}- 幸好，我认识个人，有些非常手段\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Well, luckily, I know someone who has certain methods
+Dialogue: 0,0:11:29.38,0:11:30.73,双语,,0,0,0,,{\fad(110,110)}能加快进度。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}to expedite this process.
+Dialogue: 0,0:11:30.91,0:11:32.65,双语,,0,0,0,,{\fad(110,110)}失陪。- 什么？喂——\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Excuse me. - What? Come--
+Dialogue: 0,0:11:32.82,0:11:35.26,双语,,0,0,0,,{\fad(110,110)}- 你是说找罪犯？- 不然找谁，比尔？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- You mean criminal? - Who else, Bill?
+Dialogue: 0,0:11:37.65,0:11:40.31,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【听不清的无线电通话】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1\1a&H78&}[indistinct radio chatter]{\1a&H00&}{\i0}
+Dialogue: 0,0:11:40.48,0:11:42.14,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【金属碰撞声】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1\1a&H78&}[metallic clatter]{\1a&H00&}{\i0}
+Dialogue: 0,0:11:42.31,0:11:45.10,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【悬疑的音乐】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1\1a&H78&}[suspenseful music]{\1a&H00&}{\i0}
+Dialogue: 0,0:11:45.27,0:11:52.32,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:11:57.11,0:11:58.89,双语,,0,0,0,,{\fad(110,110)}- {\1a&H78&}【惊叫】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- {\1a&H78&}[exclaims]{\1a&H00&}
+Dialogue: 0,0:11:59.07,0:12:00.85,双语,,0,0,0,,{\fad(110,110)}天哪，你差点把我吓死。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Good God, you scared me half to death.
+Dialogue: 0,0:12:01.02,0:12:02.20,双语,,0,0,0,,{\fad(110,110)}- 哦，抱歉。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Oh, sorry.
+Dialogue: 0,0:12:02.59,0:12:04.16,双语,,0,0,0,,{\fad(110,110)}我不是故意……悄悄摸过来的。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Didn't mean to, uh, sneak up on you there.
+Dialogue: 0,0:12:04.33,0:12:06.64,双语,,0,0,0,,{\fad(110,110)}- 没、没关系，只是吓了我一跳。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Tha--that's fine. You just took me by surprise.
+Dialogue: 0,0:12:06.81,0:12:08.38,双语,,0,0,0,,{\fad(110,110)}我看见灯亮着。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}I saw the lights on.
+Dialogue: 0,0:12:08.55,0:12:09.77,双语,,0,0,0,,{\fad(110,110)}又有人进进出出。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}People going in and out.
+Dialogue: 0,0:12:09.95,0:12:11.51,双语,,0,0,0,,{\fad(110,110)}这么晚了，不太对劲。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}It's a bit late for that.
+Dialogue: 0,0:12:11.69,0:12:14.78,双语,,0,0,0,,{\fad(110,110)}所以过来确认一下一切都好？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}So just making sure everything is all right?
+Dialogue: 0,0:12:18.22,0:12:19.61,双语,,0,0,0,,{\fad(110,110)}- 嘿，亲爱的。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Hey, babe.
+Dialogue: 0,0:12:19.78,0:12:21.57,双语,,0,0,0,,{\fad(110,110)}你在这儿啊，这个忘带了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}There you are. You forgot this.
+Dialogue: 0,0:12:21.74,0:12:23.05,双语,,0,0,0,,{\fad(110,110)}我到处找你。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}I was looking everywhere for you.
+Dialogue: 0,0:12:23.22,0:12:25.09,双语,,0,0,0,,{\fad(110,110)}- 哦。- 哦，你好，我是妮可。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Oh. - Oh, hi. I'm Nicole.
+Dialogue: 0,0:12:25.27,0:12:26.88,双语,,0,0,0,,{\fad(110,110)}- 我是玛拉·卡明斯，住对面。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Marla Cummings, from across the street.
+Dialogue: 0,0:12:27.05,0:12:28.22,双语,,0,0,0,,{\fad(110,110)}- 很高兴认识你。这是杰克。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Pleasure. This is Jake.
+Dialogue: 0,0:12:28.40,0:12:30.49,双语,,0,0,0,,{\fad(110,110)}- 你好。- 这个大笨虫。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Hi. - This big old klutz.
+Dialogue: 0,0:12:30.66,0:12:33.27,双语,,0,0,0,,{\fad(110,110)}他刚才非要把醒过的酒倒回瓶子里。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}He was trying to pour decanted wine back into a bottle.
+Dialogue: 0,0:12:33.45,0:12:35.71,双语,,0,0,0,,{\fad(110,110)}- 看来这就是我当不了外科医生的原因。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Well, I guess that's why I'm not a surgeon.
+Dialogue: 0,0:12:35.88,0:12:37.45,双语,,0,0,0,,{\fad(110,110)}- 是啊，就这一个原因？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Yeah, that's the only reason, huh?
+Dialogue: 0,0:12:37.63,0:12:39.41,双语,,0,0,0,,{\fad(110,110)}- 嘿。【两人笑】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}- Hey. [both chuckle]{\1a&H00&}
+Dialogue: 0,0:12:39.58,0:12:41.46,双语,,0,0,0,,{\fad(110,110)}哦，呃，豪尔赫和埃琳娜在楼上。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Oh, uh, Jorge and Elena, they're upstairs.
+Dialogue: 0,0:12:41.63,0:12:43.94,双语,,0,0,0,,{\fad(110,110)}要我去叫他们吗？- 哦，不用了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Do you want me to go get them? - Oh, oh, that's okay.
+Dialogue: 0,0:12:44.11,0:12:47.77,双语,,0,0,0,,{\fad(110,110)}呃，我是邻里守望队的负责人。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Uh, I am the head of the neighborhood watch.
+Dialogue: 0,0:12:47.94,0:12:49.86,双语,,0,0,0,,{\fad(110,110)}只是例行核查。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Just doing my due diligence.
+Dialogue: 0,0:12:50.03,0:12:51.38,双语,,0,0,0,,{\fad(110,110)}- 好的。- 哦，那就好。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Right. - Oh, good.
+Dialogue: 0,0:12:51.64,0:12:53.38,双语,,0,0,0,,{\fad(110,110)}那我们不会再吵到你们了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Well, you won't hear another peep out of us.
+Dialogue: 0,0:12:53.56,0:12:55.95,双语,,0,0,0,,{\fad(110,110)}嘘。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Shh.
+Dialogue: 0,0:12:56.12,0:12:58.04,双语,,0,0,0,,{\fad(110,110)}- 很、很高兴认识你。- 嗯。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- It--it was a pleasure. - Mm-hmm.
+Dialogue: 0,0:12:58.21,0:12:59.21,双语,,0,0,0,,{\fad(110,110)}- 保重。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Take care now.
+Dialogue: 0,0:12:59.39,0:13:02.00,双语,,0,0,0,,{\fad(110,110)}- 祝你愉快。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Have a good one.
+Dialogue: 0,0:13:02.17,0:13:04.30,双语,,0,0,0,,{\fad(110,110)}刚才那套即兴编的假身份，反应真快。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Quick thinking on that on-the-spot legend.
+Dialogue: 0,0:13:04.48,0:13:07.22,双语,,0,0,0,,{\fad(110,110)}- 跟满嘴谎话的前夫们斗智斗勇多年，练出来的。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Well, years of experience with deceitful husbands.
+Dialogue: 0,0:13:07.40,0:13:08.70,双语,,0,0,0,,{\fad(110,110)}再说了，你刚才那语气\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Besides, you sounded like
+Dialogue: 0,0:13:08.88,0:13:10.40,双语,,0,0,0,,{\fad(110,110)}眼看就要给她宣读权利了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}you were about to read her her rights.
+Dialogue: 0,0:13:10.75,0:13:13.18,双语,,0,0,0,,{\fad(110,110)}- 她那套邻里守望的说辞，我不太信。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- I'm not sure I'm buying her neighborhood watch routine.
+Dialogue: 0,0:13:13.36,0:13:14.92,双语,,0,0,0,,{\fad(110,110)}那样鬼鬼祟祟地转悠，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Sneaking around like that,
+Dialogue: 0,0:13:15.10,0:13:16.66,双语,,0,0,0,,{\fad(110,110)}她知道的比说出来的多。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}she knows more than she's letting on.
+Dialogue: 0,0:13:16.84,0:13:19.23,双语,,0,0,0,,{\fad(110,110)}- 是啊，先让她继续演\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Yeah, well, we'll let this play itself out
+Dialogue: 0,0:13:19.41,0:13:21.45,双语,,0,0,0,,{\fad(110,110)}等她自己露出马脚。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}and wait till she gives herself away.
+Dialogue: 0,0:13:21.63,0:13:24.28,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【关门声】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[door closes]{\1a&H00&}
+Dialogue: 0,0:13:24.46,0:13:27.20,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【键盘敲击声】{\1a&H00&}【沉重的脚步声】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[keyboard clacking]{\1a&H00&} [footsteps thumping]{\1a&H00&}
+Dialogue: 0,0:13:27.37,0:13:28.81,双语,,0,0,0,,{\fad(110,110)}- 金斯基。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Kinski.
+Dialogue: 0,0:13:28.98,0:13:32.42,双语,,0,0,0,,{\fad(110,110)}这位就是大名鼎鼎的比尔。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}This is the infamous Bill.
+Dialogue: 0,0:13:32.59,0:13:33.38,双语,,0,0,0,,{\fad(110,110)}- 你不是联邦的人。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- You're not a Fed.
+Dialogue: 0,0:13:33.55,0:13:34.81,双语,,0,0,0,,{\fad(110,110)}- {\1a&H78&}【轻笑】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- {\1a&H78&}[chuckles]{\1a&H00&}
+Dialogue: 0,0:13:34.99,0:13:36.77,双语,,0,0,0,,{\fad(110,110)}- 我感觉得到。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- I can sense it.
+Dialogue: 0,0:13:38.86,0:13:40.69,双语,,0,0,0,,{\fad(110,110)}- 那我就当是夸奖了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- I'll take that as a compliment.
+Dialogue: 0,0:13:40.86,0:13:43.91,双语,,0,0,0,,{\fad(110,110)}- 呃，我发你的那段加密聊天，解开了吗？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Uh, any luck decoding that encrypted chat I sent you?
+Dialogue: 0,0:13:44.08,0:13:44.95,双语,,0,0,0,,{\fad(110,110)}- 当然。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Obviously.
+Dialogue: 0,0:13:45.22,0:13:46.91,双语,,0,0,0,,{\fad(110,110)}但我不做白工。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}But I don't work for free.
+Dialogue: 0,0:13:47.09,0:13:49.22,双语,,0,0,0,,{\fad(110,110)}- 那当然。开个价吧。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Well, obviously. Go on, then, name your price.
+Dialogue: 0,0:13:50.87,0:13:52.05,双语,,0,0,0,,{\fad(110,110)}- 约会一次。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- A date.
+Dialogue: 0,0:13:52.53,0:13:53.40,双语,,0,0,0,,{\fad(110,110)}- 拜托，金斯基，这事我们说过多少回了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Oh, come on, Kinski. We've been through this.
+Dialogue: 0,0:13:53.57,0:13:54.96,双语,,0,0,0,,{\fad(110,110)}- 不是跟你。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Not with you.
+Dialogue: 0,0:13:58.36,0:14:00.58,双语,,0,0,0,,{\fad(110,110)}- 他订婚了。- 那又怎样？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- He's engaged. - So?
+Dialogue: 0,0:14:00.75,0:14:02.80,双语,,0,0,0,,{\fad(110,110)}- 行吧。只喝酒，两小时。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- All right. Drinks only, two hours.
+Dialogue: 0,0:14:02.97,0:14:04.76,双语,,0,0,0,,{\fad(110,110)}- 什么？- 一杯，九十分钟。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- What? - One drink, 90 minutes.
+Dialogue: 0,0:14:04.93,0:14:06.45,双语,,0,0,0,,{\fad(110,110)}- 成交。- 嘿。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Deal. - Hey.
+Dialogue: 0,0:14:06.63,0:14:08.37,双语,,0,0,0,,{\fad(110,110)}- 嘿。说正事吧。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Hey. On to more pressing matters.
+Dialogue: 0,0:14:08.54,0:14:10.41,双语,,0,0,0,,{\fad(110,110)}那段聊天记录呢？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Now where's this chat?
+Dialogue: 0,0:14:13.46,0:14:15.46,双语,,0,0,0,,{\fad(110,110)}“美国毁了我们的国家。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}"America ruined our country.
+Dialogue: 0,0:14:15.64,0:14:17.29,双语,,0,0,0,,{\fad(110,110)}我们要让弗洛雷斯重新掌权。”\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}We want Flores back in power."
+Dialogue: 0,0:14:17.46,0:14:18.68,双语,,0,0,0,,{\fad(110,110)}- 这是妮基的线人豪尔赫发的？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- This is from Nikki's asset, Jorge?
+Dialogue: 0,0:14:18.86,0:14:20.21,双语,,0,0,0,,{\fad(110,110)}- 是。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- It is.
+Dialogue: 0,0:14:20.38,0:14:21.82,双语,,0,0,0,,{\fad(110,110)}- 看来他确实被策反了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- So he has been turned.
+Dialogue: 0,0:14:21.99,0:14:23.95,双语,,0,0,0,,{\fad(110,110)}- 看来是。能打印一份吗？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- It seems so. Can we get a printout of this?
+Dialogue: 0,0:14:24.12,0:14:25.95,双语,,0,0,0,,{\fad(110,110)}- 就知道你会要。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Thought you would ask for that.
+Dialogue: 0,0:14:26.13,0:14:29.17,双语,,0,0,0,,{\fad(110,110)}- 另外，和他聊天的那个 @MarxLaUnion，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Also, uh, this person they're talking to, @MarxLaUnion,
+Dialogue: 0,0:14:29.35,0:14:30.91,双语,,0,0,0,,{\fad(110,110)}你能查出背后的真人是谁吗？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}can you find out who that real person is?
+Dialogue: 0,0:14:31.09,0:14:32.22,双语,,0,0,0,,{\fad(110,110)}- 给我一个小时左右。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Give me an hour-ish.
+Dialogue: 0,0:14:32.39,0:14:33.70,双语,,0,0,0,,{\fad(110,110)}- 好，太好了，谢谢。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Okay, great. Thank you.
+Dialogue: 0,0:14:33.87,0:14:35.00,双语,,0,0,0,,{\fad(110,110)}- 嘿，科林？- 嗯？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Hey, Colin? - Yeah?
+Dialogue: 0,0:14:35.18,0:14:36.53,双语,,0,0,0,,{\fad(110,110)}- 等一下。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Hang back.
+Dialogue: 0,0:14:36.70,0:14:38.44,双语,,0,0,0,,{\fad(110,110)}周日见。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}I'll see you Sunday.
+Dialogue: 0,0:14:38.62,0:14:39.44,双语,,0,0,0,,{\fad(110,110)}八点来接我。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Pick me up at 8:00.
+Dialogue: 0,0:14:39.62,0:14:42.45,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【悬疑的音乐】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1\1a&H78&}[suspenseful music]{\1a&H00&}{\i0}
+Dialogue: 0,0:14:42.62,0:14:44.45,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:14:44.62,0:14:45.54,双语,,0,0,0,,{\fad(110,110)}- 什么事？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- What's up?
+Dialogue: 0,0:14:45.71,0:14:47.02,双语,,0,0,0,,{\fad(110,110)}- 今早收到一条提醒。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Got a ping this morning.
+Dialogue: 0,0:14:47.41,0:14:49.98,双语,,0,0,0,,{\fad(110,110)}你在苏黎世的一个保险箱被人打开了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}One of your safe deposit boxes was opened in Zurich.
+Dialogue: 0,0:14:50.15,0:14:51.72,双语,,0,0,0,,{\fad(110,110)}- 我两年没去苏黎世了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- I haven't been to Zurich for two years.
+Dialogue: 0,0:14:51.89,0:14:53.07,双语,,0,0,0,,{\fad(110,110)}- 我只知道这些。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- All I know.
+Dialogue: 0,0:14:53.24,0:14:54.46,双语,,0,0,0,,{\fad(110,110)}分析是你的活儿。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Analysis is your job.
+Dialogue: 0,0:14:54.63,0:15:01.64,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:15:04.38,0:15:05.60,双语,,0,0,0,,{\fad(110,110)}- 有消息了吗？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Anything yet?
+Dialogue: 0,0:15:05.77,0:15:07.64,双语,,0,0,0,,{\fad(110,110)}- 呃，没见玛拉，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Uh, no sign of Marla,
+Dialogue: 0,0:15:07.82,0:15:09.34,双语,,0,0,0,,{\fad(110,110)}只有一对夫妻在散步。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}just this couple getting their steps in.
+Dialogue: 0,0:15:09.52,0:15:12.00,双语,,0,0,0,,{\fad(110,110)}他们也可能是同伙。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}I mean, they could be confederates.
+Dialogue: 0,0:15:12.17,0:15:14.35,双语,,0,0,0,,{\fad(110,110)}也可能是我疑神疑鬼。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Or maybe I'm losing my mind.
+Dialogue: 0,0:15:14.52,0:15:17.74,双语,,0,0,0,,{\fad(110,110)}- 你紧张也正常。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- I wouldn't blame you for being shaky.
+Dialogue: 0,0:15:17.92,0:15:19.48,双语,,0,0,0,,{\fad(110,110)}你刚击毙了一个人。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}You just took someone out.
+Dialogue: 0,0:15:20.79,0:15:21.83,双语,,0,0,0,,{\fad(110,110)}- 是。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Yeah.
+Dialogue: 0,0:15:23.53,0:15:25.05,双语,,0,0,0,,{\fad(110,110)}我是不是表现得太明显了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Being kind of obvious here, I guess.
+Dialogue: 0,0:15:25.23,0:15:27.32,双语,,0,0,0,,{\fad(110,110)}- 不，你做得很好。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- No, you're doing great.
+Dialogue: 0,0:15:30.84,0:15:32.10,双语,,0,0,0,,{\fad(110,110)}- 你说，哪件事更难——\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- So what's harder--
+Dialogue: 0,0:15:32.41,0:15:34.89,双语,,0,0,0,,{\fad(110,110)}维持掩护身份，还是维持婚姻？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}maintaining cover or a healthy marriage?
+Dialogue: 0,0:15:36.24,0:15:38.55,双语,,0,0,0,,{\fad(110,110)}- {\1a&H78&}【笑】{\1a&H00&}这个问题你问我可算问错人了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- {\1a&H78&}[laughs]{\1a&H00&} I don't know if I'm the right person to ask.
+Dialogue: 0,0:15:38.72,0:15:41.38,双语,,0,0,0,,{\fad(110,110)}- 怎么，一路捡了个前夫？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Why, 'cause you've picked up an ex-husband along the way?
+Dialogue: 0,0:15:42.68,0:15:44.33,双语,,0,0,0,,{\fad(110,110)}- 五个。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Five.
+Dialogue: 0,0:15:44.51,0:15:46.12,双语,,0,0,0,,{\fad(110,110)}- 抱歉，什么？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Sorry, what?
+Dialogue: 0,0:15:46.29,0:15:47.95,双语,,0,0,0,,{\fad(110,110)}- 我有五个前夫。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- I have five ex-husbands.
+Dialogue: 0,0:15:49.47,0:15:50.60,双语,,0,0,0,,{\fad(110,110)}- 恭喜。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Mazel tov.
+Dialogue: 0,0:15:56.00,0:15:58.22,双语,,0,0,0,,{\fad(110,110)}五个前夫。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Five ex-husbands.
+Dialogue: 0,0:15:58.39,0:16:00.87,双语,,0,0,0,,{\fad(110,110)}都能组个男子组合了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}You could start a boy band.
+Dialogue: 0,0:16:01.05,0:16:02.26,双语,,0,0,0,,{\fad(110,110)}- 那敢情好。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Sure.
+Dialogue: 0,0:16:03.74,0:16:06.40,双语,,0,0,0,,{\fad(110,110)}就叫“怨夫团”。- {\1a&H78&}【笑】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}The Resenters. - {\1a&H78&}[laughs]{\1a&H00&}
+Dialogue: 0,0:16:06.57,0:16:09.66,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【紧张的音乐】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1\1a&H78&}[tense music]{\1a&H00&}{\i0}
+Dialogue: 0,0:16:09.84,0:16:11.19,双语,,0,0,0,,{\fad(110,110)}好，开演。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Okay, showtime.
+Dialogue: 0,0:16:11.36,0:16:17.32,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:16:17.50,0:16:20.41,双语,,0,0,0,,{\fad(110,110)}- {\1a&H78&}【闷哼】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- {\1a&H78&}[grunting]{\1a&H00&}
+Dialogue: 0,0:16:59.50,0:17:01.32,双语,,0,0,0,,{\fad(110,110)}- 你这儿还提供礼宾回收服务？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Is this a concierge recycling service?
+Dialogue: 0,0:17:01.50,0:17:04.15,双语,,0,0,0,,{\fad(110,110)}还是你那无所不能的邻里守望\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Or do your awesome powers of neighborhood watch
+Dialogue: 0,0:17:04.33,0:17:07.68,双语,,0,0,0,,{\fad(110,110)}连私闯民宅都管？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}extend to breaking and entering?
+Dialogue: 0,0:17:07.85,0:17:09.46,双语,,0,0,0,,{\fad(110,110)}- {\1a&H78&}【惊叫】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- {\1a&H78&}[exclaims]{\1a&H00&}
+Dialogue: 0,0:17:09.64,0:17:11.42,双语,,0,0,0,,{\fad(110,110)}- 我们进去谈谈怎么样？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- How about we go inside and have a talk, huh?
+Dialogue: 0,0:17:11.60,0:17:12.64,双语,,0,0,0,,{\fad(110,110)}- 嗯。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Mm-hmm.
+Dialogue: 0,0:17:14.56,0:17:16.69,双语,,0,0,0,,{\fad(110,110)}- 嘿，金斯基那边有结果了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Hey, Kinski came through.
+Dialogue: 0,0:17:16.86,0:17:18.56,双语,,0,0,0,,{\fad(110,110)}查到豪尔赫那位笔友的名字了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Got a name for Jorge's pen pal.
+Dialogue: 0,0:17:18.73,0:17:20.21,双语,,0,0,0,,{\fad(110,110)}- 所以这个约会算是定了？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- So this date is official?
+Dialogue: 0,0:17:20.39,0:17:22.95,双语,,0,0,0,,{\fad(110,110)}- 早就定了，比尔。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- It was never not happening, Bill.
+Dialogue: 0,0:17:23.13,0:17:25.26,双语,,0,0,0,,{\fad(110,110)}卡洛斯·希门尼斯。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Carlos Jimenez.
+Dialogue: 0,0:17:25.44,0:17:27.18,双语,,0,0,0,,{\fad(110,110)}他以前是安全主管，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}He was the, uh, chief of security
+Dialogue: 0,0:17:27.35,0:17:29.00,双语,,0,0,0,,{\fad(110,110)}给玻利维亚的弗洛雷斯总统当差。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}for President Flores in Bolivia.
+Dialogue: 0,0:17:29.18,0:17:31.01,双语,,0,0,0,,{\fad(110,110)}- 中情局那次突袭没把他一起抓了？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- He wasn't swept up in the CIA raid?
+Dialogue: 0,0:17:31.18,0:17:32.88,双语,,0,0,0,,{\fad(110,110)}- 没有，他不是目标。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Nope. Wasn't a target.
+Dialogue: 0,0:17:33.05,0:17:34.70,双语,,0,0,0,,{\fad(110,110)}但从那以后他一直在拉美各国流窜。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}But since then, he's been bouncing around Latin America.
+Dialogue: 0,0:17:34.88,0:17:37.06,双语,,0,0,0,,{\fad(110,110)}2019 年他到了美国。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}He ended up in the States in 2019.
+Dialogue: 0,0:17:37.23,0:17:39.93,双语,,0,0,0,,{\fad(110,110)}目前没有固定住址。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}And no current address.
+Dialogue: 0,0:17:40.10,0:17:41.80,双语,,0,0,0,,{\fad(110,110)}- 这不对劲。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- This is weird.
+Dialogue: 0,0:17:42.02,0:17:43.10,双语,,0,0,0,,{\fad(110,110)}我是说，他俩的聊天\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}I mean, their conversation, it's just like they're having
+Dialogue: 0,0:17:43.28,0:17:44.80,双语,,0,0,0,,{\fad(110,110)}就跟普通闲聊一样。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}a regular chat.
+Dialogue: 0,0:17:44.98,0:17:46.37,双语,,0,0,0,,{\fad(110,110)}- 是啊，全是些表面文章。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Yeah, I mean, it's all pretty surface-level.
+Dialogue: 0,0:17:46.54,0:17:47.59,双语,,0,0,0,,{\fad(110,110)}这点我承认。- 等等。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}I'll give you that. - Hold on.
+Dialogue: 0,0:17:47.76,0:17:49.20,双语,,0,0,0,,{\fad(110,110)}你看这个。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Check this out.
+Dialogue: 0,0:17:49.37,0:17:51.50,双语,,0,0,0,,{\fad(110,110)}豪尔赫约他明晚见面\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Jorge suggests a meetup tomorrow night
+Dialogue: 0,0:17:51.68,0:17:55.16,双语,,0,0,0,,{\fad(110,110)}地点是他家几英里外的一家保龄球馆。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}at a bowling alley a few miles from his house.
+Dialogue: 0,0:17:55.34,0:17:57.16,双语,,0,0,0,,{\fad(110,110)}- “我自己带球。”\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- "I'll bring my own ball."
+Dialogue: 0,0:17:57.34,0:17:59.51,双语,,0,0,0,,{\fad(110,110)}- 这肯定是某种暗号。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- That's gotta be code for something.
+Dialogue: 0,0:17:59.69,0:18:02.65,双语,,0,0,0,,{\fad(110,110)}- 你知道，有时候球就只是球，比尔。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Well, you know, sometimes a ball is just a ball, Bill.
+Dialogue: 0,0:18:02.82,0:18:04.74,双语,,0,0,0,,{\fad(110,110)}- 对对对。你在说什么？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Yeah, totally. What are you talking about?
+Dialogue: 0,0:18:04.91,0:18:06.35,双语,,0,0,0,,{\fad(110,110)}- 还不确定。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Not quite sure yet.
+Dialogue: 0,0:18:06.69,0:18:09.30,双语,,0,0,0,,{\fad(110,110)}只是个猜测，但我们得联系妮基。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}It's just a theory, but we need to contact Nikki.
+Dialogue: 0,0:18:09.48,0:18:11.70,双语,,0,0,0,,{\fad(110,110)}告诉她，她的线人变节了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Let her know that her asset has flipped.
+Dialogue: 0,0:18:11.87,0:18:14.62,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【紧张的音乐】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1\1a&H78&}[tense music]{\1a&H00&}{\i0}
+Dialogue: 0,0:18:14.79,0:18:15.83,双语,,0,0,0,,{\fad(110,110)}- 我不知道他们在哪儿。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- I don't know where they are.
+Dialogue: 0,0:18:16.05,0:18:17.31,双语,,0,0,0,,{\fad(110,110)}- {\1a&H78&}【嗤笑】{\1a&H00&}- 我们没那么熟。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- {\1a&H78&}[scoffs]{\1a&H00&} - We aren't close.
+Dialogue: 0,0:18:17.49,0:18:18.84,双语,,0,0,0,,{\fad(110,110)}我们只是邻居。- 少来这套，玛拉。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}We're just neighbors. - Come on, Marla.
+Dialogue: 0,0:18:19.01,0:18:20.58,双语,,0,0,0,,{\fad(110,110)}至少装得像一点。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}At least try to make us believe you.
+Dialogue: 0,0:18:20.75,0:18:22.71,双语,,0,0,0,,{\fad(110,110)}我费这么大劲把你绑起来，可不是听这个的。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}I went to all that trouble tying you up and all.
+Dialogue: 0,0:18:22.88,0:18:24.32,双语,,0,0,0,,{\fad(110,110)}- 听着，这条街一向很安静。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Look, this is a quiet street.
+Dialogue: 0,0:18:24.49,0:18:26.58,双语,,0,0,0,,{\fad(110,110)}我们各过各的，从不多管闲事。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}We keep to ourselves, mind our own business.
+Dialogue: 0,0:18:26.76,0:18:29.93,双语,,0,0,0,,{\fad(110,110)}- 我们一直在看着你，看你盯着我们。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- We've been watching you, watching you watch us.
+Dialogue: 0,0:18:30.11,0:18:32.15,双语,,0,0,0,,{\fad(110,110)}- 到处打探，好像你很清楚\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Snooping around, like you know what you're
+Dialogue: 0,0:18:32.33,0:18:33.50,双语,,0,0,0,,{\fad(110,110)}自己在找什么。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}supposed to be looking for.
+Dialogue: 0,0:18:33.68,0:18:35.42,双语,,0,0,0,,{\fad(110,110)}- 那就告诉我们你在找什么，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- So tell us what that is,
+Dialogue: 0,0:18:35.59,0:18:38.42,双语,,0,0,0,,{\fad(110,110)}不然你会用最难受的方式知道我们到底是谁。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}or you're gonna find out the hard way who we really are.
+Dialogue: 0,0:18:40.25,0:18:43.69,双语,,0,0,0,,{\fad(110,110)}- 干脆我直接让你见识一下？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Better yet, why don't I show you?
+Dialogue: 0,0:18:43.86,0:18:49.56,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:18:49.74,0:18:51.39,双语,,0,0,0,,{\fad(110,110)}- 谢了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Thanks.
+Dialogue: 0,0:18:51.56,0:18:53.13,双语,,0,0,0,,{\fad(110,110)}嘿。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Hey.
+Dialogue: 0,0:18:53.31,0:18:54.61,双语,,0,0,0,,{\fad(110,110)}我刚跟科林通完话。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}I just got off with Colin.
+Dialogue: 0,0:18:55.13,0:18:56.87,双语,,0,0,0,,{\fad(110,110)}他和比尔在看豪尔赫的私聊记录\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}He and Bill were looking through Jorge's private chats
+Dialogue: 0,0:18:57.05,0:18:59.31,双语,,0,0,0,,{\fad(110,110)}对方是亲政权的敌对分子——卡洛斯·希门尼斯。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}with a pro-regime hostile-- Carlos Jimenez.
+Dialogue: 0,0:18:59.49,0:19:00.40,双语,,0,0,0,,{\fad(110,110)}他就在美国。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}He's here.
+Dialogue: 0,0:19:00.84,0:19:01.97,双语,,0,0,0,,{\fad(110,110)}- 等等，弗洛雷斯的安全主管？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Wait-- Flores's security chief?
+Dialogue: 0,0:19:02.14,0:19:03.36,双语,,0,0,0,,{\fad(110,110)}- 是，他坏透了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Yeah, he's as bad as they come.
+Dialogue: 0,0:19:03.62,0:19:05.27,双语,,0,0,0,,{\fad(110,110)}他不停给豪尔赫灌输宣传那套，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}He's flooding Jorge with propaganda,
+Dialogue: 0,0:19:05.45,0:19:08.19,双语,,0,0,0,,{\fad(110,110)}看来他是真听进去了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}seems to have taken it to heart.
+Dialogue: 0,0:19:08.36,0:19:09.71,双语,,0,0,0,,{\fad(110,110)}- 等等，你什么意思？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Wait, what are you saying?
+Dialogue: 0,0:19:10.15,0:19:12.37,双语,,0,0,0,,{\fad(110,110)}- 我是说，我的老线人看来是变节了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- I'm saying that my old asset seems to have flipped.
+Dialogue: 0,0:19:12.54,0:19:15.37,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【紧张的音乐】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1\1a&H78&}[tense music]{\1a&H00&}{\i0}
+Dialogue: 0,0:19:15.54,0:19:17.76,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:19:17.94,0:19:19.16,双语,,0,0,0,,{\fad(110,110)}- 豪尔赫。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Jorge.
+Dialogue: 0,0:19:19.59,0:19:20.86,双语,,0,0,0,,{\fad(110,110)}- 不不不，不不不。求你了，别。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- No, no, no. No, no, no, no. Por favor, no.
+Dialogue: 0,0:19:21.29,0:19:22.94,双语,,0,0,0,,{\fad(110,110)}- 豪尔赫。嘿，嘿，嘿。- 求你，求你，求你。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Jorge. Hey, hey, hey. - Please, please, please.
+Dialogue: 0,0:19:23.12,0:19:25.16,双语,,0,0,0,,{\fad(110,110)}- 豪尔赫·梅迪纳。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Jorge Medina.
+Dialogue: 0,0:19:26.82,0:19:28.52,双语,,0,0,0,,{\fad(110,110)}- 妮基。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Nikki.
+Dialogue: 0,0:19:28.69,0:19:29.99,双语,,0,0,0,,{\fad(110,110)}你怎么来了？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}What are you doing here?
+Dialogue: 0,0:19:35.22,0:19:36.48,双语,,0,0,0,,{\fad(110,110)}- 你今天没按时报到。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- You missed your check-in today.
+Dialogue: 0,0:19:36.65,0:19:37.92,双语,,0,0,0,,{\fad(110,110)}怎么回事？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}What's going on?
+Dialogue: 0,0:19:38.09,0:19:40.18,双语,,0,0,0,,{\fad(110,110)}- 他们想让我死。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- They want to see me dead.
+Dialogue: 0,0:19:40.35,0:19:42.57,双语,,0,0,0,,{\fad(110,110)}你明白吗？他们在追杀我。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Okay? They are hunting me.
+Dialogue: 0,0:19:42.75,0:19:45.53,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:19:51.10,0:19:52.89,双语,,0,0,0,,{\fad(110,110)}- 好吧，我有种感觉，有人在跟踪我。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Okay, I got this feeling that I was being followed.
+Dialogue: 0,0:19:53.06,0:19:55.58,双语,,0,0,0,,{\fad(110,110)}这种感觉我每天都有\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}It's the same feeling that I've had every day
+Dialogue: 0,0:19:55.76,0:20:00.85,双语,,0,0,0,,{\fad(110,110)}十二年来一直如此，只不过这次是真的。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}for the last 12 years, except this time it was true.
+Dialogue: 0,0:20:01.02,0:20:02.64,双语,,0,0,0,,{\fad(110,110)}- 是谁？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Who was it?
+Dialogue: 0,0:20:02.81,0:20:04.20,双语,,0,0,0,,{\fad(110,110)}- 卡洛斯·希门尼斯。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Carlos Jimenez.
+Dialogue: 0,0:20:04.38,0:20:06.12,双语,,0,0,0,,{\fad(110,110)}弗洛雷斯的安全主管。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}The security chief for Flores.
+Dialogue: 0,0:20:06.29,0:20:08.86,双语,,0,0,0,,{\fad(110,110)}他会来，只有一个原因。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}There's only one reason why he'd come.
+Dialogue: 0,0:20:09.03,0:20:11.64,双语,,0,0,0,,{\fad(110,110)}所以我接上他之后，就钻进了一家韦格曼斯超市。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}So once I pick him up, I duck into a Wegmans.
+Dialogue: 0,0:20:11.82,0:20:12.91,双语,,0,0,0,,{\fad(110,110)}在那儿把他甩掉了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}I lost him there.
+Dialogue: 0,0:20:13.17,0:20:14.39,双语,,0,0,0,,{\fad(110,110)}- 按规定，你该联系 NROC\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Protocol is that you call NROC
+Dialogue: 0,0:20:14.56,0:20:16.17,双语,,0,0,0,,{\fad(110,110)}一有危险就立刻打，对吧？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}at the first sign of danger, yeah?
+Dialogue: 0,0:20:16.34,0:20:18.83,双语,,0,0,0,,{\fad(110,110)}- 妮基，我得先确认\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Nikki, I had to make sure that my family
+Dialogue: 0,0:20:19.00,0:20:20.96,双语,,0,0,0,,{\fad(110,110)}我家人安全，好吗？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}was safe first, okay?
+Dialogue: 0,0:20:21.13,0:20:23.31,双语,,0,0,0,,{\fad(110,110)}所以我们去了邻居玛拉家。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}So we go over to our neighbor, Marla.
+Dialogue: 0,0:20:23.48,0:20:26.96,双语,,0,0,0,,{\fad(110,110)}她把我们藏在这儿，我趁机联系联络员。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}She hid us here while I call my liaison officers.
+Dialogue: 0,0:20:27.14,0:20:28.31,双语,,0,0,0,,{\fad(110,110)}但没人接。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}There was no answer.
+Dialogue: 0,0:20:28.49,0:20:29.49,双语,,0,0,0,,{\fad(110,110)}所以我们就等着。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}So we waited.
+Dialogue: 0,0:20:29.84,0:20:31.36,双语,,0,0,0,,{\fad(110,110)}- 他们死在了你家里。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- They were killed at your house.
+Dialogue: 0,0:20:31.53,0:20:34.14,双语,,0,0,0,,{\fad(110,110)}我们认为是卡洛斯的人干的。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}We believe Carlos's guys are the ones who did it.
+Dialogue: 0,0:20:34.32,0:20:36.02,双语,,0,0,0,,{\fad(110,110)}- {\1a&H78&}【用西班牙语低声嘟囔】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- {\1a&H78&}[mutters in Spanish]{\1a&H00&}
+Dialogue: 0,0:20:36.19,0:20:37.71,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【不安的音乐】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1\1a&H78&}[apprehensive music]{\1a&H00&}{\i0}
+Dialogue: 0,0:20:37.89,0:20:39.24,双语,,0,0,0,,{\fad(110,110)}- 埃琳娜和迭戈跟你在一起吗？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Are Elena and Diego with you?
+Dialogue: 0,0:20:39.41,0:20:40.72,双语,,0,0,0,,{\fad(110,110)}- 是，是。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1}- Sí, sí.{\i0}
+Dialogue: 0,0:20:40.89,0:20:43.37,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【清嗓子】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[clears throat]{\1a&H00&}
+Dialogue: 0,0:20:43.55,0:20:47.07,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【说西班牙语】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[speaking Spanish]{\1a&H00&}
+Dialogue: 0,0:20:47.25,0:20:48.38,双语,,0,0,0,,{\fad(110,110)}是妮基。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}It's Nikki.
+Dialogue: 0,0:20:48.55,0:20:49.68,双语,,0,0,0,,{\fad(110,110)}- 妮基。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Nikki.
+Dialogue: 0,0:20:49.86,0:20:51.21,双语,,0,0,0,,{\fad(110,110)}- 埃琳娜。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Elena.
+Dialogue: 0,0:20:51.38,0:20:52.64,双语,,0,0,0,,{\fad(110,110)}迭戈。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Diego.
+Dialogue: 0,0:20:54.73,0:20:58.00,双语,,0,0,0,,{\fad(110,110)}上次见你的时候，你还是个婴儿。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}You were just a baby the last time I saw you.
+Dialogue: 0,0:21:00.74,0:21:02.17,双语,,0,0,0,,{\fad(110,110)}豪尔赫，你得对他们说实话——\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Jorge, you owe them the truth--
+Dialogue: 0,0:21:02.35,0:21:03.61,双语,,0,0,0,,{\fad(110,110)}你不只是在躲卡洛斯，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}that you're not just hiding from Carlos,
+Dialogue: 0,0:21:03.78,0:21:05.74,双语,,0,0,0,,{\fad(110,110)}你也在躲我们。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}you're hiding from us.
+Dialogue: 0,0:21:05.92,0:21:07.09,双语,,0,0,0,,{\fad(110,110)}- 你、你在说什么？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Wha--what are you talking about?
+Dialogue: 0,0:21:07.27,0:21:08.27,双语,,0,0,0,,{\fad(110,110)}- 行了，别说了，伙计。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- All right, stop it, man.
+Dialogue: 0,0:21:08.44,0:21:09.75,双语,,0,0,0,,{\fad(110,110)}我们拿到了你的网上聊天记录。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}We have your online messages.
+Dialogue: 0,0:21:09.96,0:21:10.96,双语,,0,0,0,,{\fad(110,110)}我们知道你在跟他们联系。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}We know you were communicating with them.
+Dialogue: 0,0:21:11.14,0:21:12.31,双语,,0,0,0,,{\fad(110,110)}所以你们的计划是什么？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}So what was the plan?
+Dialogue: 0,0:21:12.71,0:21:13.92,双语,,0,0,0,,{\fad(110,110)}你要帮卡洛斯杀几个联邦探员\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}You were gonna help Carlos kill some Feds
+Dialogue: 0,0:21:14.14,0:21:15.40,双语,,0,0,0,,{\fad(110,110)}来弥补你对弗洛雷斯做的事\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}to make up for what you did to Flores
+Dialogue: 0,0:21:15.58,0:21:17.93,双语,,0,0,0,,{\fad(110,110)}然后再回玻利维亚投奔他们？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}and then join them back down in Bolivia?
+Dialogue: 0,0:21:18.10,0:21:19.36,双语,,0,0,0,,{\fad(110,110)}- {\1a&H78&}【结结巴巴】{\1a&H00&}你在说什么？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- {\1a&H78&}[stammering]{\1a&H00&} What are you saying?
+Dialogue: 0,0:21:19.54,0:21:21.28,双语,,0,0,0,,{\fad(110,110)}这……不，不，不。- 别骗我。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}That--no, no, no. - Don't lie to me.
+Dialogue: 0,0:21:21.45,0:21:22.85,双语,,0,0,0,,{\fad(110,110)}- 不，这太荒唐了！- 是我干的！\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- No, this is insanity! - It was me!
+Dialogue: 0,0:21:23.02,0:21:26.68,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【紧张的音乐】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1\1a&H78&}[tense music]{\1a&H00&}{\i0}
+Dialogue: 0,0:21:26.85,0:21:29.77,双语,,0,0,0,,{\fad(110,110)}- 迭戈。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Diego.
+Dialogue: 0,0:21:29.94,0:21:31.07,双语,,0,0,0,,{\fad(110,110)}- 在你的笔记本上。- 不。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- On your laptop. - No.
+Dialogue: 0,0:21:31.25,0:21:32.29,双语,,0,0,0,,{\fad(110,110)}别在这儿。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Not here.
+Dialogue: 0,0:21:34.25,0:21:35.60,双语,,0,0,0,,{\fad(110,110)}我们能找到你，卡洛斯也能。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}If we found you, so will Carlos.
+Dialogue: 0,0:21:35.77,0:21:38.30,双语,,0,0,0,,{\fad(110,110)}我们得带你去更安全的地方。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}We need to take you someplace safer.
+Dialogue: 0,0:21:38.47,0:21:39.95,双语,,0,0,0,,{\fad(110,110)}- 好。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Okay.
+Dialogue: 0,0:21:43.30,0:21:46.09,双语,,0,0,0,,{\fad(110,110)}你居然在网上找陌生人寻求答案？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}You go looking for answers on the internet from a stranger?
+Dialogue: 0,0:21:46.26,0:21:48.61,双语,,0,0,0,,{\fad(110,110)}- 他说我们需要一场革命，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- He said we needed a revolution,
+Dialogue: 0,0:21:48.78,0:21:50.96,双语,,0,0,0,,{\fad(110,110)}需要一个真正关心人民的领袖。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}a real leader who'll care for the people.
+Dialogue: 0,0:21:51.14,0:21:53.31,双语,,0,0,0,,{\fad(110,110)}- 而你觉得那个怪物——\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- And you think that monster--
+Dialogue: 0,0:21:57.62,0:21:59.80,双语,,0,0,0,,{\fad(110,110)}你觉得弗洛雷斯就是答案？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}You think that Flores is the answer?
+Dialogue: 0,0:21:59.97,0:22:02.02,双语,,0,0,0,,{\fad(110,110)}- 豪尔赫。嘿。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Jorge. Hey.
+Dialogue: 0,0:22:02.19,0:22:04.50,双语,,0,0,0,,{\fad(110,110)}让他一个人静一静，好吗？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Just give him some space, all right?
+Dialogue: 0,0:22:04.67,0:22:05.76,双语,,0,0,0,,{\fad(110,110)}好吧。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}All right.
+Dialogue: 0,0:22:05.93,0:22:07.24,双语,,0,0,0,,{\fad(110,110)}走吧。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Come on.
+Dialogue: 0,0:22:09.68,0:22:11.98,双语,,0,0,0,,{\fad(110,110)}我自己也有个儿子。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}I got a son myself.
+Dialogue: 0,0:22:12.16,0:22:14.12,双语,,0,0,0,,{\fad(110,110)}总是有操不完的心，对吧？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}It's always something, right?
+Dialogue: 0,0:22:14.29,0:22:16.60,双语,,0,0,0,,{\fad(110,110)}来，这边走。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Come on. Right through here.
+Dialogue: 0,0:22:18.60,0:22:19.60,双语,,0,0,0,,{\fad(110,110)}- 迭戈？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Diego?
+Dialogue: 0,0:22:19.77,0:22:21.08,双语,,0,0,0,,{\fad(110,110)}嘿。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Hey.
+Dialogue: 0,0:22:21.25,0:22:22.25,双语,,0,0,0,,{\fad(110,110)}我叫科林·格拉斯。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}My name's Colin Glass.
+Dialogue: 0,0:22:22.43,0:22:23.82,双语,,0,0,0,,{\fad(110,110)}我……跟妮基一起工作。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}I, uh--I work with Nikki.
+Dialogue: 0,0:22:23.99,0:22:26.43,双语,,0,0,0,,{\fad(110,110)}这二十四小时，你经历得够多了，是吧？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}You've had quite the 24 hours, haven't you?
+Dialogue: 0,0:22:29.83,0:22:32.92,双语,,0,0,0,,{\fad(110,110)}听着，我知道你一下子承受了很多，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Well, look, uh, I know you've had a lot coming at you,
+Dialogue: 0,0:22:33.09,0:22:35.83,双语,,0,0,0,,{\fad(110,110)}但我们读了每一条聊天记录，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}but, uh, we have read every message
+Dialogue: 0,0:22:36.01,0:22:39.79,双语,,0,0,0,,{\fad(110,110)}你和 @MarxLaUnion 来回发的那些。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}that you and @MarxLaUnion sent back and forth.
+Dialogue: 0,0:22:39.97,0:22:41.01,双语,,0,0,0,,{\fad(110,110)}- 怎么可能？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- How?
+Dialogue: 0,0:22:41.27,0:22:42.49,双语,,0,0,0,,{\fad(110,110)}我们明明转到了私密聊天室。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}We moved to a private chat room.
+Dialogue: 0,0:22:42.66,0:22:44.06,双语,,0,0,0,,{\fad(110,110)}- 说出来你可能不爱听，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Well, I hate to break it to you,
+Dialogue: 0,0:22:44.23,0:22:47.19,双语,,0,0,0,,{\fad(110,110)}但隐私这东西根本不存在。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}but privacy is just a myth.
+Dialogue: 0,0:22:47.37,0:22:49.89,双语,,0,0,0,,{\fad(110,110)}- 你上 Reddit 是想弄清自己的过去。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- You went on Reddit looking for answers about your past.
+Dialogue: 0,0:22:50.06,0:22:54.02,双语,,0,0,0,,{\fad(110,110)}多半是在那儿被他盯上，他又用几个简单的问题\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Probably pinged on there, and then he baited you
+Dialogue: 0,0:22:54.20,0:22:56.38,双语,,0,0,0,,{\fad(110,110)}一点点引你上钩。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}with some simple questions.
+Dialogue: 0,0:22:56.55,0:22:58.03,双语,,0,0,0,,{\fad(110,110)}他把聊天转到聊天室，再一步步\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}He moved into a chat room, and he led you down a path
+Dialogue: 0,0:22:58.20,0:23:00.42,双语,,0,0,0,,{\fad(110,110)}把你引向他的那套理念。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}towards his beliefs.
+Dialogue: 0,0:23:02.12,0:23:06.08,双语,,0,0,0,,{\fad(110,110)}- 迭戈，@MarxLaUnion 不是你的朋友。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Diego, @MarxLaUnion is not your friend.
+Dialogue: 0,0:23:06.25,0:23:08.08,双语,,0,0,0,,{\fad(110,110)}他是卡洛斯·希门尼斯。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}It's this guy, Carlos Jimenez.
+Dialogue: 0,0:23:08.26,0:23:11.26,双语,,0,0,0,,{\fad(110,110)}是弗洛雷斯死忠分子的中间人。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}He's a fixer for the Flores loyalists.
+Dialogue: 0,0:23:11.43,0:23:13.00,双语,,0,0,0,,{\fad(110,110)}一个训练有素的杀手。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}He's a trained killer.
+Dialogue: 0,0:23:13.17,0:23:14.74,双语,,0,0,0,,{\fad(110,110)}- 他把你引到外面，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- He lured you out into the open
+Dialogue: 0,0:23:14.92,0:23:17.79,双语,,0,0,0,,{\fad(110,110)}就是为了利用你找到你父亲，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}so that he could use you to get to your dad,
+Dialogue: 0,0:23:17.96,0:23:19.44,双语,,0,0,0,,{\fad(110,110)}好把他杀掉。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}so that he could kill him.
+Dialogue: 0,0:23:19.62,0:23:22.88,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【不安的音乐】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1\1a&H78&}[apprehensive music]{\1a&H00&}{\i0}
+Dialogue: 0,0:23:23.05,0:23:25.49,双语,,0,0,0,,{\fad(110,110)}- 听我说，兄弟，我懂。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Listen, mate, I get it.
+Dialogue: 0,0:23:25.66,0:23:27.06,双语,,0,0,0,,{\fad(110,110)}真的。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}I do.
+Dialogue: 0,0:23:27.32,0:23:29.89,双语,,0,0,0,,{\fad(110,110)}我爸在我还不懂家是什么的时候就把我带走了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}My dad took me out before I knew what home was.
+Dialogue: 0,0:23:30.06,0:23:31.80,双语,,0,0,0,,{\fad(110,110)}跟你一样。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Just like you.
+Dialogue: 0,0:23:31.98,0:23:34.32,双语,,0,0,0,,{\fad(110,110)}可现在我长大了，才明白\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}But now I'm older, I've come to learn that
+Dialogue: 0,0:23:34.50,0:23:38.59,双语,,0,0,0,,{\fad(110,110)}那个家并不是我以为的那么美好。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}home wasn't the fun place I thought it might have been.
+Dialogue: 0,0:23:38.76,0:23:40.98,双语,,0,0,0,,{\fad(110,110)}我没有一天不\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}And there's not a day that goes by that I don't
+Dialogue: 0,0:23:41.16,0:23:45.82,双语,,0,0,0,,{\fad(110,110)}感谢我爸当初那么做。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}thank my dad for doing that.
+Dialogue: 0,0:23:45.99,0:23:47.47,双语,,0,0,0,,{\fad(110,110)}- 是吗？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Yeah?
+Dialogue: 0,0:23:47.64,0:23:48.64,双语,,0,0,0,,{\fad(110,110)}- 是。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Yeah.
+Dialogue: 0,0:23:51.73,0:23:53.48,双语,,0,0,0,,{\fad(110,110)}- 听着，卡洛斯还以为\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Now, look, Carlos still thinks
+Dialogue: 0,0:23:53.65,0:23:54.82,双语,,0,0,0,,{\fad(110,110)}今天要跟你见面。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}he's meeting with you today.
+Dialogue: 0,0:23:55.22,0:23:56.48,双语,,0,0,0,,{\fad(110,110)}我们就利用这一点，把这个威胁\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}So we need to use that so we can eliminate
+Dialogue: 0,0:23:56.65,0:23:58.18,双语,,0,0,0,,{\fad(110,110)}彻底铲除。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}this threat for good.
+Dialogue: 0,0:24:01.05,0:24:03.70,双语,,0,0,0,,{\fad(110,110)}- 迭戈……\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Diego...
+Dialogue: 0,0:24:03.88,0:24:06.44,双语,,0,0,0,,{\fad(110,110)}这是我们唯一的办法。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}this is our only option.
+Dialogue: 0,0:24:06.62,0:24:09.36,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:24:09.54,0:24:12.28,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【欢快的流行乐】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1\1a&H78&}[upbeat pop music playing]{\1a&H00&}{\i0}
+Dialogue: 0,0:24:12.45,0:24:19.50,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:24:32.21,0:24:34.43,双语,,0,0,0,,{\fad(110,110)}- 迭戈的替身已就位。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1}- Diego double is set.{\i0}
+Dialogue: 0,0:24:34.60,0:24:36.82,双语,,0,0,0,,{\fad(110,110)}记住，接上头之前别碰卡洛斯。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Remember, hands off Carlos till we make contact.
+Dialogue: 0,0:24:37.00,0:24:38.08,双语,,0,0,0,,{\fad(110,110)}- 入口在我视线内。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- I got eyes on the entrance.
+Dialogue: 0,0:24:38.26,0:24:40.30,双语,,0,0,0,,{\fad(110,110)}- 看到迭戈的替身了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Visual on Diego double.
+Dialogue: 0,0:24:40.48,0:24:41.74,双语,,0,0,0,,{\fad(110,110)}- 我已就位。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- I'm in place.
+Dialogue: 0,0:24:41.92,0:24:42.70,双语,,0,0,0,,{\fad(110,110)}- 打起精神。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1}- Look alive.{\i0}
+Dialogue: 0,0:24:42.87,0:24:45.74,双语,,0,0,0,,{\fad(110,110)}我们已经在监控画面里了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}We are up on CCTV.
+Dialogue: 0,0:24:45.92,0:24:48.36,双语,,0,0,0,,{\fad(110,110)}卡洛斯从南门进来了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Carlos is coming through the south entrance.
+Dialogue: 0,0:24:48.53,0:24:51.32,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【悬疑的音乐】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1\1a&H78&}[suspenseful music]{\1a&H00&}{\i0}
+Dialogue: 0,0:24:51.49,0:24:53.40,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:24:53.58,0:24:54.88,双语,,0,0,0,,{\fad(110,110)}- 伙计们，他朝你们那边去了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- He's coming your way, boys.
+Dialogue: 0,0:24:55.06,0:24:55.84,双语,,0,0,0,,{\fad(110,110)}- 收到。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Copy that.
+Dialogue: 0,0:24:56.02,0:25:02.76,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:25:02.94,0:25:05.07,双语,,0,0,0,,{\fad(110,110)}- 目标在视线内。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Eyes on the target.
+Dialogue: 0,0:25:12.25,0:25:13.34,双语,,0,0,0,,{\fad(110,110)}目标停下了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Target is stopped.
+Dialogue: 0,0:25:13.51,0:25:20.26,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:25:24.13,0:25:25.78,双语,,0,0,0,,{\fad(110,110)}- 他在找出口。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- He's looking for exits.
+Dialogue: 0,0:25:32.10,0:25:33.66,双语,,0,0,0,,{\fad(110,110)}抓住他！抓住他！\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Grab him. Grab him.
+Dialogue: 0,0:25:33.84,0:25:34.97,双语,,0,0,0,,{\fad(110,110)}- 我们从两侧包抄。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- We'll flank him.
+Dialogue: 0,0:25:35.14,0:25:38.19,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【紧张的音乐】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1\1a&H78&}[tense music]{\1a&H00&}{\i0}
+Dialogue: 0,0:25:38.36,0:25:45.15,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:25:49.07,0:25:50.55,双语,,0,0,0,,{\fad(110,110)}无路可走了，卡洛斯。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Nowhere to go, Carlos.
+Dialogue: 0,0:25:53.38,0:25:55.34,双语,,0,0,0,,{\fad(110,110)}- 认命吧，卡洛斯，结束了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Come on, it's over, Carlos.
+Dialogue: 0,0:25:55.51,0:25:57.82,双语,,0,0,0,,{\fad(110,110)}- 你说得对。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- You're right.
+Dialogue: 0,0:25:57.99,0:25:59.21,双语,,0,0,0,,{\fad(110,110)}有枪！\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Gun!
+Dialogue: 0,0:25:59.43,0:26:00.99,双语,,0,0,0,,{\fad(110,110)}把枪放下。- 把枪放下，卡洛斯。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Drop the gun. - Drop the gun, Carlos.
+Dialogue: 0,0:26:01.17,0:26:02.65,双语,,0,0,0,,{\fad(110,110)}- 我说了，把枪放下！- 把枪放下！\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- I said, drop the gun! - Drop the gun!
+Dialogue: 0,0:26:02.82,0:26:04.74,双语,,0,0,0,,{\fad(110,110)}不，不，不。【枪声】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}No, no, no. [gunshot]{\1a&H00&}
+Dialogue: 0,0:26:04.91,0:26:11.83,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:26:20.40,0:26:21.88,双语,,0,0,0,,{\fad(110,110)}- 你杀了他。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- You killed him.
+Dialogue: 0,0:26:22.06,0:26:23.67,双语,,0,0,0,,{\fad(110,110)}你杀了他。我就知道你会。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}You killed him. I knew you would.
+Dialogue: 0,0:26:23.84,0:26:25.50,双语,,0,0,0,,{\fad(110,110)}- 儿子，求你了。- 骗子！\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Mijo, please. - Liars!
+Dialogue: 0,0:26:25.67,0:26:26.85,双语,,0,0,0,,{\fad(110,110)}你们全都是。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}All of you.
+Dialogue: 0,0:26:27.06,0:26:29.85,双语,,0,0,0,,{\fad(110,110)}中情局除了杀人犯就是骗子。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}CIA is nothing but murderers and liars.
+Dialogue: 0,0:26:30.02,0:26:31.68,双语,,0,0,0,,{\fad(110,110)}- 迭戈，你全搞反了，好吗？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Diego, you got this all backwards, okay?
+Dialogue: 0,0:26:31.85,0:26:33.98,双语,,0,0,0,,{\fad(110,110)}你本来要见的那个所谓的革命者，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}The guy that you were supposed to meet, this revolutionary?
+Dialogue: 0,0:26:34.16,0:26:36.33,双语,,0,0,0,,{\fad(110,110)}他来的目的就是杀你爸。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}He came here with the intention of killing your dad.
+Dialogue: 0,0:26:36.51,0:26:38.07,双语,,0,0,0,,{\fad(110,110)}- 眼看没得逞，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- And when that didn't work out,
+Dialogue: 0,0:26:38.25,0:26:40.03,双语,,0,0,0,,{\fad(110,110)}他就自杀了，免得被我们问出话来，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}he killed himself so he couldn't talk to us,
+Dialogue: 0,0:26:40.21,0:26:41.60,双语,,0,0,0,,{\fad(110,110)}而我们只想跟他谈谈，迭戈。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}which is all we wanted to do, Diego.
+Dialogue: 0,0:26:41.77,0:26:44.21,双语,,0,0,0,,{\fad(110,110)}- 你知道，他跟我说了\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- You know, he told me all about
+Dialogue: 0,0:26:44.38,0:26:46.39,双语,,0,0,0,,{\fad(110,110)}你们对像我们这样的人做了什么。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}what you do to people like us.
+Dialogue: 0,0:26:46.56,0:26:48.69,双语,,0,0,0,,{\fad(110,110)}- 我们的任务是保护你，我从你还没出生\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Our mission is to protect you, which I have been doing
+Dialogue: 0,0:26:48.87,0:26:51.87,双语,,0,0,0,,{\fad(110,110)}就开始保护你，以后也会继续，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}since before you were born, and I will continue to do,
+Dialogue: 0,0:26:52.04,0:26:54.22,双语,,0,0,0,,{\fad(110,110)}不管你愿不愿意。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}whether you like it or not.
+Dialogue: 0,0:26:59.36,0:27:02.14,双语,,0,0,0,,{\fad(110,110)}- {\1a&H78&}【说西班牙语】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- {\1a&H78&}[speaking Spanish]{\1a&H00&}
+Dialogue: 0,0:27:02.32,0:27:04.40,双语,,0,0,0,,{\fad(110,110)}- {\1a&H78&}【叹气】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- {\1a&H78&}[sighs]{\1a&H00&}
+Dialogue: 0,0:27:09.41,0:27:11.02,双语,,0,0,0,,{\fad(110,110)}- 你先喘口气，这样解决不了问题。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- You need to take a breath. This isn't helping.
+Dialogue: 0,0:27:11.19,0:27:12.72,双语,,0,0,0,,{\fad(110,110)}- 他们是我的责任，科林，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- They were my responsibility, Colin,
+Dialogue: 0,0:27:12.89,0:27:14.28,双语,,0,0,0,,{\fad(110,110)}在我看来，现在也还是。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}and as far as I'm concerned, they still are.
+Dialogue: 0,0:27:14.46,0:27:15.63,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【手机震动】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[phone buzzes]{\1a&H00&}
+Dialogue: 0,0:27:16.16,0:27:17.29,双语,,0,0,0,,{\fad(110,110)}- 嗯，可你知道事情不是这么算的。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Yeah, well, you know that's not how it works.
+Dialogue: 0,0:27:17.55,0:27:18.90,双语,,0,0,0,,{\fad(110,110)}- 这话你去跟梅迪纳一家说。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Tell that to the Medina family.
+Dialogue: 0,0:27:19.07,0:27:21.51,双语,,0,0,0,,{\fad(110,110)}因为现在，他们只有我了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Because right now, I'm all they have.
+Dialogue: 0,0:27:21.68,0:27:24.03,双语,,0,0,0,,{\fad(110,110)}- 可眼下我们有更大的麻烦。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Well, right now we have bigger problems.
+Dialogue: 0,0:27:24.21,0:27:27.86,双语,,0,0,0,,{\fad(110,110)}对豪尔赫的追杀已经公开悬赏，五位数。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}The hit on Jorge's gone wide for a five-figure bounty.
+Dialogue: 0,0:27:28.04,0:27:29.86,双语,,0,0,0,,{\fad(110,110)}而且他们知道他的前任联络官跟他在一起。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}And they know his former handler's with him.
+Dialogue: 0,0:27:30.04,0:27:31.26,双语,,0,0,0,,{\fad(110,110)}他们有照片。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}They have a photo.
+Dialogue: 0,0:27:31.43,0:27:34.52,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【紧张的音乐】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1\1a&H78&}[tense music]{\1a&H00&}{\i0}
+Dialogue: 0,0:27:34.70,0:27:35.87,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:27:36.04,0:27:37.18,双语,,0,0,0,,{\fad(110,110)}- 哦。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Oh.
+Dialogue: 0,0:27:39.14,0:27:40.75,双语,,0,0,0,,{\fad(110,110)}其实，这么多年了，这种情况\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Well, I mean, I guess it was always a possibility
+Dialogue: 0,0:27:40.92,0:27:42.57,双语,,0,0,0,,{\fad(110,110)}一直都有可能发生。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}for more than a decade now.
+Dialogue: 0,0:27:42.75,0:27:44.14,双语,,0,0,0,,{\fad(110,110)}- 好吧。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Okay.
+Dialogue: 0,0:27:44.31,0:27:47.19,双语,,0,0,0,,{\fad(110,110)}听着，玻利维亚方面的势力范围有限。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Look, the Bolivian footprint is limited.
+Dialogue: 0,0:27:47.36,0:27:49.10,双语,,0,0,0,,{\fad(110,110)}只要能让豪尔赫彻底消失，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}If we can get Jorge entirely off grid,
+Dialogue: 0,0:27:49.28,0:27:50.45,双语,,0,0,0,,{\fad(110,110)}他们就无处可查。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}they won't know where to look.
+Dialogue: 0,0:27:53.32,0:27:55.24,双语,,0,0,0,,{\fad(110,110)}- 我得先请示。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- I have to ask for permission.
+Dialogue: 0,0:27:55.41,0:27:56.68,双语,,0,0,0,,{\fad(110,110)}- 是。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Yeah.
+Dialogue: 0,0:27:56.89,0:27:58.55,双语,,0,0,0,,{\fad(110,110)}这可不是我们的强项，对吧？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Not exactly our strong suit, is it?
+Dialogue: 0,0:28:01.68,0:28:04.68,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【听不清的交谈声】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[indistinct chatter]{\1a&H00&}
+Dialogue: 0,0:28:06.21,0:28:08.30,双语,,0,0,0,,{\fad(110,110)}- 妮基，呃，我很抱歉。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Nikki, um, I'm sorry.
+Dialogue: 0,0:28:08.47,0:28:10.12,双语,,0,0,0,,{\fad(110,110)}我只是想通知你，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}I just wanted to let you know that it's gonna be
+Dialogue: 0,0:28:10.30,0:28:11.78,双语,,0,0,0,,{\fad(110,110)}重新安置你那位线人的申请，批不下来。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}a no on relocating your asset.
+Dialogue: 0,0:28:15.22,0:28:17.83,双语,,0,0,0,,{\fad(110,110)}- 你明白这等于判了那家人死刑吗？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Do you understand this is a death sentence for the family?
+Dialogue: 0,0:28:18.00,0:28:19.78,双语,,0,0,0,,{\fad(110,110)}- 呃，我明白。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Um, yes, I do.
+Dialogue: 0,0:28:19.96,0:28:22.05,双语,,0,0,0,,{\fad(110,110)}但很遗憾，总部只听到\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}But unfortunately, headquarters, all they heard
+Dialogue: 0,0:28:22.22,0:28:24.40,双语,,0,0,0,,{\fad(110,110)}受保护家庭主动联系了\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}was that a protected household made contact
+Dialogue: 0,0:28:24.57,0:28:27.36,双语,,0,0,0,,{\fad(110,110)}一名 FBI 目标，还有两名 NROC 干员\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}with an FBI target, and there are two NROC officers
+Dialogue: 0,0:28:27.53,0:28:29.49,双语,,0,0,0,,{\fad(110,110)}已经不在人世，更别提\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}who are no longer with us, not to mention
+Dialogue: 0,0:28:29.66,0:28:30.88,双语,,0,0,0,,{\fad(110,110)}卡洛斯·希门尼斯那场烂摊子。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}the Carlos Jimenez debacle.
+Dialogue: 0,0:28:31.06,0:28:32.67,双语,,0,0,0,,{\fad(110,110)}我们有约定在先，是他们违反了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}We had an agreement. They violated it.
+Dialogue: 0,0:28:32.84,0:28:35.32,双语,,0,0,0,,{\fad(110,110)}- 不，迭戈不算，他当时还是个婴儿。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- No, not with Diego. He was a baby.
+Dialogue: 0,0:28:35.50,0:28:37.45,双语,,0,0,0,,{\fad(110,110)}是，他主动联系别人也许是错了，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Yeah, maybe he made a mistake by reaching out,
+Dialogue: 0,0:28:37.63,0:28:39.15,双语,,0,0,0,,{\fad(110,110)}但他只是糊涂了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}but he was confused.
+Dialogue: 0,0:28:39.33,0:28:40.37,双语,,0,0,0,,{\fad(110,110)}这能怪他吗？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Can you blame him?
+Dialogue: 0,0:28:40.68,0:28:42.50,双语,,0,0,0,,{\fad(110,110)}- 我也不知道该说什么。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- I don't know what to tell you.
+Dialogue: 0,0:28:42.72,0:28:44.72,双语,,0,0,0,,{\fad(110,110)}人事调整、预算削减，我也没办法。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Between administrative changes, budget cuts, my hands are tied.
+Dialogue: 0,0:28:44.90,0:28:47.33,双语,,0,0,0,,{\fad(110,110)}- 恕我直言，把话说清楚。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- If I may, let's be clear.
+Dialogue: 0,0:28:47.51,0:28:48.68,双语,,0,0,0,,{\fad(110,110)}有危险的不只是梅迪纳一家。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}The Medinas are not the only ones in danger here.
+Dialogue: 0,0:28:48.86,0:28:50.08,双语,,0,0,0,,{\fad(110,110)}- 这太荒唐了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- You know, this is ridiculous.
+Dialogue: 0,0:28:50.25,0:28:51.77,双语,,0,0,0,,{\fad(110,110)}豪尔赫头上有赏金，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}There is a bounty on Jorge's head,
+Dialogue: 0,0:28:51.95,0:28:53.73,双语,,0,0,0,,{\fad(110,110)}我们不保护他，他们就会得手。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}and they will get him if we don't protect him.
+Dialogue: 0,0:28:53.91,0:28:56.12,双语,,0,0,0,,{\fad(110,110)}到时候他们会把他榨干，他会供出妮基——她的名字，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}And then they'll rinse him, and he'll give up Nikki, her name,
+Dialogue: 0,0:28:56.30,0:28:57.43,双语,,0,0,0,,{\fad(110,110)}她的下落——- 怎么找到她。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}where-- - How to find her.
+Dialogue: 0,0:28:57.69,0:28:59.08,双语,,0,0,0,,{\fad(110,110)}- 没错。- 那我们就保护她。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Yes. - Well, then we protect her.
+Dialogue: 0,0:28:59.26,0:29:00.78,双语,,0,0,0,,{\fad(110,110)}给。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Here.
+Dialogue: 0,0:29:01.09,0:29:02.35,双语,,0,0,0,,{\fad(110,110)}你要是去了桑给巴尔，我们就做不到。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}We cannot do that if you're on the road to Zanzibar.
+Dialogue: 0,0:29:02.52,0:29:04.48,双语,,0,0,0,,{\fad(110,110)}- 我答应过会保护他们的安全。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- I promised them we'd keep them safe.
+Dialogue: 0,0:29:04.66,0:29:07.62,双语,,0,0,0,,{\fad(110,110)}- 我们做到了，整整十二年。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- And we did. For 12 years.
+Dialogue: 0,0:29:07.79,0:29:11.53,双语,,0,0,0,,{\fad(110,110)}对不起，但我们已经输了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}I'm sorry, but we've lost.
+Dialogue: 0,0:29:11.71,0:29:12.92,双语,,0,0,0,,{\fad(110,110)}这个决定不会再改。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}And that decision is final.
+Dialogue: 0,0:29:13.10,0:29:16.14,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【沉思的音乐】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1\1a&H78&}[pensive music]{\1a&H00&}{\i0}
+Dialogue: 0,0:29:16.32,0:29:23.37,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:29:24.68,0:29:26.55,双语,,0,0,0,,{\fad(110,110)}- 对不起，妮基。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- I'm sorry, Nikki.
+Dialogue: 0,0:29:29.64,0:29:32.20,双语,,0,0,0,,{\fad(110,110)}- 他是我的线人，由我来决定。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- This is my asset, and it is my decision.
+Dialogue: 0,0:29:34.25,0:29:35.25,双语,,0,0,0,,{\fad(110,110)}我们请示过了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}We asked for permission.
+Dialogue: 0,0:29:35.42,0:29:36.73,双语,,0,0,0,,{\fad(110,110)}没批。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Struck out.
+Dialogue: 0,0:29:40.26,0:29:42.00,双语,,0,0,0,,{\fad(110,110)}那我们就按自己的方式来。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}We do it our own way.
+Dialogue: 0,0:29:42.17,0:29:43.69,双语,,0,0,0,,{\fad(110,110)}私下行动。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Off book.
+Dialogue: 0,0:29:45.91,0:29:47.87,双语,,0,0,0,,{\fad(110,110)}你们干不干？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}You guys in?
+Dialogue: 0,0:29:49.48,0:29:50.31,双语,,0,0,0,,{\fad(110,110)}- 这是要抗命单干？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Going rogue?
+Dialogue: 0,0:29:50.48,0:29:52.57,双语,,0,0,0,,{\fad(110,110)}- 对。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Yeah.
+Dialogue: 0,0:29:52.75,0:29:53.92,双语,,0,0,0,,{\fad(110,110)}- 行啊，有何不可？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Sure, why not?
+Dialogue: 0,0:29:54.10,0:29:55.84,双语,,0,0,0,,{\fad(110,110)}- 不用问我第二遍。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Don't need to ask me twice.
+Dialogue: 0,0:29:57.97,0:30:00.80,双语,,0,0,0,,{\fad(110,110)}- 所以你要一架私人飞机，还要能用的简易机场。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- So you want a private plane, access to an airstrip.
+Dialogue: 0,0:30:00.97,0:30:04.11,双语,,0,0,0,,{\fad(110,110)}- 对，要魁北克那个，不要莱茵贝克那个。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Yeah, the one in Quebec, not the one in Rhinebeck.
+Dialogue: 0,0:30:04.28,0:30:06.98,双语,,0,0,0,,{\fad(110,110)}这事必须悄悄办，不能走漏风声，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}This just needs to be done quietly and off the radar
+Dialogue: 0,0:30:07.15,0:30:08.33,双语,,0,0,0,,{\fad(110,110)}而且要越境。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}and over the border.
+Dialogue: 0,0:30:08.68,0:30:12.03,双语,,0,0,0,,{\fad(110,110)}- 所以你上司已经否了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- So your boss has already shot you down.
+Dialogue: 0,0:30:12.20,0:30:14.03,双语,,0,0,0,,{\fad(110,110)}那就轮到葡萄牙签证了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Which brings us to Portuguese visas.
+Dialogue: 0,0:30:14.20,0:30:15.60,双语,,0,0,0,,{\fad(110,110)}两个大人一个孩子？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Two adults and one child?
+Dialogue: 0,0:30:15.86,0:30:16.99,双语,,0,0,0,,{\fad(110,110)}- 这对你来说不难吧，查尔斯。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- This shouldn't be hard for you, Charles.
+Dialogue: 0,0:30:17.16,0:30:19.51,双语,,0,0,0,,{\fad(110,110)}你可是驻葡萄牙大使。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}You're the ambassador to Portugal.
+Dialogue: 0,0:30:19.69,0:30:23.30,双语,,0,0,0,,{\fad(110,110)}- 帮这么多忙，还不告诉我是给谁办。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- All this without telling me who it's for.
+Dialogue: 0,0:30:23.47,0:30:27.26,双语,,0,0,0,,{\fad(110,110)}这要求太过分了，妮基，就算是对前夫。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}It's a lot to ask, Nikki, even of an ex-husband.
+Dialogue: 0,0:30:29.00,0:30:31.48,双语,,0,0,0,,{\fad(110,110)}- 是给豪尔赫·梅迪纳。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- It's for Jorge Medina.
+Dialogue: 0,0:30:31.66,0:30:33.27,双语,,0,0,0,,{\fad(110,110)}- 果然是他。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Of course it is.
+Dialogue: 0,0:30:33.44,0:30:35.66,双语,,0,0,0,,{\fad(110,110)}这礼送起来没完没了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}The gift that keeps on giving.
+Dialogue: 0,0:30:35.83,0:30:37.84,双语,,0,0,0,,{\fad(110,110)}上次把他撤出来，赔上了我们的婚姻。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Well, his last exfiltration cost you our marriage.
+Dialogue: 0,0:30:38.01,0:30:39.45,双语,,0,0,0,,{\fad(110,110)}他还要拿走多少？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}How much more can he take?
+Dialogue: 0,0:30:39.62,0:30:41.36,双语,,0,0,0,,{\fad(110,110)}- 赔上了我？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Cost me?
+Dialogue: 0,0:30:41.54,0:30:42.54,双语,,0,0,0,,{\fad(110,110)}你刚才是这么说的？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Is that what you just said?
+Dialogue: 0,0:30:42.80,0:30:44.15,双语,,0,0,0,,{\fad(110,110)}- 他绑架了你的整个人生。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- He hijacked your entire life.
+Dialogue: 0,0:30:44.32,0:30:46.67,双语,,0,0,0,,{\fad(110,110)}没给你留任何别的余地。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Didn't leave you room for anything else.
+Dialogue: 0,0:30:46.84,0:30:50.33,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【紧张的音乐】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1\1a&H78&}[tense music]{\1a&H00&}{\i0}
+Dialogue: 0,0:30:50.50,0:30:51.98,双语,,0,0,0,,{\fad(110,110)}- 新的身份我可以搞定。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- I can wrangle new identities.
+Dialogue: 0,0:30:52.15,0:30:54.11,双语,,0,0,0,,{\fad(110,110)}我可以送他们过境。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}I can see them across the border.
+Dialogue: 0,0:30:54.29,0:30:56.51,双语,,0,0,0,,{\fad(110,110)}可以送他们上飞机。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}I can see them off.
+Dialogue: 0,0:30:56.68,0:31:00.42,双语,,0,0,0,,{\fad(110,110)}我只要飞机和手续，查尔斯。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}I just need the plane and the paperwork, Charles.
+Dialogue: 0,0:31:02.77,0:31:04.12,双语,,0,0,0,,{\fad(110,110)}求你了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Please?
+Dialogue: 0,0:31:04.30,0:31:10.82,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:31:25.80,0:31:27.76,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【刹车尖叫声】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[brakes squealing]{\1a&H00&}
+Dialogue: 0,0:31:32.02,0:31:33.85,双语,,0,0,0,,{\fad(110,110)}- 请出示证件。- 好的。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Identification, please? - Yes.
+Dialogue: 0,0:31:34.02,0:31:35.94,双语,,0,0,0,,{\fad(110,110)}证件都齐了。- 好。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}We got them all. - All right.
+Dialogue: 0,0:31:36.11,0:31:38.33,双语,,0,0,0,,{\fad(110,110)}- 好，我们走。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Okay, here we go.
+Dialogue: 0,0:31:42.51,0:31:43.38,双语,,0,0,0,,{\fad(110,110)}这些树真漂亮，是吧？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}These trees are beautiful, huh?
+Dialogue: 0,0:31:43.55,0:31:45.77,双语,,0,0,0,,{\fad(110,110)}- 真好看。- 嗯。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- So pretty. - Mm.
+Dialogue: 0,0:31:45.95,0:31:52.91,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:32:04.36,0:32:05.58,双语,,0,0,0,,{\fad(110,110)}- 你们要去哪儿？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- So where are y'all headed?
+Dialogue: 0,0:32:05.75,0:32:06.84,双语,,0,0,0,,{\fad(110,110)}- 呃，露营。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Uh, camping trip.
+Dialogue: 0,0:32:07.01,0:32:08.36,双语,,0,0,0,,{\fad(110,110)}去亨德森附近。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Up near Henderson.
+Dialogue: 0,0:32:08.58,0:32:10.36,双语,,0,0,0,,{\fad(110,110)}- 打算待多久？- 就四天。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- How long is your stay? - Just four days.
+Dialogue: 0,0:32:10.54,0:32:12.23,双语,,0,0,0,,{\fad(110,110)}你们就只能请这么几天假啊。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}That's all the time you could afford to get off work.
+Dialogue: 0,0:32:12.41,0:32:14.50,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【轻笑】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[chuckles]{\1a&H00&}
+Dialogue: 0,0:32:14.67,0:32:17.89,双语,,0,0,0,,{\fad(110,110)}- 孩子，你以前露过营吗？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- You ever been camping before, son?
+Dialogue: 0,0:32:18.07,0:32:22.07,双语,,0,0,0,,{\fad(110,110)}- 露过，妮可和杰克带我们去过几次，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Yeah, Nicole and Jake have taken us a few times before,
+Dialogue: 0,0:32:22.24,0:32:24.77,双语,,0,0,0,,{\fad(110,110)}不过……从没出过境。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}but, um, never across the border.
+Dialogue: 0,0:32:24.94,0:32:26.20,双语,,0,0,0,,{\fad(110,110)}- 是吗？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- That right?
+Dialogue: 0,0:32:26.38,0:32:27.47,双语,,0,0,0,,{\fad(110,110)}那你们去过哪儿？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}So where have you been?
+Dialogue: 0,0:32:29.73,0:32:32.52,双语,,0,0,0,,{\fad(110,110)}- 大多在我们住的地方附近。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Mostly around where we live.
+Dialogue: 0,0:32:32.69,0:32:33.78,双语,,0,0,0,,{\fad(110,110)}卡茨基尔山区。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Catskills.
+Dialogue: 0,0:32:33.95,0:32:35.26,双语,,0,0,0,,{\fad(110,110)}- 卡茨基尔？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Catskills?
+Dialogue: 0,0:32:35.43,0:32:37.00,双语,,0,0,0,,{\fad(110,110)}证件上写你们是宾州都柏林人。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Says here you're from Dublin, PA.
+Dialogue: 0,0:32:38.39,0:32:40.04,双语,,0,0,0,,{\fad(110,110)}- 他是说他们住的那一带。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- He meant where they live.
+Dialogue: 0,0:32:40.22,0:32:42.09,双语,,0,0,0,,{\fad(110,110)}抱歉。【轻笑】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}Sorry. [chuckles]{\1a&H00&}
+Dialogue: 0,0:32:44.57,0:32:46.27,双语,,0,0,0,,{\fad(110,110)}- 请在这儿等一下。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Wait here a minute, please.
+Dialogue: 0,0:32:49.92,0:32:51.01,双语,,0,0,0,,{\fad(110,110)}- 没事的。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- It's okay.
+Dialogue: 0,0:32:51.19,0:32:58.06,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:33:10.81,0:33:12.56,双语,,0,0,0,,{\fad(110,110)}- 你们可以走了。欢迎来到加拿大。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- You folks are good. Welcome to Canada.
+Dialogue: 0,0:33:12.73,0:33:15.04,双语,,0,0,0,,{\fad(110,110)}- 谢谢。- 谢谢。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Thank you. - Thank you.
+Dialogue: 0,0:33:17.00,0:33:19.39,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【引擎突突声】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[motor rattles]{\1a&H00&}
+Dialogue: 0,0:33:19.56,0:33:26.61,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:33:38.28,0:33:40.24,双语,,0,0,0,,{\fad(110,110)}- 都顺利？- 嗯。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- All good? - Yeah.
+Dialogue: 0,0:33:40.41,0:33:42.06,双语,,0,0,0,,{\fad(110,110)}好。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Okay.
+Dialogue: 0,0:33:42.24,0:33:43.72,双语,,0,0,0,,{\fad(110,110)}我就送到这儿。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}This is where I leave you.
+Dialogue: 0,0:33:43.98,0:33:45.24,双语,,0,0,0,,{\fad(110,110)}比尔和科林会开车送你们去机场。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Bill and Colin will drive you to the airstrip.
+Dialogue: 0,0:33:45.41,0:33:46.76,双语,,0,0,0,,{\fad(110,110)}- 换辆车？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- In a different car?
+Dialogue: 0,0:33:47.20,0:33:48.50,双语,,0,0,0,,{\fad(110,110)}- 只是以防万一，怕有人跟踪。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- It's just a precaution, in case you were followed.
+Dialogue: 0,0:33:48.68,0:33:50.24,双语,,0,0,0,,{\fad(110,110)}- 飞机已经在等你们了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- A plane is waiting for you, expecting you.
+Dialogue: 0,0:33:50.42,0:33:52.29,双语,,0,0,0,,{\fad(110,110)}- 嘿，妮基。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Hey, Nikki.
+Dialogue: 0,0:33:52.46,0:33:54.12,双语,,0,0,0,,{\fad(110,110)}我……我不知道该说什么。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}I--I don't know what to say.
+Dialogue: 0,0:33:55.82,0:33:57.30,双语,,0,0,0,,{\fad(110,110)}- 就说你会保护好家人，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Say that you'll keep your family safe
+Dialogue: 0,0:33:57.47,0:33:58.51,双语,,0,0,0,,{\fad(110,110)}别让我们再折腾一回。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}so we don't have to do this again.
+Dialogue: 0,0:33:58.69,0:34:00.26,双语,,0,0,0,,{\fad(110,110)}好，我们走。好。- 好。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Okay, let's go. Okay. - Okay.
+Dialogue: 0,0:34:00.43,0:34:02.08,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【枪声】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[gunfire]{\1a&H00&}
+Dialogue: 0,0:34:02.26,0:34:04.82,双语,,0,0,0,,{\fad(110,110)}- 儿子，趴下！- 趴下，小心。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Mijo, get down! - Get down. Watch out.
+Dialogue: 0,0:34:09.26,0:34:10.53,双语,,0,0,0,,{\fad(110,110)}- 四个人，朝这边来了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Four of them, coming this way.
+Dialogue: 0,0:34:10.70,0:34:11.83,双语,,0,0,0,,{\fad(110,110)}- 妮基，朱巴尔——- 嗯？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Nikki, Jubal-- - Yeah?
+Dialogue: 0,0:34:12.35,0:34:13.49,双语,,0,0,0,,{\fad(110,110)}- 带他们去房车另一侧的小木屋。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Get them to the cabin, other side of this RV.
+Dialogue: 0,0:34:13.66,0:34:14.66,双语,,0,0,0,,{\fad(110,110)}- 好。各位，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Okay, yeah. All right, guys.
+Dialogue: 0,0:34:14.84,0:34:16.01,双语,,0,0,0,,{\fad(110,110)}绕到房车后面，等我。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Head around this RV. Wait for me.
+Dialogue: 0,0:34:16.18,0:34:17.10,双语,,0,0,0,,{\fad(110,110)}压低身子。数到三。比尔？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Stay low. On three. Bill?
+Dialogue: 0,0:34:17.27,0:34:19.23,双语,,0,0,0,,{\fad(110,110)}一、二、三，走！\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}One, two, three, go!
+Dialogue: 0,0:34:19.40,0:34:21.23,双语,,0,0,0,,{\fad(110,110)}- 走，走，走，走！快走！\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Go, go, go, go, go! Go, go, go.
+Dialogue: 0,0:34:21.41,0:34:23.15,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【枪声】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[gunfire]{\1a&H00&}
+Dialogue: 0,0:34:23.32,0:34:24.67,双语,,0,0,0,,{\fad(110,110)}- 我掩护你，走！\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- I got you covered. Go!
+Dialogue: 0,0:34:24.84,0:34:27.41,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【紧张的音乐】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1\1a&H78&}[tense music]{\1a&H00&}{\i0}
+Dialogue: 0,0:34:27.59,0:34:29.28,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:34:29.46,0:34:31.02,双语,,0,0,0,,{\fad(110,110)}- 火力不如他们。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- We're outgunned.
+Dialogue: 0,0:34:31.20,0:34:32.50,双语,,0,0,0,,{\fad(110,110)}- {\1a&H78&}【喘息】{\1a&H00&}好。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- {\1a&H78&}[panting]{\1a&H00&} All right.
+Dialogue: 0,0:34:32.72,0:34:35.12,双语,,0,0,0,,{\fad(110,110)}比尔，你往树林里跑一趟当诱饵。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Bill, make a decoy run into those woods.
+Dialogue: 0,0:34:35.29,0:34:36.60,双语,,0,0,0,,{\fad(110,110)}剩下的交给我。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}I'll take care of the rest.
+Dialogue: 0,0:34:36.77,0:34:38.29,双语,,0,0,0,,{\fad(110,110)}- 就给我这么点指令？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- That's all you're giving me?
+Dialogue: 0,0:34:38.47,0:34:39.47,双语,,0,0,0,,{\fad(110,110)}- 我觉得够了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Well, I think that's plenty.
+Dialogue: 0,0:35:01.97,0:35:03.84,双语,,0,0,0,,{\fad(110,110)}- 压低！别抬头！\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Get low! Stay low!
+Dialogue: 0,0:35:10.20,0:35:11.85,双语,,0,0,0,,{\fad(110,110)}- {\1a&H78&}【说西班牙语】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- {\1a&H78&}[speaking Spanish]{\1a&H00&}
+Dialogue: 0,0:35:24.08,0:35:26.65,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【说西班牙语】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[speaking Spanish]{\1a&H00&}
+Dialogue: 0,0:35:26.82,0:35:33.65,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:35:44.27,0:35:46.01,双语,,0,0,0,,{\fad(110,110)}- 快，躲到床垫下面。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Come on, quick. Under the mattress.
+Dialogue: 0,0:35:46.19,0:35:47.19,双语,,0,0,0,,{\fad(110,110)}去，快去。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Go. Go.
+Dialogue: 0,0:35:47.36,0:35:49.36,双语,,0,0,0,,{\fad(110,110)}你会安全的。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}You'll be safe.
+Dialogue: 0,0:35:49.54,0:35:52.54,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【雇佣兵用西班牙语喊叫】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[mercenaries shouting in Spanish]{\1a&H00&}
+Dialogue: 0,0:35:58.20,0:36:00.98,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【雇佣兵用西班牙语喊叫】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[mercenaries shouting in Spanish]{\1a&H00&}
+Dialogue: 0,0:36:01.16,0:36:07.90,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:36:25.27,0:36:26.44,双语,,0,0,0,,{\fad(110,110)}- 真是个好计划。- 是啊。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Some plan. - Yeah.
+Dialogue: 0,0:36:26.71,0:36:28.06,双语,,0,0,0,,{\fad(110,110)}我说过我会搞定的。- 是啊。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}I told you I'd deal with it. - Yeah.
+Dialogue: 0,0:36:28.23,0:36:29.23,双语,,0,0,0,,{\fad(110,110)}不过还没完。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Well, we're not done yet.
+Dialogue: 0,0:36:31.36,0:36:34.10,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【砸门声】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[banging on door]{\1a&H00&}
+Dialogue: 0,0:36:36.76,0:36:38.89,双语,,0,0,0,,{\fad(110,110)}- 一个人。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- One guy.
+Dialogue: 0,0:36:39.07,0:36:42.42,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【砸门声持续】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[banging continues]{\1a&H00&}
+Dialogue: 0,0:36:51.43,0:36:52.86,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【枪声】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[gunfire]{\1a&H00&}
+Dialogue: 0,0:36:53.04,0:36:55.21,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【两人闷哼】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[both grunting]{\1a&H00&}
+Dialogue: 0,0:36:55.39,0:37:02.35,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:37:06.31,0:37:07.44,双语,,0,0,0,,{\fad(110,110)}- 跟当年一模一样。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Just like old times.
+Dialogue: 0,0:37:07.62,0:37:09.01,双语,,0,0,0,,{\fad(110,110)}- 哦，那挺好。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Oh. Good.
+Dialogue: 0,0:37:09.18,0:37:10.18,双语,,0,0,0,,{\fad(110,110)}很高兴能帮上忙。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Glad we could help.
+Dialogue: 0,0:37:12.49,0:37:14.28,双语,,0,0,0,,{\fad(110,110)}- 呃，给。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Uh, here.
+Dialogue: 0,0:37:14.45,0:37:16.93,双语,,0,0,0,,{\fad(110,110)}- 给。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Here.
+Dialogue: 0,0:37:17.10,0:37:18.58,双语,,0,0,0,,{\fad(110,110)}- 有件事我想不通。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- You know, one thing I can't figure?
+Dialogue: 0,0:37:18.76,0:37:20.98,双语,,0,0,0,,{\fad(110,110)}他们是怎么找到我们的？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}How'd they find us?
+Dialogue: 0,0:37:21.15,0:37:22.46,双语,,0,0,0,,{\fad(110,110)}- 我大概有数了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- I think I've got a good idea.
+Dialogue: 0,0:37:22.63,0:37:25.37,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【喘息声】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[panting]{\1a&H00&}
+Dialogue: 0,0:37:25.55,0:37:27.85,双语,,0,0,0,,{\fad(110,110)}- 好了各位，梅迪纳一家的公路旅行\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- All right, folks, the, uh, Medina family road trip
+Dialogue: 0,0:37:28.03,0:37:29.29,双语,,0,0,0,,{\fad(110,110)}可以按计划继续了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}can continue as planned.
+Dialogue: 0,0:37:29.46,0:37:31.03,双语,,0,0,0,,{\fad(110,110)}- 到这儿就正式告别了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- This is it. Officially.
+Dialogue: 0,0:37:36.56,0:37:38.17,双语,,0,0,0,,{\fad(110,110)}- 呃……\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Uh...
+Dialogue: 0,0:37:38.34,0:37:39.56,双语,,0,0,0,,{\fad(110,110)}对我来说不是。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}not for me.
+Dialogue: 0,0:37:39.74,0:37:41.22,双语,,0,0,0,,{\fad(110,110)}我不……我不跟他们一起走。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}I'm no--I'm not going with them.
+Dialogue: 0,0:37:41.39,0:37:44.00,双语,,0,0,0,,{\fad(110,110)}- 什么意思？你当然得走。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- What do you mean? Of course you are.
+Dialogue: 0,0:37:44.17,0:37:46.66,双语,,0,0,0,,{\fad(110,110)}- 不，亲爱的，这次我不能走。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- No, mi amor. I cannot this time.
+Dialogue: 0,0:37:46.83,0:37:47.92,双语,,0,0,0,,{\fad(110,110)}- {\1a&H78&}【说西班牙语】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- {\1a&H78&}[speaks Spanish]{\1a&H00&}
+Dialogue: 0,0:37:48.22,0:37:50.70,双语,,0,0,0,,{\fad(110,110)}- 爸，你在说什么？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Dad, what are you talking about?
+Dialogue: 0,0:37:50.88,0:37:52.44,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【柔和的戏剧性音乐】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1\1a&H78&}[soft dramatic music]{\1a&H00&}{\i0}
+Dialogue: 0,0:37:52.92,0:37:55.97,双语,,0,0,0,,{\fad(110,110)}- 迭戈，我以为守在你身边就是保护你。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Diego, I thought that keeping you safe meant sticking by you.
+Dialogue: 0,0:37:56.14,0:37:57.14,双语,,0,0,0,,{\fad(110,110)}那是我太自私了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}That was me being selfish.
+Dialogue: 0,0:37:57.32,0:37:58.28,双语,,0,0,0,,{\fad(110,110)}我做不到。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}I can't.
+Dialogue: 0,0:37:58.67,0:37:59.93,双语,,0,0,0,,{\fad(110,110)}- 亲爱的，别说这种话。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Mi amor, don't say such things.
+Dialogue: 0,0:38:00.10,0:38:02.24,双语,,0,0,0,,{\fad(110,110)}- 我们试过一起走，好吗？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- We tried leaving together, okay?
+Dialogue: 0,0:38:02.41,0:38:04.19,双语,,0,0,0,,{\fad(110,110)}可只要我在你们身边，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}But as long as I'm by your side,
+Dialogue: 0,0:38:04.37,0:38:05.85,双语,,0,0,0,,{\fad(110,110)}你们就永远有危险。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}you will always be in danger.
+Dialogue: 0,0:38:06.02,0:38:10.29,双语,,0,0,0,,{\fad(110,110)}他们要的是我。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}It is me that they are after.
+Dialogue: 0,0:38:10.46,0:38:11.42,双语,,0,0,0,,{\fad(110,110)}是我。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}It is me.
+Dialogue: 0,0:38:11.59,0:38:14.68,双语,,0,0,0,,{\fad(110,110)}不，你们得自己走。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}No, you have to go alone.
+Dialogue: 0,0:38:14.86,0:38:16.68,双语,,0,0,0,,{\fad(110,110)}我会去找你们。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}I will find you.
+Dialogue: 0,0:38:16.86,0:38:19.82,双语,,0,0,0,,{\fad(110,110)}等时机到了我就来，好吗？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}I will join you when I can, okay?
+Dialogue: 0,0:38:19.99,0:38:24.52,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:38:24.69,0:38:27.09,双语,,0,0,0,,{\fad(110,110)}迭戈，你有权知道真相，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Diego, you deserve to know the truth,
+Dialogue: 0,0:38:27.26,0:38:29.48,双语,,0,0,0,,{\fad(110,110)}我希望有一天你能明白\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}and I hope that one day you understand
+Dialogue: 0,0:38:29.66,0:38:32.83,双语,,0,0,0,,{\fad(110,110)}我对你隐瞒过去的经历\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}that keeping my past life a secret from you
+Dialogue: 0,0:38:33.01,0:38:35.01,双语,,0,0,0,,{\fad(110,110)}是出于爱。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}was a decision I made out of love.
+Dialogue: 0,0:38:35.18,0:38:36.84,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【说西班牙语】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[speaking Spanish]{\1a&H00&}
+Dialogue: 0,0:38:37.01,0:38:43.93,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:38:57.25,0:38:58.55,双语,,0,0,0,,{\fad(110,110)}- 好了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- All right.
+Dialogue: 0,0:38:58.81,0:38:59.90,双语,,0,0,0,,{\fad(110,110)}- 走吧，快，我们得走了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Come on. Come on, come on. We gotta go.
+Dialogue: 0,0:39:00.29,0:39:01.60,双语,,0,0,0,,{\fad(110,110)}- 嗯。- 我们会把他们送上飞机。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Yeah. - We'll get them on that plane.
+Dialogue: 0,0:39:01.77,0:39:03.12,双语,,0,0,0,,{\fad(110,110)}好，走吧。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Okay. Let's go.
+Dialogue: 0,0:39:03.30,0:39:04.60,双语,,0,0,0,,{\fad(110,110)}- 我送你们。- 嗯。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- I'll see you off. - Yeah.
+Dialogue: 0,0:39:04.78,0:39:05.82,双语,,0,0,0,,{\fad(110,110)}- 嗯，走吧。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Yeah, come on.
+Dialogue: 0,0:39:13.26,0:39:15.26,双语,,0,0,0,,{\fad(110,110)}- 谢谢你做的一切。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Thank you for everything.
+Dialogue: 0,0:39:15.44,0:39:17.27,双语,,0,0,0,,{\fad(110,110)}- 跟我还客气？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Are you kidding me?
+Dialogue: 0,0:39:17.44,0:39:18.57,双语,,0,0,0,,{\fad(110,110)}真是美好时光。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Good times.
+Dialogue: 0,0:39:29.37,0:39:31.11,双语,,0,0,0,,{\fad(110,110)}- 查尔斯，你还有一处没擦干净。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- You missed a spot, Charles.
+Dialogue: 0,0:39:33.76,0:39:34.76,双语,,0,0,0,,{\fad(110,110)}- 格拉斯。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Glass.
+Dialogue: 0,0:39:36.85,0:39:38.24,双语,,0,0,0,,{\fad(110,110)}这是什么鬼？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}The hell is this?
+Dialogue: 0,0:39:38.42,0:39:39.77,双语,,0,0,0,,{\fad(110,110)}- 那次撤离行动。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- The exfil.
+Dialogue: 0,0:39:39.94,0:39:42.08,双语,,0,0,0,,{\fad(110,110)}妮基的老线人。我们暴露了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Nikki's old asset. We were burned.
+Dialogue: 0,0:39:42.25,0:39:44.60,双语,,0,0,0,,{\fad(110,110)}我们这边的行动安全没问题。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}OPSEC was clear on our end.
+Dialogue: 0,0:39:44.77,0:39:46.99,双语,,0,0,0,,{\fad(110,110)}那你做了什么，查尔斯？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}So what did you do, Charles?
+Dialogue: 0,0:39:47.17,0:39:48.39,双语,,0,0,0,,{\fad(110,110)}- 完全照吩咐做的。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Exactly as I was told.
+Dialogue: 0,0:39:48.56,0:39:50.48,双语,,0,0,0,,{\fad(110,110)}甚至还超额完成。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Above and beyond, in fact.
+Dialogue: 0,0:39:50.65,0:39:53.74,双语,,0,0,0,,{\fad(110,110)}打点了几个关口，好让你的人一路放行。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Greased a few palms so your people could breeze on through.
+Dialogue: 0,0:39:53.91,0:39:55.44,双语,,0,0,0,,{\fad(110,110)}- 是吗。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Right.
+Dialogue: 0,0:39:55.83,0:39:57.26,双语,,0,0,0,,{\fad(110,110)}那其中一个被你打点的人，肯定打了电话，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Well, one of those greasy palms must've picked up a phone,
+Dialogue: 0,0:39:57.44,0:39:59.00,双语,,0,0,0,,{\fad(110,110)}因为你差点害死我们所有人，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}because you nearly got us all killed,
+Dialogue: 0,0:39:59.18,0:40:00.62,双语,,0,0,0,,{\fad(110,110)}差点害死妮基。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}nearly got Nikki killed.
+Dialogue: 0,0:40:00.79,0:40:02.22,双语,,0,0,0,,{\fad(110,110)}- 我是在帮她。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- I was helping her.
+Dialogue: 0,0:40:02.40,0:40:04.18,双语,,0,0,0,,{\fad(110,110)}你了解妮基，她做事鲁莽。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}You know Nikki. She's reckless.
+Dialogue: 0,0:40:04.36,0:40:05.71,双语,,0,0,0,,{\fad(110,110)}我想确保这事按规矩办成。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}I wanted to make sure this got done the right way.
+Dialogue: 0,0:40:05.88,0:40:08.28,双语,,0,0,0,,{\fad(110,110)}- 靠贿赂边境巡逻队的人？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- By bribing a Border Patrol officer?
+Dialogue: 0,0:40:08.45,0:40:11.06,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【紧张的音乐】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1\1a&H78&}[tense music]{\1a&H00&}{\i0}
+Dialogue: 0,0:40:11.23,0:40:12.93,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:40:13.11,0:40:15.02,双语,,0,0,0,,{\fad(110,110)}听我说。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Listen to me.
+Dialogue: 0,0:40:15.20,0:40:18.46,双语,,0,0,0,,{\fad(110,110)}妮基现在的生活很好。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Nikki is in a good place now in her life.
+Dialogue: 0,0:40:18.63,0:40:21.24,双语,,0,0,0,,{\fad(110,110)}所以你最好离她远一点。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}So do your best to remove yourself from it.
+Dialogue: 0,0:40:21.42,0:40:26.47,双语,,0,0,0,,{\fad(110,110)}因为这种事要是再发生一次，我还会来找你。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Because if anything like this happens again, I'll be back.
+Dialogue: 0,0:40:26.64,0:40:28.95,双语,,0,0,0,,{\fad(110,110)}而且我不会让你察觉。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}And you won't see me coming.
+Dialogue: 0,0:40:29.12,0:40:35.34,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:40:36.70,0:40:38.44,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【长出一口气】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[exhales deeply]{\1a&H00&}
+Dialogue: 0,0:40:38.61,0:40:40.00,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【敲门声】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[knocking on door]{\1a&H00&}
+Dialogue: 0,0:40:58.11,0:41:00.02,双语,,0,0,0,,{\fad(110,110)}- 你说得对。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- You were right.
+Dialogue: 0,0:41:00.20,0:41:01.68,双语,,0,0,0,,{\fad(110,110)}- 那当然。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Of course I was.
+Dialogue: 0,0:41:04.90,0:41:06.64,双语,,0,0,0,,{\fad(110,110)}具体指哪件事？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}About what exactly?
+Dialogue: 0,0:41:11.38,0:41:12.90,双语,,0,0,0,,{\fad(110,110)}- 我以为只要能撬出文森特的实话\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- I thought if I could get straight answers out
+Dialogue: 0,0:41:13.08,0:41:17.26,双语,,0,0,0,,{\fad(110,110)}就能把这一切了结，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}of Vincente, I could just end all this,
+Dialogue: 0,0:41:17.43,0:41:20.61,双语,,0,0,0,,{\fad(110,110)}回到我原来的生活。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}just go back to my life.
+Dialogue: 0,0:41:20.78,0:41:22.65,双语,,0,0,0,,{\fad(110,110)}- 可是……\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- But, uh--
+Dialogue: 0,0:41:22.83,0:41:24.61,双语,,0,0,0,,{\fad(110,110)}- 你再也回不到从前了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- You're a changed man forever.
+Dialogue: 0,0:41:24.79,0:41:27.66,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【沉思的音乐】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1\1a&H78&}[pensive music]{\1a&H00&}{\i0}
+Dialogue: 0,0:41:27.83,0:41:29.53,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:41:29.84,0:41:34.01,双语,,0,0,0,,{\fad(110,110)}- 你该知道，我今晚要把文森特交给 FBI。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- You should know, I'm turning Vincente in to the FBI tonight.
+Dialogue: 0,0:41:34.19,0:41:37.89,双语,,0,0,0,,{\fad(110,110)}后果怎样，听天由命。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Let the chips fall where they may.
+Dialogue: 0,0:41:38.06,0:41:39.45,双语,,0,0,0,,{\fad(110,110)}- 那奥利维亚怎么办？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- What about Olivia?
+Dialogue: 0,0:41:39.63,0:41:40.80,双语,,0,0,0,,{\fad(110,110)}- 她要是想替他出头，\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- If she wants to come after him,
+Dialogue: 0,0:41:40.98,0:41:42.32,双语,,0,0,0,,{\fad(110,110)}就让她去跟司法部交涉。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}she can take it up with Justice.
+Dialogue: 0,0:41:42.50,0:41:49.38,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:41:49.55,0:41:50.86,双语,,0,0,0,,{\fad(110,110)}你一起去吗？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}You're coming with?
+Dialogue: 0,0:41:51.03,0:41:53.51,双语,,0,0,0,,{\fad(110,110)}- 哦，我等这句话等很久了，老兄。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Oh, I've been waiting for you, mate.
+Dialogue: 0,0:41:53.68,0:42:00.34,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:42:03.70,0:42:05.09,双语,,0,0,0,,{\fad(110,110)}- {\1a&H78&}【闷哼】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- {\1a&H78&}[grunts]{\1a&H00&}
+Dialogue: 0,0:42:07.05,0:42:08.09,双语,,0,0,0,,{\fad(110,110)}嗯。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Mm.
+Dialogue: 0,0:42:08.26,0:42:10.66,双语,,0,0,0,,{\fad(110,110)}你们俩都来了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Both of you.
+Dialogue: 0,0:42:10.83,0:42:13.44,双语,,0,0,0,,{\fad(110,110)}今天什么日子？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}What's the occasion?
+Dialogue: 0,0:42:13.62,0:42:15.32,双语,,0,0,0,,{\fad(110,110)}- 搬家。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Moving day.
+Dialogue: 0,0:42:15.49,0:42:16.80,双语,,0,0,0,,{\fad(110,110)}你要去联邦广场 26 号。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}You're going to 26 Federal Plaza.
+Dialogue: 0,0:42:16.97,0:42:18.06,双语,,0,0,0,,{\fad(110,110)}听说过吗？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}You ever heard of it?
+Dialogue: 0,0:42:18.23,0:42:21.02,双语,,0,0,0,,{\fad(110,110)}牢房、律师、法官。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Cell, lawyer, judge.
+Dialogue: 0,0:42:21.19,0:42:22.98,双语,,0,0,0,,{\fad(110,110)}想死扛？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}You wanna stonewall?
+Dialogue: 0,0:42:23.15,0:42:24.58,双语,,0,0,0,,{\fad(110,110)}找他们打去。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}Do it with them.
+Dialogue: 0,0:42:24.76,0:42:26.02,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【断电】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[power shuts off]{\1a&H00&}
+Dialogue: 0,0:42:26.20,0:42:27.89,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【紧张的音乐】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1\1a&H78&}[tense music]{\1a&H00&}{\i0}
+Dialogue: 0,0:42:28.07,0:42:29.76,双语,,0,0,0,,{\fad(110,110)}- 等等，那是什么声音？\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- Wait, what's that?
+Dialogue: 0,0:42:32.33,0:42:33.42,双语,,0,0,0,,{\fad(110,110)}- 他们找到我了。\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3}- They found me.
+Dialogue: 0,0:42:33.59,0:42:40.47,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:42:44.21,0:42:47.04,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【戏剧性的音乐】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\i1\1a&H78&}[dramatic music]{\1a&H00&}{\i0}
+Dialogue: 0,0:42:47.22,0:42:54.22,双语,,0,0,0,,{\fad(110,110)}{\c&H00C0E3FF&}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}\N{\fnSegoe UI Semibold\fs42\b0\bord2\c&H0000FFFF&\fsp0.3}{\i1}{\1a&H78&}♪{\1a&H00&} {\1a&H78&}♪{\1a&H00&}{\i0}
+Dialogue: 0,0:43:03.45,0:43:05.10,双语,,0,0,0,,{\fad(110,110)}{\1a&H78&}【狼嚎声】{\1a&H00&}\N{\fnMiSans\fs36\b0\bord2\c&H238EBA\fsp0.3\1a&H78&}[wolf howls]{\1a&H00&}
+
