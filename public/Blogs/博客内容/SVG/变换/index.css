@@ -1,0 +1,150 @@
+:root {
+  --中文代码混合字体:
+    font-family: "BitstromWera Nerd Font", "JetBrainsMono Nerd Font", "JetBrains Mono", "Google Sans Code",
+    ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Roboto Mono", "MiSans", "Noto Sans SC", 微软雅黑,
+    sans-serif;
+}
+
+canvas {
+  display: block;
+  touch-action: none;
+  user-select: none;
+}
+
+.绘图演示容器 {
+  position: relative;
+}
+
+.绘图演示容器 > .code-toolbar,
+.绘图演示容器 > .画布SVG代码 {
+  position: absolute;
+  bottom: 57px;
+  left: 4px;
+  z-index: 2;
+  max-width: calc(100% - 24px);
+  pointer-events: none;
+}
+
+.绘图演示容器 .画布SVG代码 {
+  overflow: hidden;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  backdrop-filter: blur(10px);
+}
+
+.绘图演示容器 > .code-toolbar > .画布SVG代码,
+.绘图演示容器 > .画布SVG代码 {
+  background: transparent !important;
+}
+
+.绘图演示容器 .code-toolbar > .toolbar {
+  display: none;
+}
+
+.画布SVG代码 code,
+#codeBox {
+  font-family:
+    "BitstromWera Nerd Font", "JetBrainsMono Nerd Font", "JetBrains Mono", "Google Sans Code", ui-monospace,
+    SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Roboto Mono", "MiSans", "Noto Sans SC", 微软雅黑, sans-serif;
+}
+
+.画布SVG代码 code {
+  font-size: 14px !important;
+  line-height: 1.5;
+  white-space: pre;
+}
+
+#codeBox code {
+  font-family: inherit;
+}
+
+.画布SVG代码 .code-number,
+#codeBox .code-number {
+  font-family:
+    "Google Sans Code", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono",
+    "Roboto Mono", monospace;
+}
+
+.画布SVG代码 .token.tag {
+  color: #ff7b72;
+}
+
+.画布SVG代码 .token.attr-name {
+  color: #7ee787;
+}
+
+.画布SVG代码 .token.attr-value {
+  color: #79c0ff;
+}
+
+.画布SVG代码 .token.path-command {
+  color: #ffa657;
+}
+
+.画布SVG代码 .token.path-comma {
+  color: #8c8c8c;
+}
+
+.画布SVG代码 .token.path-hash {
+  color: #15ac15;
+}
+
+.画布SVG代码 .token.path-quote {
+  color: #c48;
+}
+
+.画布SVG代码 .token.punctuation {
+  color: #8b949e;
+}
+
+.画布SVG代码 .token.comment {
+  color: #6e7681;
+}
+
+.tok-tag {
+  color: #4fc3f7;
+}
+
+.tok-attr {
+  color: #c792ea;
+}
+
+.tok-eq {
+  color: #789;
+}
+
+.tok-str {
+  color: #c3e88d;
+}
+
+.tok-path-command {
+  color: #ffa657;
+}
+
+.tok-path-comma {
+  color: #8c8c8c;
+}
+
+.tok-hash {
+  color: #15ac15;
+}
+
+.tok-quote {
+  color: #c48;
+}
+
+.tok-comment {
+  color: #7a7a7e;
+}
+
+figure[data-desc*="变换"] {
+  width: 100%;
+  height: 800px;
+}
+
+figure[data-desc] > iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+}

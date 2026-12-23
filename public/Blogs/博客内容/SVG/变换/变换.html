@@ -1,0 +1,2069 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SVG 变换</title>
+    <style>
+      :root {
+        --bg: #121212;
+        --panel-bg: rgba(28, 28, 30, 0.45);
+        --border: #3a3a3c;
+        --text: #e8e8ea;
+        --muted: #9a9a9e;
+        --accent: #4fc3f7;
+        --track: #2c2c30;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          "BitstromWera Nerd Font", "JetBrainsMono Nerd Font", "JetBrains Mono", "Google Sans Code", ui-monospace,
+          SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Roboto Mono", "MiSans", "Noto Sans SC", 微软雅黑,
+          sans-serif;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      button:focus-visible,
+      input:focus-visible,
+      .shape:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+
+      #pageContainer {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+      }
+
+      .transform-page {
+        position: absolute;
+        inset: 0;
+        display: none;
+        width: 100%;
+        height: 100%;
+      }
+
+      .transform-page.active {
+        display: block;
+      }
+
+      .transform-canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        background: #151518;
+        user-select: none;
+      }
+
+      .shape {
+        cursor: grab;
+        touch-action: none;
+        transition:
+          filter 120ms ease,
+          fill-opacity 120ms ease;
+      }
+
+      .shape.is-dragging {
+        cursor: grabbing;
+      }
+
+      .drag-ghost-layer {
+        opacity: 0.15;
+        pointer-events: none;
+      }
+
+      .anchor-guide {
+        fill: var(--anchor-color, #ffd54f);
+        cursor: grab;
+        touch-action: none;
+      }
+
+      .anchor-guide.is-dragging {
+        cursor: grabbing;
+      }
+
+      .anchor-hover-ring {
+        fill: none;
+        stroke: var(--anchor-color, #ffd54f);
+        stroke-width: 1.5;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 120ms ease;
+      }
+
+      .anchor-guide:hover + .anchor-hover-ring,
+      .anchor-guide.is-dragging + .anchor-hover-ring {
+        opacity: 1;
+      }
+
+      .shape:hover,
+      .shape.is-selected {
+        stroke-width: 2;
+      }
+
+      .shape[data-shape="rect"]:hover,
+      .shape[data-shape="rect"].is-selected,
+      .shape[data-shape="polygon"]:hover,
+      .shape[data-shape="polygon"].is-selected {
+        fill-opacity: 0.35;
+      }
+
+      .selection-frame {
+        --selection-dash-color: #aaa;
+        --selection-dash-length: 10px;
+        --selection-gap-length: 6px;
+        --selection-line-width: 1px;
+        position: absolute;
+        z-index: 2;
+        pointer-events: none;
+      }
+
+      .selection-outline {
+        display: block;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+
+      .selection-outline rect {
+        fill: none;
+        stroke: var(--selection-dash-color);
+        stroke-width: calc(var(--selection-line-width) / var(--selection-device-pixel-ratio, 1));
+        stroke-dasharray: var(--selection-dash-length) var(--selection-gap-length);
+        shape-rendering: crispEdges;
+        vector-effect: non-scaling-stroke;
+      }
+
+      #panel {
+        position: absolute;
+        top: 30px;
+        left: 40px;
+        z-index: 10;
+        max-width: calc(100vw - 80px);
+        max-height: calc(100vh - 20px);
+        padding: 12px 14px 14px;
+        overflow: auto;
+        background: var(--panel-bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        transition: box-shadow 100ms ease;
+      }
+
+      #panel::-webkit-scrollbar {
+        width: 8px;
+      }
+
+      #panel::-webkit-scrollbar-thumb {
+        background: #3a3a3c;
+        border-radius: 4px;
+      }
+
+      .toolbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .tool-button {
+        padding: 6px 12px;
+        background: #1c1c1e;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        color: var(--text);
+        font-size: 12px;
+        cursor: pointer;
+      }
+
+      .tool-button:hover:not(:disabled) {
+        border-color: var(--accent);
+      }
+
+      .tool-button.active {
+        background: #222a30;
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      .tool-button:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      #controls {
+        display: grid;
+        gap: 13px;
+        margin: 14px 0 0;
+        padding: 0;
+        border: 0;
+      }
+
+      #controls:disabled {
+        opacity: 0.42;
+      }
+
+      .control-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12px;
+      }
+
+      .control-head label {
+        color: lightsteelblue;
+      }
+
+      .control-label-key {
+        color: #e5c07b;
+      }
+
+      .control-value {
+        font-variant-numeric: tabular-nums;
+        color: var(--accent);
+        font-size: 12px;
+      }
+
+      .control-value .unit {
+        color: var(--muted);
+        margin-left: 2px;
+      }
+
+      input[type="range"] {
+        appearance: none;
+        width: 100%;
+        height: 4px;
+        margin: 0;
+        background: transparent;
+        outline: none;
+        cursor: pointer;
+      }
+
+      input[type="range"]::-webkit-slider-runnable-track {
+        height: 4px;
+        box-sizing: border-box;
+        border: 1px solid #e8e8ea55;
+        border-radius: 2px;
+        background: linear-gradient(to right, var(--accent) 0 var(--fill, 0%), var(--track) var(--fill, 0%) 100%);
+      }
+
+      input[type="range"]::-webkit-slider-thumb {
+        appearance: none;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--accent);
+        border: none;
+        margin-top: -6px;
+        cursor: pointer;
+      }
+
+      input[type="range"]::-moz-range-track {
+        height: 4px;
+        box-sizing: border-box;
+        border: 1px solid #e8e8ea55;
+        border-radius: 2px;
+        background: var(--track);
+      }
+
+      input[type="range"]::-moz-range-progress {
+        height: 4px;
+        border-radius: 2px;
+        background: var(--accent);
+      }
+
+      input[type="range"]::-moz-range-thumb {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--accent);
+        border: none;
+        cursor: pointer;
+      }
+
+      #panelOrb,
+      #codeBoxOrb {
+        position: fixed;
+        z-index: 40;
+        display: none;
+        cursor: pointer;
+        touch-action: none;
+        user-select: none;
+        filter: brightness(0.55) drop-shadow(0 3px 4px #0008);
+        transition: filter 150ms ease;
+      }
+
+      #panelOrb,
+      #codeBoxOrb {
+        width: 40px;
+        height: 40px;
+      }
+
+      #panelOrb:hover,
+      #panelOrb.is-dragging,
+      #codeBoxOrb:hover,
+      #codeBoxOrb.is-dragging {
+        filter: brightness(1) drop-shadow(0 3px 4px #0008);
+      }
+
+      #panelOrb.is-dragging,
+      #codeBoxOrb.is-dragging {
+        cursor: grabbing;
+      }
+
+      #codeBox {
+        position: absolute;
+        bottom: 20px;
+        left: 40px;
+        z-index: 10;
+        max-width: calc(100vw - 80px);
+        background: var(--panel-bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        overflow: visible;
+      }
+
+      #codeOut {
+        margin: 0;
+        padding: 12px 14px;
+        overflow: auto;
+        font-family: inherit;
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--text);
+        white-space: pre;
+        tab-size: 2;
+        transition: box-shadow 100ms ease;
+      }
+
+      #panel.is-padding-drag-active {
+        cursor: move;
+        box-shadow:
+          0 8px 24px rgba(0, 0, 0, 0.4),
+          inset 0 12px #fff1,
+          inset 0 -14px #fff1,
+          inset 14px 0 #fff1,
+          inset -14px 0 #fff1;
+      }
+
+      #codeOut.is-padding-drag-active {
+        cursor: move;
+        box-shadow:
+          inset 0 12px #fff1,
+          inset 0 -12px #fff1,
+          inset 14px 0 #fff1,
+          inset -14px 0 #fff1;
+      }
+
+      #transformOrder {
+        position: absolute;
+        right: 0;
+        top: 0;
+        display: flex;
+        gap: 10px;
+        padding: 5px;
+        border-radius: 8px;
+      }
+
+      #transformOrder[hidden] {
+        display: none;
+      }
+
+      .transform-order-arrow {
+        position: absolute;
+        z-index: 2;
+        width: 8px;
+        height: 12px;
+        color: color-mix(in srgb, #ffffff 75%, #808080);
+        mix-blend-mode: difference;
+        pointer-events: none;
+        transition: left 200ms ease-out;
+      }
+
+      .transform-order-item {
+        position: relative;
+        padding: 4px 8px;
+        background: transparent;
+        border: none;
+        border-radius: 5px;
+        color: var(--text);
+        font-size: 12px;
+        white-space: nowrap;
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
+        transition: transform 200ms ease-out;
+      }
+
+      .transform-order-item:hover {
+        background: #aaa;
+        color: black;
+      }
+
+      .transform-order-item.is-dragging {
+        z-index: 1;
+        background: #aaa;
+        color: black;
+        cursor: grabbing;
+        transition: none;
+      }
+
+      #codeOut::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+
+      #codeOut::-webkit-scrollbar-thumb {
+        background: #3a3a3c;
+        border-radius: 4px;
+      }
+
+      code {
+        font-family:
+          "BitstromWera Nerd Font", "JetBrainsMono Nerd Font", "JetBrains Mono", "Google Sans Code", ui-monospace,
+          SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Roboto Mono", "MiSans", "Noto Sans SC", 微软雅黑,
+          sans-serif;
+      }
+
+      .tok-tag {
+        color: #4fc3f7;
+      }
+
+      .tok-bracket {
+        color: #579;
+      }
+
+      .tok-attr {
+        color: #c792ea;
+      }
+
+      .tok-eq {
+        color: #789;
+      }
+
+      .tok-str {
+        color: #c3e88d;
+      }
+
+      .tok-quote {
+        color: #c48;
+      }
+
+      .code-number {
+        color: #f78c6c;
+      }
+
+      #copyBtn {
+        position: absolute;
+        right: 6px;
+        bottom: 6px;
+        z-index: 1;
+        padding: 4px 10px;
+        background: #242428;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        color: var(--text);
+        font-size: 13px;
+        cursor: pointer;
+      }
+
+      #copyBtn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      #pageNav {
+        position: fixed;
+        right: 12px;
+        bottom: 12px;
+        z-index: 30;
+        display: flex;
+        flex-direction: column;
+        background: var(--panel-bg);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        box-shadow: 0 8px 24px #0006;
+        backdrop-filter: blur(10px);
+      }
+
+      #pageNav::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: 0;
+        left: 0;
+        box-sizing: border-box;
+        height: var(--indicator-height, 32px);
+        background: #22333c;
+        border: 1.5px solid var(--accent);
+        border-radius: 6px;
+        transform: translateY(var(--indicator-y, 0px));
+        transition:
+          transform 250ms ease-out,
+          height 250ms ease-out;
+        pointer-events: none;
+      }
+
+      .page-button {
+        position: relative;
+        z-index: 1;
+        min-width: 48px;
+        padding: 7px 10px;
+        background: transparent;
+        border: 1.5px solid transparent;
+        border-radius: 6px;
+        color: var(--muted);
+        font-size: 12px;
+        cursor: pointer;
+      }
+
+      .page-button:hover {
+        color: var(--text);
+        background: #ffffff0a;
+      }
+
+      .page-button.active {
+        background: transparent;
+        border-color: transparent;
+        color: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    <main id="pageContainer" aria-label="SVG 变换演示">
+      <section class="transform-page active" data-page="translate" aria-label="平移页面">
+        <svg class="transform-canvas" viewBox="-500 -350 1000 700" preserveAspectRatio="xMidYMid slice"></svg>
+      </section>
+      <section class="transform-page" data-page="skew" aria-label="倾斜页面" aria-hidden="true">
+        <svg class="transform-canvas" viewBox="-500 -350 1000 700" preserveAspectRatio="xMidYMid slice"></svg>
+      </section>
+      <section class="transform-page" data-page="scale" aria-label="缩放页面" aria-hidden="true">
+        <svg class="transform-canvas" viewBox="-500 -350 1000 700" preserveAspectRatio="xMidYMid slice"></svg>
+      </section>
+      <section class="transform-page" data-page="rotate" aria-label="旋转页面" aria-hidden="true">
+        <svg class="transform-canvas" viewBox="-500 -350 1000 700" preserveAspectRatio="xMidYMid slice"></svg>
+      </section>
+      <section class="transform-page" data-page="matrix" aria-label="矩阵页面" aria-hidden="true">
+        <svg class="transform-canvas" viewBox="-500 -350 1000 700" preserveAspectRatio="xMidYMid slice"></svg>
+      </section>
+    </main>
+
+    <svg id="panelOrb" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="button" aria-label="将面板移回视口">
+      <image href="../Images/配置.svg" width="24" height="24" />
+    </svg>
+    <svg
+      id="codeBoxOrb"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 52 52"
+      role="button"
+      aria-label="将代码面板移回视口"
+    >
+      <image href="../Images/代码.svg" width="52" height="52" />
+    </svg>
+
+    <section id="panel" aria-label="变换控制面板">
+      <div class="toolbar">
+        <button class="tool-button" id="groupBtn" type="button" aria-pressed="false">编组</button>
+        <button class="tool-button" id="resetBtn" type="button">重置</button>
+      </div>
+      <fieldset id="controls" disabled></fieldset>
+    </section>
+
+    <section id="codeBox" aria-label="实时 SVG 代码">
+      <div id="transformOrder" aria-label="变换应用顺序" hidden></div>
+      <pre id="codeOut"><code></code></pre>
+      <button id="copyBtn" type="button">复制</button>
+    </section>
+
+    <nav id="pageNav" aria-label="变换页面切换">
+      <button class="page-button active" type="button" data-target="translate" aria-pressed="true">平移</button>
+      <button class="page-button" type="button" data-target="skew" aria-pressed="false">倾斜</button>
+      <button class="page-button" type="button" data-target="scale" aria-pressed="false">缩放</button>
+      <button class="page-button" type="button" data-target="rotate" aria-pressed="false">旋转</button>
+      <button class="page-button" type="button" data-target="matrix" aria-pressed="false">矩阵</button>
+    </nav>
+
+    <script>
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const SNAP_TOLERANCE = 5;
+      const panel = document.getElementById("panel");
+      const codeBox = document.getElementById("codeBox");
+      const codeOut = document.getElementById("codeOut");
+      const transformOrder = document.getElementById("transformOrder");
+      const panelOrb = document.getElementById("panelOrb");
+      const codeBoxOrb = document.getElementById("codeBoxOrb");
+      const PANEL_VIEWPORT_MARGIN = 10;
+      const PANEL_ORB_RADIUS = 20;
+      const PANEL_ORB_VIEWPORT_MARGIN = 10;
+      const CODE_BOX_ORB_RADIUS = 20;
+      const CODE_BOX_ORB_VIEWPORT_MARGIN = 10;
+      const SHAPE_NAMES = { rect: "矩形", polygon: "正五角星", text: "文本", group: "编组" };
+      const TRANSFORM_NAMES = { translate: "平移", skew: "倾斜", scale: "缩放", rotate: "旋转" };
+      const ANCHOR_COLORS = { rect: "#4fc3f7", polygon: "#ffd54f", text: "#fff", group: "#ffd54f" };
+      const PAGE_CONFIGS = {
+        translate: {
+          name: "平移",
+          syntax: "translate(x, y)",
+          defaults: { x: 0, y: 0 },
+          controls: [
+            { key: "x", label: "水平平移", min: -250, max: 250, step: 1, unit: "px" },
+            { key: "y", label: "垂直平移", min: -250, max: 250, step: 1, unit: "px" },
+          ],
+        },
+        skew: {
+          name: "倾斜",
+          syntax: "skewX(angle) skewY(angle)",
+          defaults: { x: 0, y: 0 },
+          controls: [
+            { key: "x", label: "水平倾斜", min: -60, max: 60, step: 1, unit: "°" },
+            { key: "y", label: "垂直倾斜", min: -60, max: 60, step: 1, unit: "°" },
+          ],
+        },
+        scale: {
+          name: "缩放",
+          syntax: "scale(x, y)",
+          defaults: { x: 1, y: 1 },
+          controls: [
+            { key: "x", label: "水平缩放", min: -2, max: 2, step: 0.1, unit: "倍" },
+            { key: "y", label: "垂直缩放", min: -2, max: 2, step: 0.1, unit: "倍" },
+          ],
+        },
+        rotate: {
+          name: "旋转",
+          syntax: "rotate(angle, cx, cy)",
+          defaults: { angle: 0, cx: 0, cy: 0 },
+          controls: [
+            { key: "angle", label: "旋转角度", min: -180, max: 180, step: 1, unit: "°" },
+            { key: "cx", label: "锚点 x", min: -500, max: 500, step: 1, unit: "px" },
+            { key: "cy", label: "锚点 y", min: -350, max: 350, step: 1, unit: "px" },
+          ],
+        },
+        matrix: {
+          name: "矩阵",
+          syntax: "matrix(a, b, c, d, e, f)",
+          defaults: { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 },
+          controls: [
+            { key: "a", label: "a 水平缩放", min: -2, max: 2, step: 0.1, unit: "" },
+            { key: "b", label: "b 水平倾斜", min: -2, max: 2, step: 0.1, unit: "" },
+            { key: "c", label: "c 垂直倾斜", min: -2, max: 2, step: 0.1, unit: "" },
+            { key: "d", label: "d 垂直缩放", min: -2, max: 2, step: 0.1, unit: "" },
+            { key: "e", label: "e 水平平移", min: -250, max: 250, step: 1, unit: "px" },
+            { key: "f", label: "f 垂直平移", min: -250, max: 250, step: 1, unit: "px" },
+          ],
+        },
+      };
+
+      const pages = new Map();
+      let currentType = "translate";
+
+      function createElement(tag, attributes = {}, text = "") {
+        const element = document.createElementNS(SVG_NS, tag);
+        Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
+        if (text) element.textContent = text;
+        return element;
+      }
+
+      function createValues(defaults) {
+        return Object.fromEntries(Object.keys(SHAPE_NAMES).map((target) => [target, { ...defaults }]));
+      }
+
+      function createPositions() {
+        return Object.fromEntries(Object.keys(SHAPE_NAMES).map((target) => [target, { x: 0, y: 0 }]));
+      }
+
+      function createTransformOrders(type) {
+        const order = type !== "translate" && TRANSFORM_NAMES[type] ? ["translate", type] : [];
+        return Object.fromEntries(Object.keys(SHAPE_NAMES).map((target) => [target, [...order]]));
+      }
+
+      function initializePage(section) {
+        const type = section.dataset.page;
+        const config = PAGE_CONFIGS[type];
+        const svg = section.querySelector("svg");
+        const defs = createElement("defs");
+        const pattern = createElement("pattern", {
+          id: `grid-${type}`,
+          width: 50,
+          height: 50,
+          patternUnits: "userSpaceOnUse",
+        });
+        pattern.append(
+          createElement("path", {
+            d: "M 50 0 L 0 0 0 50",
+            fill: "none",
+            stroke: "#ffffff",
+            "stroke-opacity": 0.055,
+            "stroke-width": 1,
+          }),
+        );
+        defs.append(pattern);
+        const background = createElement("rect", {
+          x: -500,
+          y: -350,
+          width: 1000,
+          height: 700,
+          fill: `url(#grid-${type})`,
+          "pointer-events": "none",
+        });
+        const axes = createElement("g", { "pointer-events": "none" });
+        axes.append(
+          createElement("line", { x1: -500, y1: 0, x2: 500, y2: 0, stroke: "#ffffff", "stroke-opacity": 0.12 }),
+          createElement("line", { x1: 0, y1: -350, x2: 0, y2: 350, stroke: "#ffffff", "stroke-opacity": 0.12 }),
+        );
+        const anchorGuide =
+          type === "translate"
+            ? null
+            : createElement("circle", {
+                class: "anchor-guide",
+                cx: 0,
+                cy: 0,
+                r: 6,
+                fill: "#ffd54f",
+                stroke: "#121212",
+                "stroke-width": 2,
+                role: "button",
+                tabindex: 0,
+                "aria-label": "拖拽变换锚点",
+                visibility: "hidden",
+              });
+        const anchorHoverRing =
+          type === "translate"
+            ? null
+            : createElement("circle", {
+                class: "anchor-hover-ring",
+                cx: 0,
+                cy: 0,
+                r: 10,
+                "aria-hidden": "true",
+                visibility: "hidden",
+              });
+        const shapeLayer = createElement("g", { class: "shape-layer" });
+        const rect = createElement("rect", {
+          class: "shape",
+          "data-shape": "rect",
+          x: 64,
+          y: 23,
+          width: 190,
+          height: 130,
+          fill: "#4fc3f7",
+          "fill-opacity": 0.15,
+          stroke: "#8cddff",
+          "stroke-width": 1,
+          role: "button",
+          tabindex: 0,
+          "aria-label": "选择矩形",
+        });
+        const polygon = createElement("polygon", {
+          class: "shape",
+          "data-shape": "polygon",
+          points:
+            "42,-275 74.33,-189.5 165.64,-185.16 94.31,-128 118.39,-39.84 42,-90 -34.39,-39.84 -10.31,-128 -81.64,-185.16 9.67,-189.5",
+          fill: "#ffb74d",
+          "fill-opacity": 0.15,
+          stroke: "#ffd54f",
+          "stroke-width": 1,
+          role: "button",
+          tabindex: 0,
+          "aria-label": "选择正五角星",
+        });
+        const text = createElement(
+          "text",
+          {
+            class: "shape",
+            "data-shape": "text",
+            x: -250,
+            y: 106,
+            fill: "#aaa",
+            "font-size": 76,
+            "font-family": "Consolas, 微软雅黑, sans-serif",
+            role: "button",
+            tabindex: 0,
+            "aria-label": "选择文本",
+          },
+          "变换",
+        );
+        shapeLayer.append(rect, polygon, text);
+        const ghostLayer = createElement("g", { class: "drag-ghost-layer", "aria-hidden": "true" });
+        svg.append(defs, background, axes, ghostLayer, shapeLayer);
+        if (anchorGuide) svg.append(anchorGuide, anchorHoverRing);
+        const selectionFrame = document.createElement("div");
+        selectionFrame.className = "selection-frame";
+        const selectionOutline = createElement("svg", { class: "selection-outline", "aria-hidden": "true" });
+        selectionOutline.append(createElement("rect", { x: 0, y: 0, width: "100%", height: "100%" }));
+        selectionFrame.append(selectionOutline);
+        selectionFrame.hidden = true;
+        section.append(selectionFrame);
+
+        const state = {
+          section,
+          svg,
+          shapeLayer,
+          ghostLayer,
+          anchorGuide,
+          anchorHoverRing,
+          selectionFrame,
+          config,
+          grouped: false,
+          selected: null,
+          values: createValues(config.defaults),
+          positions: createPositions(),
+          anchors: createPositions(),
+          transformOrders: createTransformOrders(type),
+          drag: null,
+          anchorDrag: null,
+          resetAnimation: null,
+          suppressClick: false,
+          framePending: false,
+        };
+        pages.set(type, state);
+        if (anchorGuide) bindAnchorDrag(state);
+
+        [rect, polygon, text].forEach((shape) => {
+          const originalShape = shape.cloneNode(true);
+          originalShape.classList.add("original-shape");
+          originalShape.setAttribute("data-ghost-shape", shape.dataset.shape);
+          originalShape.setAttribute("transform", getTransform(type, config.defaults, { x: 0, y: 0 }));
+          originalShape.setAttribute("visibility", "hidden");
+          originalShape.removeAttribute("data-shape");
+          originalShape.removeAttribute("tabindex");
+          originalShape.removeAttribute("role");
+          originalShape.removeAttribute("aria-label");
+          ghostLayer.append(originalShape);
+          bindShapeDrag(state, shape);
+          shape.addEventListener("click", (event) => {
+            event.stopPropagation();
+            if (state.suppressClick) {
+              state.suppressClick = false;
+              return;
+            }
+            selectShape(state, state.grouped ? "group" : shape.dataset.shape);
+          });
+          shape.addEventListener("keydown", (event) => {
+            if (event.key !== "Enter" && event.key !== " ") return;
+            event.preventDefault();
+            selectShape(state, state.grouped ? "group" : shape.dataset.shape);
+          });
+        });
+        svg.addEventListener("click", (event) => {
+          if (!event.target.closest(".shape")) selectShape(state, null);
+        });
+      }
+
+      function formatNumber(value) {
+        return String(Number(Number(value).toFixed(2)));
+      }
+
+      function cancelResetAnimation(state) {
+        if (state.resetAnimation !== null) cancelAnimationFrame(state.resetAnimation);
+        state.resetAnimation = null;
+      }
+
+      function resetPage(state) {
+        cancelResetAnimation(state);
+        const type = state.section.dataset.page;
+        const startValues = Object.fromEntries(
+          Object.entries(state.values).map(([target, values]) => [target, { ...values }]),
+        );
+        const startPositions = Object.fromEntries(
+          Object.entries(state.positions).map(([target, position]) => [target, { ...position }]),
+        );
+        const startAnchors = Object.fromEntries(
+          Object.entries(state.anchors).map(([target, anchor]) => [target, { ...anchor }]),
+        );
+        const startedAt = performance.now();
+        const animate = (now) => {
+          const progress = Math.min((now - startedAt) / 500, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          Object.keys(SHAPE_NAMES).forEach((target) => {
+            Object.keys(state.config.defaults).forEach((key) => {
+              const value = startValues[target][key] + (state.config.defaults[key] - startValues[target][key]) * eased;
+              const isInteger =
+                (type === "translate" && (key === "x" || key === "y")) ||
+                (type === "rotate" && (key === "cx" || key === "cy")) ||
+                (type === "matrix" && (key === "e" || key === "f"));
+              state.values[target][key] = isInteger ? Math.round(value) : value;
+            });
+            state.positions[target].x = Math.round(startPositions[target].x * (1 - eased));
+            state.positions[target].y = Math.round(startPositions[target].y * (1 - eased));
+            state.anchors[target].x = Math.round(startAnchors[target].x * (1 - eased));
+            state.anchors[target].y = Math.round(startAnchors[target].y * (1 - eased));
+          });
+          renderTransforms(state);
+          if (state === pages.get(currentType)) {
+            syncControls();
+            updateCode();
+          }
+          if (progress < 1) state.resetAnimation = requestAnimationFrame(animate);
+          else state.resetAnimation = null;
+        };
+        state.resetAnimation = requestAnimationFrame(animate);
+      }
+
+      function getAnchor(state, target) {
+        if (state.section.dataset.page === "rotate") {
+          return { x: state.values[target].cx, y: state.values[target].cy };
+        }
+        return state.anchors[target];
+      }
+
+      function getTransform(type, values, anchor, position = { x: 0, y: 0 }, forCode = false) {
+        if (type === "translate") {
+          if (forCode && Number(formatNumber(values.x)) === 0 && Number(formatNumber(values.y)) === 0) return "";
+          return `translate(${formatNumber(values.x)} ${formatNumber(values.y)})`;
+        }
+        let transform = "";
+        if (type === "rotate") {
+          if (!forCode || Number(formatNumber(values.angle)) !== 0) {
+            transform =
+              forCode && Number(formatNumber(anchor.x)) === 0 && Number(formatNumber(anchor.y)) === 0
+                ? `rotate(${formatNumber(values.angle)})`
+                : `rotate(${formatNumber(values.angle)} ${formatNumber(anchor.x)} ${formatNumber(anchor.y)})`;
+          }
+        } else if (type === "skew") {
+          const functions = [];
+          if (!forCode || Number(formatNumber(values.x)) !== 0) functions.push(`skewX(${formatNumber(values.x)})`);
+          if (!forCode || Number(formatNumber(values.y)) !== 0) functions.push(`skewY(${formatNumber(values.y)})`);
+          transform = functions.join(" ");
+        } else if (type === "scale") {
+          if (!forCode || !isIdentity(type, values)) {
+            transform = `scale(${formatNumber(values.x)} ${formatNumber(values.y)})`;
+          }
+        } else if (!forCode || !isIdentity(type, values)) {
+          transform = `matrix(${["a", "b", "c", "d", "e", "f"].map((key) => formatNumber(values[key])).join(" ")})`;
+        }
+        const hasAnchor =
+          Boolean(transform) &&
+          type !== "rotate" &&
+          (Number(formatNumber(anchor.x)) !== 0 || Number(formatNumber(anchor.y)) !== 0);
+        const leadingPosition = hasAnchor ? { x: position.x + anchor.x, y: position.y + anchor.y } : position;
+        const transforms = [];
+        if (Number(formatNumber(leadingPosition.x)) !== 0 || Number(formatNumber(leadingPosition.y)) !== 0) {
+          transforms.push(`translate(${formatNumber(leadingPosition.x)} ${formatNumber(leadingPosition.y)})`);
+        }
+        if (transform) transforms.push(transform);
+        if (hasAnchor) transforms.push(`translate(${formatNumber(-anchor.x)} ${formatNumber(-anchor.y)})`);
+        return transforms.join(" ");
+      }
+
+      function getTargetTransform(state, target, forCode = false) {
+        const type = state.section.dataset.page;
+        const order = state.transformOrders?.[target];
+        if (["skew", "scale", "rotate"].includes(type) && order?.[0] === type) {
+          const primary = getTransform(type, state.values[target], getAnchor(state, target), { x: 0, y: 0 }, forCode);
+          const position = state.positions[target];
+          const translation =
+            Number(formatNumber(position.x)) !== 0 || Number(formatNumber(position.y)) !== 0
+              ? `translate(${formatNumber(position.x)} ${formatNumber(position.y)})`
+              : "";
+          return [primary, translation].filter(Boolean).join(" ");
+        }
+        return getTransform(type, state.values[target], getAnchor(state, target), state.positions[target], forCode);
+      }
+
+      function hasTransform(state, target) {
+        const type = state.section.dataset.page;
+        const position = state.positions[target];
+        return !isIdentity(type, state.values[target]) || position.x !== 0 || position.y !== 0;
+      }
+
+      function isIdentity(type, values) {
+        const defaults = PAGE_CONFIGS[type].defaults;
+        return Object.keys(defaults).every((key) => Number(values[key]) === defaults[key]);
+      }
+
+      function getShapes(state) {
+        return Array.from(state.shapeLayer.querySelectorAll(".shape"));
+      }
+
+      function syncGroup(state) {
+        const shapes = getShapes(state);
+        let group = state.shapeLayer.querySelector(".transform-group");
+        if (state.grouped && !group) {
+          group = createElement("g", { class: "transform-group" });
+          state.shapeLayer.insertBefore(group, shapes[0]);
+          shapes.forEach((shape) => group.appendChild(shape));
+        } else if (!state.grouped && group) {
+          shapes.forEach((shape) => state.shapeLayer.insertBefore(shape, group));
+          group.remove();
+        }
+      }
+
+      function boundsFromPoints(points) {
+        return {
+          left: Math.min(...points.map((point) => point.x)),
+          top: Math.min(...points.map((point) => point.y)),
+          right: Math.max(...points.map((point) => point.x)),
+          bottom: Math.max(...points.map((point) => point.y)),
+        };
+      }
+
+      function getShapeScreenBounds(shape) {
+        const matrix = shape.getScreenCTM();
+        if (shape.tagName === "rect") {
+          const x = shape.x.baseVal.value;
+          const y = shape.y.baseVal.value;
+          const width = shape.width.baseVal.value;
+          const height = shape.height.baseVal.value;
+          return boundsFromPoints(
+            [
+              [x, y],
+              [x + width, y],
+              [x + width, y + height],
+              [x, y + height],
+            ].map(([px, py]) => new DOMPoint(px, py).matrixTransform(matrix)),
+          );
+        }
+        if (shape.tagName === "polygon") {
+          const points = Array.from({ length: shape.points.numberOfItems }, (_, index) => {
+            const point = shape.points.getItem(index);
+            return new DOMPoint(point.x, point.y).matrixTransform(matrix);
+          });
+          return boundsFromPoints(points);
+        }
+        const rect = shape.getBoundingClientRect();
+        return { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom };
+      }
+
+      function getSelectionScreenBounds(state) {
+        if (state.selected === "group") {
+          const bounds = getShapes(state).map(getShapeScreenBounds);
+          return {
+            left: Math.min(...bounds.map((bound) => bound.left)),
+            top: Math.min(...bounds.map((bound) => bound.top)),
+            right: Math.max(...bounds.map((bound) => bound.right)),
+            bottom: Math.max(...bounds.map((bound) => bound.bottom)),
+          };
+        }
+        const shape = state.shapeLayer.querySelector(`[data-shape="${state.selected}"]`);
+        return shape ? getShapeScreenBounds(shape) : null;
+      }
+
+      function updateSelectionFrame(state) {
+        if (!state.selected || !state.section.classList.contains("active")) {
+          state.selectionFrame.hidden = true;
+          return;
+        }
+        const bounds = getSelectionScreenBounds(state);
+        if (!bounds) {
+          state.selectionFrame.hidden = true;
+          return;
+        }
+        const pageRect = state.section.getBoundingClientRect();
+        state.selectionFrame.style.setProperty("--selection-device-pixel-ratio", window.devicePixelRatio);
+        state.selectionFrame.style.left = `${Math.round(bounds.left - pageRect.left - 4)}px`;
+        state.selectionFrame.style.top = `${Math.round(bounds.top - pageRect.top - 4)}px`;
+        state.selectionFrame.style.width = `${Math.round(bounds.right - bounds.left + 8)}px`;
+        state.selectionFrame.style.height = `${Math.round(bounds.bottom - bounds.top + 8)}px`;
+        state.selectionFrame.hidden = false;
+      }
+
+      function syncSelectionFrame(state) {
+        updateSelectionFrame(state);
+        if (state.framePending) return;
+        state.framePending = true;
+        requestAnimationFrame(() => {
+          state.framePending = false;
+          updateSelectionFrame(state);
+        });
+      }
+
+      function renderTransforms(state) {
+        getShapes(state).forEach((shape) => {
+          const target = shape.dataset.shape;
+          shape.setAttribute("transform", getTargetTransform(state, target));
+          const selected = state.selected === target || state.selected === "group";
+          shape.classList.toggle("is-selected", selected);
+          shape.setAttribute("aria-pressed", String(selected));
+        });
+        const group = state.shapeLayer.querySelector(".transform-group");
+        if (group) group.setAttribute("transform", getTargetTransform(state, "group"));
+        syncOriginalShapes(state);
+        if (state.anchorGuide) {
+          state.svg.style.setProperty("--anchor-color", ANCHOR_COLORS[state.selected] || "#ffd54f");
+          const visibility = state.selected ? "visible" : "hidden";
+          const anchor = getAnchor(state, state.selected || "group");
+          state.anchorGuide.setAttribute("cx", anchor.x);
+          state.anchorGuide.setAttribute("cy", anchor.y);
+          state.anchorGuide.setAttribute("visibility", visibility);
+          state.anchorHoverRing.setAttribute("cx", anchor.x);
+          state.anchorHoverRing.setAttribute("cy", anchor.y);
+          state.anchorHoverRing.setAttribute("visibility", visibility);
+        }
+        syncSelectionFrame(state);
+      }
+
+      function toSvgPoint(svg, event) {
+        const point = svg.createSVGPoint();
+        point.x = event.clientX;
+        point.y = event.clientY;
+        return point.matrixTransform(svg.getScreenCTM().inverse());
+      }
+
+      function getOriginalShapeCenter(state) {
+        if (!state.selected || state.selected === "group") return null;
+        const originalShape = state.ghostLayer.querySelector(`[data-ghost-shape="${state.selected}"]`);
+        const bounds = originalShape.getBBox();
+        return {
+          x: Math.round(bounds.x + bounds.width / 2),
+          y: Math.round(bounds.y + bounds.height / 2),
+        };
+      }
+
+      function snapAnchor(drag, position, pointerPosition) {
+        const snapCoordinate = (value, pointerValue, center) => {
+          if (Math.abs(pointerValue) <= SNAP_TOLERANCE) return 0;
+          if (center !== null && Math.abs(pointerValue - center) <= SNAP_TOLERANCE) return center;
+          return value;
+        };
+        return {
+          x: snapCoordinate(position.x, pointerPosition.x, drag.snapCenter?.x ?? null),
+          y: snapCoordinate(position.y, pointerPosition.y, drag.snapCenter?.y ?? null),
+        };
+      }
+
+      function bindAnchorDrag(state) {
+        const anchor = state.anchorGuide;
+        anchor.addEventListener("click", (event) => event.stopPropagation());
+        anchor.addEventListener("pointerdown", (event) => {
+          if (!state.selected || (event.pointerType === "mouse" && event.button !== 0)) return;
+          cancelResetAnimation(state);
+          event.preventDefault();
+          event.stopPropagation();
+          state.anchorDrag = {
+            pointerId: event.pointerId,
+            target: state.selected,
+            start: toSvgPoint(state.svg, event),
+            startAnchor: { ...getAnchor(state, state.selected) },
+            snapCenter: getOriginalShapeCenter(state),
+          };
+          anchor.classList.add("is-dragging");
+          anchor.setPointerCapture(event.pointerId);
+        });
+        anchor.addEventListener("pointermove", (event) => {
+          const drag = state.anchorDrag;
+          if (!drag || drag.pointerId !== event.pointerId) return;
+          event.preventDefault();
+          event.stopPropagation();
+          const current = toSvgPoint(state.svg, event);
+          const position = snapAnchor(
+            drag,
+            {
+              x: Math.round(drag.startAnchor.x + current.x - drag.start.x),
+              y: Math.round(drag.startAnchor.y + current.y - drag.start.y),
+            },
+            current,
+          );
+          if (state.section.dataset.page === "rotate") {
+            state.values[drag.target].cx = position.x;
+            state.values[drag.target].cy = position.y;
+            if (state === pages.get(currentType)) syncControls();
+          } else {
+            state.anchors[drag.target].x = position.x;
+            state.anchors[drag.target].y = position.y;
+          }
+          renderTransforms(state);
+          updateCode();
+        });
+        const finishDrag = (event) => {
+          if (!state.anchorDrag || state.anchorDrag.pointerId !== event.pointerId) return;
+          state.anchorDrag = null;
+          anchor.classList.remove("is-dragging");
+        };
+        anchor.addEventListener("pointerup", finishDrag);
+        anchor.addEventListener("pointercancel", finishDrag);
+      }
+
+      function getShapeCenter(shape) {
+        const matrix = shape.getCTM();
+        const svgMatrix = shape.ownerSVGElement.getCTM();
+        if (!matrix || !svgMatrix) return null;
+        const bounds = shape.getBBox();
+        const relativeMatrix = svgMatrix.inverse().multiply(matrix);
+        return new DOMPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2).matrixTransform(relativeMatrix);
+      }
+
+      function syncOriginalShapes(state) {
+        const selectedTargets =
+          state.selected === "group" ? ["rect", "polygon", "text"] : state.selected ? [state.selected] : [];
+        const active = state.section.classList.contains("active");
+        state.ghostLayer.querySelectorAll("[data-ghost-shape]").forEach((originalShape) => {
+          const target = originalShape.dataset.ghostShape;
+          let visible = active && selectedTargets.includes(target);
+          if (visible) {
+            const shape = state.shapeLayer.querySelector(`[data-shape="${target}"]`);
+            const center = getShapeCenter(shape);
+            const originalCenter = getShapeCenter(originalShape);
+            visible =
+              center &&
+              originalCenter &&
+              (Math.abs(center.x - originalCenter.x) > 0.1 || Math.abs(center.y - originalCenter.y) > 0.1);
+          }
+          originalShape.setAttribute("visibility", visible ? "visible" : "hidden");
+        });
+      }
+
+      function snapShapeToInitial(state, shape, position, previousPosition) {
+        const center = getShapeCenter(shape);
+        const originalShape = state.ghostLayer.querySelector(`[data-ghost-shape="${shape.dataset.shape}"]`);
+        const originalCenter = getShapeCenter(originalShape);
+        if (!center || !originalCenter) return position;
+        const projected = {
+          x: center.x + position.x - previousPosition.x,
+          y: center.y + position.y - previousPosition.y,
+        };
+        return {
+          x:
+            Math.abs(projected.x - originalCenter.x) <= SNAP_TOLERANCE
+              ? position.x + originalCenter.x - projected.x
+              : position.x,
+          y:
+            Math.abs(projected.y - originalCenter.y) <= SNAP_TOLERANCE
+              ? position.y + originalCenter.y - projected.y
+              : position.y,
+        };
+      }
+
+      function bindShapeDrag(state, shape) {
+        shape.addEventListener("pointerdown", (event) => {
+          if (event.pointerType === "mouse" && event.button !== 0) return;
+          cancelResetAnimation(state);
+          event.preventDefault();
+          event.stopPropagation();
+          const target = state.grouped ? "group" : shape.dataset.shape;
+          state.suppressClick = false;
+          const type = state.section.dataset.page;
+          const start = toSvgPoint(state.svg, event);
+          const startPosition =
+            type === "translate"
+              ? { x: state.values[target].x, y: state.values[target].y }
+              : { ...state.positions[target] };
+          state.drag = {
+            pointerId: event.pointerId,
+            target,
+            start,
+            startPosition,
+            clientStart: { x: event.clientX, y: event.clientY },
+            moved: false,
+          };
+          shape.classList.add("is-dragging");
+          shape.setPointerCapture(event.pointerId);
+        });
+        shape.addEventListener("pointermove", (event) => {
+          const drag = state.drag;
+          if (!drag || drag.pointerId !== event.pointerId) return;
+          event.preventDefault();
+          event.stopPropagation();
+          if (event.clientX !== drag.clientStart.x || event.clientY !== drag.clientStart.y) drag.moved = true;
+          const current = toSvgPoint(state.svg, event);
+          const type = state.section.dataset.page;
+          const previousPosition =
+            type === "translate"
+              ? { x: state.values[drag.target].x, y: state.values[drag.target].y }
+              : { ...state.positions[drag.target] };
+          let position = {
+            x: Math.round(drag.startPosition.x + current.x - drag.start.x),
+            y: Math.round(drag.startPosition.y + current.y - drag.start.y),
+          };
+          position = snapShapeToInitial(state, shape, position, previousPosition);
+          if (type === "translate") {
+            state.values[drag.target].x = position.x;
+            state.values[drag.target].y = position.y;
+            if (state === pages.get(currentType)) syncControls();
+          } else {
+            state.positions[drag.target].x = position.x;
+            state.positions[drag.target].y = position.y;
+          }
+          renderTransforms(state);
+          updateCode();
+        });
+        const finishDrag = (event) => {
+          if (!state.drag || state.drag.pointerId !== event.pointerId) return;
+          state.suppressClick = event.type === "pointerup" && state.drag.moved;
+          state.drag = null;
+          shape.classList.remove("is-dragging");
+        };
+        shape.addEventListener("pointerup", finishDrag);
+        shape.addEventListener("pointercancel", finishDrag);
+      }
+
+      function selectShape(state, target) {
+        state.selected = target;
+        renderTransforms(state);
+        if (state === pages.get(currentType)) {
+          buildControls();
+          updatePanel();
+          updateCode();
+        }
+      }
+
+      function snapSliderValue(control, value) {
+        const tolerance = Math.max(Number(control.step), (control.max - control.min) * 0.01);
+        return Math.abs(value) <= tolerance ? 0 : value;
+      }
+
+      function buildControls() {
+        const state = pages.get(currentType);
+        const controls = document.getElementById("controls");
+        controls.replaceChildren();
+        state.config.controls.forEach((control) => {
+          const wrapper = document.createElement("div");
+          wrapper.className = "control";
+          const head = document.createElement("div");
+          head.className = "control-head";
+          const label = document.createElement("label");
+          label.htmlFor = `${currentType}-${control.key}`;
+          if (currentType === "matrix") {
+            const [key, text] = control.label.split(" ");
+            const keyElement = document.createElement("span");
+            keyElement.className = "control-label-key";
+            keyElement.textContent = key;
+            label.append(keyElement, document.createTextNode(` ${text}`));
+          } else {
+            label.textContent = control.label;
+          }
+          const output = document.createElement("output");
+          output.className = "control-value";
+          const number = document.createElement("span");
+          const unit = document.createElement("span");
+          unit.className = "unit";
+          unit.textContent = control.unit;
+          output.append(number, unit);
+          output._number = number;
+          const range = document.createElement("input");
+          range.type = "range";
+          range.id = `${currentType}-${control.key}`;
+          range.min = control.min;
+          range.max = control.max;
+          range.step = control.step;
+          range.dataset.key = control.key;
+          range.addEventListener("input", () => {
+            if (!state.selected) return;
+            cancelResetAnimation(state);
+            const value = snapSliderValue(control, Number(range.value));
+            state.values[state.selected][control.key] = value;
+            syncRange(range, output, control, value);
+            renderTransforms(state);
+            updateCode();
+          });
+          head.append(label, output);
+          wrapper.append(head, range);
+          controls.appendChild(wrapper);
+          range._output = output;
+          range._control = control;
+        });
+        syncControls();
+      }
+
+      function syncRange(range, output, control, value) {
+        range.value = value;
+        const fill = ((value - control.min) / (control.max - control.min)) * 100;
+        range.style.setProperty("--fill", `${fill}%`);
+        output._number.textContent = formatNumber(value);
+      }
+
+      function syncControls() {
+        const state = pages.get(currentType);
+        const controls = document.getElementById("controls");
+        controls.disabled = !state.selected;
+        controls.querySelectorAll('input[type="range"]').forEach((range) => {
+          const key = range.dataset.key;
+          const value = state.selected ? state.values[state.selected][key] : state.config.defaults[key];
+          syncRange(range, range._output, range._control, value);
+        });
+      }
+
+      function updatePanel() {
+        const state = pages.get(currentType);
+        const groupBtn = document.getElementById("groupBtn");
+        groupBtn.classList.toggle("active", state.grouped);
+        groupBtn.setAttribute("aria-pressed", String(state.grouped));
+        syncControls();
+      }
+
+      function formatTransformAttribute(tagName, transform, indent) {
+        const functions = transform.match(/[a-zA-Z]+\([^)]*\)/g) || [transform];
+        const alignment = " ".repeat(`${indent}<${tagName} transform="`.length);
+        return ` transform="${functions.join(`\n${alignment}`)}\n${indent}`;
+      }
+
+      function getShapeCode(state, shape, indent) {
+        const target = shape.dataset.shape;
+        const showTransform = (!state.grouped && state.selected === target) || hasTransform(state, target);
+        const transformValue = getTargetTransform(state, target, true);
+        const transformCount = (transformValue.match(/[a-zA-Z]+\([^)]*\)/g) || []).length;
+        const multiline = transformCount > 1;
+        const transform =
+          showTransform && transformValue
+            ? multiline
+              ? formatTransformAttribute(target, transformValue, indent)
+              : ` transform="${transformValue}"`
+            : "";
+        if (target === "rect") {
+          if (!transform) return `${indent}<rect />`;
+          return multiline ? `${indent}<rect${transform}" />` : `${indent}<rect${transform} />`;
+        }
+        if (target === "polygon") {
+          if (!transform) return `${indent}<polygon />`;
+          return multiline ? `${indent}<polygon${transform}" />` : `${indent}<polygon${transform} />`;
+        }
+        if (!transform) return `${indent}<text>变换</text>`;
+        return multiline ? `${indent}<text${transform}">变换</text>` : `${indent}<text${transform}>变换</text>`;
+      }
+
+      function buildCode(state) {
+        const lines = ["<svg>"];
+        const shapes = getShapes(state);
+        if (state.grouped) {
+          const transformValue = getTargetTransform(state, "group", true);
+          const transformCount = (transformValue.match(/[a-zA-Z]+\([^)]*\)/g) || []).length;
+          const multiline = transformCount > 1;
+          const transform = transformValue
+            ? multiline
+              ? formatTransformAttribute("g", transformValue, "  ")
+              : ` transform="${transformValue}"`
+            : "";
+          lines.push(`  <g${transform}${multiline && transform ? '"' : ""}>`);
+          shapes.forEach((shape) => lines.push(getShapeCode(state, shape, "    ")));
+          lines.push("  </g>");
+        } else {
+          shapes.forEach((shape) => lines.push(getShapeCode(state, shape, "  ")));
+        }
+        lines.push("</svg>");
+        return lines.join("\n");
+      }
+
+      function escapeHtml(code) {
+        return code.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function highlight(code) {
+        return code.replace(
+          /(&lt;\/?[a-zA-Z][\w-]*)|(\/?&gt;)|([a-zA-Z][\w-]*)(=)("[^"]*")/g,
+          (match, tag, close, attr, equals, value) => {
+            if (tag) {
+              return tag.replace(/(&lt;|\/|[a-zA-Z][\w-]*)/g, (part) =>
+                /^[a-zA-Z]/.test(part)
+                  ? `<span class="tok-tag">${part}</span>`
+                  : `<span class="tok-bracket">${part}</span>`,
+              );
+            }
+            if (close) return close.replace(/(\/|&gt;)/g, '<span class="tok-bracket">$1</span>');
+            return (
+              `<span class="tok-attr">${attr}</span>` +
+              `<span class="tok-eq">${equals}</span>` +
+              `<span class="tok-str">${value.replace(/"/g, '<span class="tok-quote">"</span>')}</span>`
+            );
+          },
+        );
+      }
+
+      function wrapCodeNumbers(root) {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        const textNodes = [];
+        while (walker.nextNode()) {
+          if (/\d/.test(walker.currentNode.nodeValue)) textNodes.push(walker.currentNode);
+        }
+        textNodes.forEach((textNode) => {
+          const fragment = document.createDocumentFragment();
+          textNode.nodeValue.split(/(-?\d+(?:\.\d+)?)/).forEach((text) => {
+            if (!text) return;
+            if (/^-?\d+(?:\.\d+)?$/.test(text)) {
+              const number = document.createElement("span");
+              number.className = "code-number";
+              number.textContent = text;
+              fragment.append(number);
+            } else {
+              fragment.append(text);
+            }
+          });
+          textNode.replaceWith(fragment);
+        });
+      }
+
+      let transformOrderDrag = null;
+
+      function getActiveTransformOrder(state) {
+        if (!state.selected || !state.transformOrders[state.selected]?.length) return [];
+        const type = state.section.dataset.page;
+        const values = state.values[state.selected];
+        const position = state.positions[state.selected];
+        const active = new Set();
+        if (Number(formatNumber(position.x)) !== 0 || Number(formatNumber(position.y)) !== 0) active.add("translate");
+        if (type === "skew") {
+          if (Number(formatNumber(values.x)) !== 0 || Number(formatNumber(values.y)) !== 0) active.add("skew");
+        } else if (type === "scale") {
+          if (Number(formatNumber(values.x)) !== 1 || Number(formatNumber(values.y)) !== 1) active.add("scale");
+        } else if (type === "rotate" && Number(formatNumber(values.angle)) !== 0) {
+          active.add("rotate");
+        }
+        return state.transformOrders[state.selected].filter((transform) => active.has(transform)).reverse();
+      }
+
+      function syncTransformOrderArrows() {
+        const items = Array.from(transformOrder.querySelectorAll(".transform-order-item"));
+        const arrows = Array.from(transformOrder.querySelectorAll(".transform-order-arrow"));
+        while (arrows.length < items.length - 1) {
+          const arrow = createElement("svg", {
+            class: "transform-order-arrow",
+            viewBox: "0 0 12 12",
+            "aria-hidden": "true",
+          });
+          arrow.append(
+            createElement("path", {
+              d: "M 2 3 L 8 6 L 2 9",
+              fill: "none",
+              stroke: "greenyellow",
+              "stroke-width": 1.8,
+              "stroke-linecap": "round",
+              "stroke-linejoin": "round",
+            }),
+          );
+          transformOrder.append(arrow);
+          arrows.push(arrow);
+        }
+        arrows.splice(items.length - 1).forEach((arrow) => arrow.remove());
+        arrows.forEach((arrow, index) => {
+          const previous = items[index];
+          const next = items[index + 1];
+          const { width, height } = arrow.getBoundingClientRect();
+          const left = (previous.offsetLeft + previous.offsetWidth + next.offsetLeft) / 2 - width / 2;
+          arrow.style.left = `${left}px`;
+          arrow.style.top = `${(transformOrder.clientHeight - height) / 2}px`;
+        });
+      }
+
+      function syncTransformOrder() {
+        if (transformOrderDrag) return;
+        const state = pages.get(currentType);
+        const activeOrder = getActiveTransformOrder(state);
+        transformOrder.hidden = activeOrder.length <= 1;
+        transformOrder.replaceChildren();
+        if (activeOrder.length <= 1) return;
+        activeOrder.forEach((transform) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "transform-order-item";
+          button.dataset.transform = transform;
+          button.textContent = TRANSFORM_NAMES[transform];
+          button.setAttribute("aria-label", `拖拽调整${TRANSFORM_NAMES[transform]}的应用顺序`);
+          button.addEventListener("pointerdown", (event) => {
+            if (event.pointerType === "mouse" && event.button !== 0) return;
+            event.preventDefault();
+            event.stopPropagation();
+            transformOrder.querySelectorAll(".transform-order-item").forEach((item) => {
+              item.style.transition = "none";
+              item.style.transform = "";
+            });
+            const containerRect = transformOrder.getBoundingClientRect();
+            transformOrderDrag = {
+              pointerId: event.pointerId,
+              state,
+              target: state.selected,
+              type: transform,
+              button,
+              activeOrder: [...activeOrder],
+              startX: event.clientX,
+              lastX: event.clientX,
+              direction: 1,
+              startLeft: containerRect.left + button.offsetLeft,
+            };
+            button.classList.add("is-dragging");
+            transformOrder.setPointerCapture(event.pointerId);
+          });
+          transformOrder.append(button);
+        });
+        syncTransformOrderArrows();
+      }
+
+      transformOrder.addEventListener("pointermove", (event) => {
+        const drag = transformOrderDrag;
+        if (!drag || drag.pointerId !== event.pointerId) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const button = drag.button;
+        if (event.clientX !== drag.lastX) drag.direction = event.clientX > drag.lastX ? 1 : -1;
+        drag.lastX = event.clientX;
+        const containerRect = transformOrder.getBoundingClientRect();
+        const currentIndex = drag.activeOrder.indexOf(drag.type);
+        const siblings = Array.from(transformOrder.querySelectorAll(".transform-order-item")).filter(
+          (item) => item !== button,
+        );
+        const nextIndex = siblings.filter((item) => {
+          const left = containerRect.left + item.offsetLeft;
+          const inset = Math.min(4, item.offsetWidth / 2);
+          const threshold = drag.direction > 0 ? left + inset : left + item.offsetWidth - inset;
+          return event.clientX > threshold;
+        }).length;
+        if (nextIndex !== currentIndex) {
+          const oldLefts = new Map(
+            Array.from(transformOrder.querySelectorAll(".transform-order-item")).map((item) => [
+              item,
+              item.getBoundingClientRect().left,
+            ]),
+          );
+          drag.activeOrder.splice(currentIndex, 1);
+          drag.activeOrder.splice(nextIndex, 0, drag.type);
+          drag.state.transformOrders[drag.target] = [...drag.activeOrder].reverse();
+          drag.activeOrder.forEach((transformType) => {
+            transformOrder.append(transformOrder.querySelector(`[data-transform="${transformType}"]`));
+          });
+          syncTransformOrderArrows();
+          siblings.forEach((item) => {
+            item.style.transition = "none";
+            item.style.transform = "";
+            const offset = oldLefts.get(item) - item.getBoundingClientRect().left;
+            item.style.transform = `translateX(${offset}px)`;
+          });
+          transformOrder.offsetWidth;
+          requestAnimationFrame(() => {
+            siblings.forEach((item) => {
+              item.style.transition = "transform 200ms ease-out";
+              item.style.transform = "";
+            });
+          });
+          renderTransforms(drag.state);
+          updateCode();
+        }
+        const desiredLeft = drag.startLeft + event.clientX - drag.startX;
+        const currentContainerRect = transformOrder.getBoundingClientRect();
+        const layoutLeft = currentContainerRect.left + button.offsetLeft;
+        button.style.transform = `translateX(${desiredLeft - layoutLeft}px)`;
+      });
+
+      const finishTransformOrderDrag = (event) => {
+        if (!transformOrderDrag || transformOrderDrag.pointerId !== event.pointerId) return;
+        event.stopPropagation();
+        const button = transformOrderDrag.button;
+        transformOrderDrag = null;
+        button.classList.remove("is-dragging");
+        syncTransformOrder();
+      };
+      transformOrder.addEventListener("pointerup", finishTransformOrderDrag);
+      transformOrder.addEventListener("pointercancel", finishTransformOrderDrag);
+
+      function updateCode() {
+        const codeElement = document.querySelector("#codeOut code");
+        codeElement.innerHTML = highlight(escapeHtml(buildCode(pages.get(currentType))));
+        wrapCodeNumbers(codeElement);
+        syncTransformOrder();
+      }
+
+      function updatePageIndicator() {
+        const activeButton = document.querySelector(".page-button.active");
+        if (!activeButton) return;
+        const nav = document.getElementById("pageNav");
+        nav.style.setProperty("--indicator-y", `${activeButton.offsetTop}px`);
+        nav.style.setProperty("--indicator-height", `${activeButton.offsetHeight}px`);
+      }
+
+      function switchPage(type) {
+        currentType = type;
+        pages.forEach((state, pageType) => {
+          const active = pageType === type;
+          state.section.classList.toggle("active", active);
+          state.section.setAttribute("aria-hidden", String(!active));
+        });
+        syncOriginalShapes(pages.get(type));
+        syncSelectionFrame(pages.get(type));
+        document.querySelectorAll(".page-button").forEach((button) => {
+          const active = button.dataset.target === type;
+          button.classList.toggle("active", active);
+          button.setAttribute("aria-pressed", String(active));
+        });
+        updatePageIndicator();
+        buildControls();
+        updatePanel();
+        updateCode();
+      }
+
+      document.querySelectorAll(".transform-page").forEach(initializePage);
+
+      document.querySelectorAll(".page-button").forEach((button) => {
+        button.addEventListener("click", () => switchPage(button.dataset.target));
+      });
+
+      document.getElementById("groupBtn").addEventListener("click", () => {
+        const state = pages.get(currentType);
+        state.grouped = !state.grouped;
+        state.selected = state.grouped ? "group" : null;
+        syncGroup(state);
+        renderTransforms(state);
+        updatePanel();
+        updateCode();
+      });
+
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        resetPage(pages.get(currentType));
+      });
+
+      document.getElementById("copyBtn").addEventListener("click", async () => {
+        const button = document.getElementById("copyBtn");
+        try {
+          await navigator.clipboard.writeText(buildCode(pages.get(currentType)));
+          button.textContent = "已复制";
+        } catch {
+          button.textContent = "复制失败";
+        }
+        setTimeout(() => {
+          button.textContent = "复制";
+        }, 1500);
+      });
+
+      function isPaddingPoint(event, element) {
+        if (event.target !== element) return false;
+        const rect = element.getBoundingClientRect();
+        const style = getComputedStyle(element);
+        const innerLeft = rect.left + parseFloat(style.borderLeftWidth);
+        const innerRight = rect.right - parseFloat(style.borderRightWidth);
+        const innerTop = rect.top + parseFloat(style.borderTopWidth);
+        const innerBottom = rect.bottom - parseFloat(style.borderBottomWidth);
+        if (
+          event.clientX < innerLeft ||
+          event.clientX >= innerRight ||
+          event.clientY < innerTop ||
+          event.clientY >= innerBottom
+        )
+          return false;
+        const contentLeft = innerLeft + parseFloat(style.paddingLeft);
+        const contentRight = innerRight - parseFloat(style.paddingRight);
+        const contentTop = innerTop + parseFloat(style.paddingTop);
+        const contentBottom = innerBottom - parseFloat(style.paddingBottom);
+        return (
+          event.clientX < contentLeft ||
+          event.clientX >= contentRight ||
+          event.clientY < contentTop ||
+          event.clientY >= contentBottom
+        );
+      }
+
+      function isOutsideViewport(element) {
+        const rect = element.getBoundingClientRect();
+        return rect.right <= 0 || rect.bottom <= 0 || rect.left >= window.innerWidth || rect.top >= window.innerHeight;
+      }
+
+      let panelOrbDrag = null;
+      function setPanelOrbPosition(x, y) {
+        const margin = PANEL_ORB_RADIUS + PANEL_ORB_VIEWPORT_MARGIN;
+        x = Math.max(margin, Math.min(window.innerWidth - margin, x));
+        y = Math.max(margin, Math.min(window.innerHeight - margin, y));
+        panelOrb.style.left = x - PANEL_ORB_RADIUS + "px";
+        panelOrb.style.top = y - PANEL_ORB_RADIUS + "px";
+      }
+
+      function hidePanelOrb() {
+        panelOrb.style.display = "none";
+      }
+
+      function updatePanelOrb() {
+        if (!isOutsideViewport(panel)) {
+          hidePanelOrb();
+          return;
+        }
+        if (panelOrbDrag) return;
+        const rect = panel.getBoundingClientRect();
+        const viewportCenter = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+        const panelCenter = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+        const dx = panelCenter.x - viewportCenter.x;
+        const dy = panelCenter.y - viewportCenter.y;
+        const margin = PANEL_ORB_RADIUS + PANEL_ORB_VIEWPORT_MARGIN;
+        let scale = Infinity;
+        if (dx > 0) scale = Math.min(scale, (window.innerWidth - margin - viewportCenter.x) / dx);
+        if (dx < 0) scale = Math.min(scale, (margin - viewportCenter.x) / dx);
+        if (dy > 0) scale = Math.min(scale, (window.innerHeight - margin - viewportCenter.y) / dy);
+        if (dy < 0) scale = Math.min(scale, (margin - viewportCenter.y) / dy);
+        if (!isFinite(scale)) return;
+        panelOrb.style.display = "block";
+        setPanelOrbPosition(viewportCenter.x + dx * scale, viewportCenter.y + dy * scale);
+      }
+
+      function returnPanelFromOrb() {
+        const orbRect = panelOrb.getBoundingClientRect();
+        const side = [
+          { name: "left", distance: orbRect.left },
+          { name: "top", distance: orbRect.top },
+          { name: "right", distance: window.innerWidth - orbRect.right },
+          { name: "bottom", distance: window.innerHeight - orbRect.bottom },
+        ].sort((a, b) => a.distance - b.distance)[0].name;
+        const rect = panel.getBoundingClientRect();
+        const maxLeft = Math.max(PANEL_VIEWPORT_MARGIN, window.innerWidth - rect.width - PANEL_VIEWPORT_MARGIN);
+        const maxTop = Math.max(PANEL_VIEWPORT_MARGIN, window.innerHeight - rect.height - PANEL_VIEWPORT_MARGIN);
+        const orbCenterX = orbRect.left + orbRect.width / 2;
+        const orbCenterY = orbRect.top + orbRect.height / 2;
+        const targetLeft = Math.max(PANEL_VIEWPORT_MARGIN, Math.min(maxLeft, orbCenterX - rect.width / 2));
+        const targetTop = Math.max(PANEL_VIEWPORT_MARGIN, Math.min(maxTop, orbCenterY - rect.height / 2));
+        let startLeft = targetLeft;
+        let startTop = targetTop;
+        if (side === "left") startLeft = -rect.width;
+        if (side === "right") startLeft = window.innerWidth;
+        if (side === "top") startTop = -rect.height;
+        if (side === "bottom") startTop = window.innerHeight;
+        panel.style.transition = "left 0s, top 0s, box-shadow 100ms ease";
+        panel.style.right = "auto";
+        panel.style.bottom = "auto";
+        panel.style.left = startLeft + "px";
+        panel.style.top = startTop + "px";
+        panel.getBoundingClientRect();
+        panelReturnToViewport(true, { left: targetLeft, top: targetTop });
+      }
+
+      panelOrb.addEventListener("pointerdown", (event) => {
+        if (event.pointerType === "mouse" && event.button !== 0) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const rect = panelOrb.getBoundingClientRect();
+        panelOrbDrag = {
+          pointerId: event.pointerId,
+          offsetX: event.clientX - (rect.left + rect.width / 2),
+          offsetY: event.clientY - (rect.top + rect.height / 2),
+          startX: event.clientX,
+          startY: event.clientY,
+          moved: false,
+        };
+        panelOrb.classList.add("is-dragging");
+        panelOrb.setPointerCapture(event.pointerId);
+      });
+      panelOrb.addEventListener("pointermove", (event) => {
+        if (!panelOrbDrag || panelOrbDrag.pointerId !== event.pointerId) return;
+        event.stopPropagation();
+        if (Math.hypot(event.clientX - panelOrbDrag.startX, event.clientY - panelOrbDrag.startY) > 3)
+          panelOrbDrag.moved = true;
+        setPanelOrbPosition(event.clientX - panelOrbDrag.offsetX, event.clientY - panelOrbDrag.offsetY);
+      });
+      panelOrb.addEventListener("pointerup", (event) => {
+        if (!panelOrbDrag || panelOrbDrag.pointerId !== event.pointerId) return;
+        event.stopPropagation();
+        const shouldReturn = !panelOrbDrag.moved;
+        panelOrbDrag = null;
+        panelOrb.classList.remove("is-dragging");
+        if (shouldReturn) {
+          returnPanelFromOrb();
+          hidePanelOrb();
+        }
+      });
+      panelOrb.addEventListener("pointercancel", () => {
+        panelOrbDrag = null;
+        panelOrb.classList.remove("is-dragging");
+      });
+
+      let codeBoxOrbDrag = null;
+      function setCodeBoxOrbPosition(x, y) {
+        const margin = CODE_BOX_ORB_RADIUS + CODE_BOX_ORB_VIEWPORT_MARGIN;
+        x = Math.max(margin, Math.min(window.innerWidth - margin, x));
+        y = Math.max(margin, Math.min(window.innerHeight - margin, y));
+        codeBoxOrb.style.left = x - CODE_BOX_ORB_RADIUS + "px";
+        codeBoxOrb.style.top = y - CODE_BOX_ORB_RADIUS + "px";
+      }
+
+      function hideCodeBoxOrb() {
+        codeBoxOrb.style.display = "none";
+      }
+
+      function updateCodeBoxOrb() {
+        if (!isOutsideViewport(codeBox)) {
+          hideCodeBoxOrb();
+          return;
+        }
+        if (codeBoxOrbDrag) return;
+        const rect = codeBox.getBoundingClientRect();
+        const viewportCenter = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+        const center = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+        const dx = center.x - viewportCenter.x;
+        const dy = center.y - viewportCenter.y;
+        const margin = CODE_BOX_ORB_RADIUS + CODE_BOX_ORB_VIEWPORT_MARGIN;
+        let scale = Infinity;
+        if (dx > 0) scale = Math.min(scale, (window.innerWidth - margin - viewportCenter.x) / dx);
+        if (dx < 0) scale = Math.min(scale, (margin - viewportCenter.x) / dx);
+        if (dy > 0) scale = Math.min(scale, (window.innerHeight - margin - viewportCenter.y) / dy);
+        if (dy < 0) scale = Math.min(scale, (margin - viewportCenter.y) / dy);
+        if (!isFinite(scale)) return;
+        codeBoxOrb.style.display = "block";
+        setCodeBoxOrbPosition(viewportCenter.x + dx * scale, viewportCenter.y + dy * scale);
+      }
+
+      function returnCodeBoxFromOrb() {
+        const orbRect = codeBoxOrb.getBoundingClientRect();
+        const side = [
+          { name: "left", distance: orbRect.left },
+          { name: "top", distance: orbRect.top },
+          { name: "right", distance: window.innerWidth - orbRect.right },
+          { name: "bottom", distance: window.innerHeight - orbRect.bottom },
+        ].sort((a, b) => a.distance - b.distance)[0].name;
+        const rect = codeBox.getBoundingClientRect();
+        const maxLeft = Math.max(PANEL_VIEWPORT_MARGIN, window.innerWidth - rect.width - PANEL_VIEWPORT_MARGIN);
+        const maxTop = Math.max(PANEL_VIEWPORT_MARGIN, window.innerHeight - rect.height - PANEL_VIEWPORT_MARGIN);
+        const orbCenterX = orbRect.left + orbRect.width / 2;
+        const orbCenterY = orbRect.top + orbRect.height / 2;
+        const targetLeft = Math.max(PANEL_VIEWPORT_MARGIN, Math.min(maxLeft, orbCenterX - rect.width / 2));
+        const targetTop = Math.max(PANEL_VIEWPORT_MARGIN, Math.min(maxTop, orbCenterY - rect.height / 2));
+        let startLeft = targetLeft;
+        let startTop = targetTop;
+        if (side === "left") startLeft = -rect.width;
+        if (side === "right") startLeft = window.innerWidth;
+        if (side === "top") startTop = -rect.height;
+        if (side === "bottom") startTop = window.innerHeight;
+        codeBox.style.transition = "left 0s, top 0s, box-shadow 100ms ease";
+        codeBox.style.right = "auto";
+        codeBox.style.bottom = "auto";
+        codeBox.style.left = startLeft + "px";
+        codeBox.style.top = startTop + "px";
+        codeBox.getBoundingClientRect();
+        codeBoxReturnToViewport(true, { left: targetLeft, top: targetTop });
+      }
+
+      codeBoxOrb.addEventListener("pointerdown", (event) => {
+        if (event.pointerType === "mouse" && event.button !== 0) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const rect = codeBoxOrb.getBoundingClientRect();
+        codeBoxOrbDrag = {
+          pointerId: event.pointerId,
+          offsetX: event.clientX - (rect.left + rect.width / 2),
+          offsetY: event.clientY - (rect.top + rect.height / 2),
+          startX: event.clientX,
+          startY: event.clientY,
+          moved: false,
+        };
+        codeBoxOrb.classList.add("is-dragging");
+        codeBoxOrb.setPointerCapture(event.pointerId);
+      });
+      codeBoxOrb.addEventListener("pointermove", (event) => {
+        if (!codeBoxOrbDrag || codeBoxOrbDrag.pointerId !== event.pointerId) return;
+        event.stopPropagation();
+        if (Math.hypot(event.clientX - codeBoxOrbDrag.startX, event.clientY - codeBoxOrbDrag.startY) > 3)
+          codeBoxOrbDrag.moved = true;
+        setCodeBoxOrbPosition(event.clientX - codeBoxOrbDrag.offsetX, event.clientY - codeBoxOrbDrag.offsetY);
+      });
+      codeBoxOrb.addEventListener("pointerup", (event) => {
+        if (!codeBoxOrbDrag || codeBoxOrbDrag.pointerId !== event.pointerId) return;
+        event.stopPropagation();
+        const shouldReturn = !codeBoxOrbDrag.moved;
+        codeBoxOrbDrag = null;
+        codeBoxOrb.classList.remove("is-dragging");
+        if (shouldReturn) {
+          returnCodeBoxFromOrb();
+          hideCodeBoxOrb();
+        }
+      });
+      codeBoxOrb.addEventListener("pointercancel", () => {
+        codeBoxOrbDrag = null;
+        codeBoxOrb.classList.remove("is-dragging");
+      });
+
+      function bindViewportDrag(element, dragArea = element) {
+        let drag = null;
+        let returnTimer = null;
+        const setPosition = (left, top) => {
+          element.style.right = "auto";
+          element.style.bottom = "auto";
+          element.style.left = left + "px";
+          element.style.top = top + "px";
+        };
+        const returnToViewport = (animate = true, target = null) => {
+          if (!target && !element.style.left) return;
+          clearTimeout(returnTimer);
+          const rect = element.getBoundingClientRect();
+          const maxLeft = Math.max(PANEL_VIEWPORT_MARGIN, window.innerWidth - rect.width - PANEL_VIEWPORT_MARGIN);
+          const maxTop = Math.max(PANEL_VIEWPORT_MARGIN, window.innerHeight - rect.height - PANEL_VIEWPORT_MARGIN);
+          const left = target ? target.left : Math.max(PANEL_VIEWPORT_MARGIN, Math.min(maxLeft, rect.left));
+          const top = target ? target.top : Math.max(PANEL_VIEWPORT_MARGIN, Math.min(maxTop, rect.top));
+          if (rect.left === left && rect.top === top) return;
+          element.style.transition = animate
+            ? "left 250ms ease, top 250ms ease, box-shadow 100ms ease"
+            : "left 0s, top 0s, box-shadow 100ms ease";
+          setPosition(left, top);
+          returnTimer = setTimeout(
+            () => {
+              element.style.transition = "";
+            },
+            animate ? 250 : 0,
+          );
+        };
+        dragArea.addEventListener("pointerdown", (event) => {
+          if (!isPaddingPoint(event, dragArea) || event.pointerType !== "mouse" || event.button !== 0) return;
+          event.preventDefault();
+          clearTimeout(returnTimer);
+          if (element === panel) hidePanelOrb();
+          else hideCodeBoxOrb();
+          const rect = element.getBoundingClientRect();
+          if (element === panel) element.style.width = rect.width + "px";
+          element.style.transition = "left 0s, top 0s, box-shadow 100ms ease";
+          setPosition(rect.left, rect.top);
+          drag = { pointerId: event.pointerId, offsetX: event.clientX - rect.left, offsetY: event.clientY - rect.top };
+          dragArea.classList.add("is-padding-drag-active");
+          dragArea.setPointerCapture(event.pointerId);
+        });
+        dragArea.addEventListener("pointermove", (event) => {
+          if (drag && drag.pointerId === event.pointerId) {
+            setPosition(event.clientX - drag.offsetX, event.clientY - drag.offsetY);
+            if (element === panel) updatePanelOrb();
+            else updateCodeBoxOrb();
+            return;
+          }
+          dragArea.classList.toggle("is-padding-drag-active", isPaddingPoint(event, dragArea));
+        });
+        dragArea.addEventListener("pointerleave", () => {
+          if (!drag) dragArea.classList.remove("is-padding-drag-active");
+        });
+        const finishDrag = (event) => {
+          if (!drag || drag.pointerId !== event.pointerId) return;
+          drag = null;
+          if (element === panel) updatePanelOrb();
+          else updateCodeBoxOrb();
+          dragArea.classList.toggle(
+            "is-padding-drag-active",
+            event.type === "pointerup" && isPaddingPoint(event, dragArea),
+          );
+        };
+        dragArea.addEventListener("pointerup", finishDrag);
+        dragArea.addEventListener("pointercancel", finishDrag);
+        return returnToViewport;
+      }
+
+      const panelReturnToViewport = bindViewportDrag(panel);
+      const codeBoxReturnToViewport = bindViewportDrag(codeBox, codeOut);
+      const panelReturnHandlers = [panelReturnToViewport, codeBoxReturnToViewport];
+
+      function syncViewport() {
+        hidePanelOrb();
+        hideCodeBoxOrb();
+        panelReturnHandlers.forEach((returnToViewport) => returnToViewport());
+        pages.forEach(syncSelectionFrame);
+        updatePageIndicator();
+      }
+
+      window.addEventListener("resize", syncViewport);
+      if (typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(syncViewport).observe(document.documentElement);
+      }
+
+      pages.forEach((state) => {
+        syncGroup(state);
+        renderTransforms(state);
+      });
+      buildControls();
+      updatePanel();
+      updateCode();
+      syncViewport();
+    </script>
+  </body>
+</html>

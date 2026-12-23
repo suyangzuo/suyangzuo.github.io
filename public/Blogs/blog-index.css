@@ -1089,6 +1089,7 @@ body:has(.图像对话框[open], #收藏栏[open], .技术栈对话框[open]) .�
   gap: 10px;
   transition: padding 250ms;
   font-size: 0.75em;
+  user-select: none;
 }
 
 .侧边栏:has(#侧边栏布局:not(:checked)) .专题 {
