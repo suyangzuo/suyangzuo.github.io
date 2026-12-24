@@ -26,7 +26,10 @@
         overflow: hidden;
         background: var(--bg);
         color: var(--text);
-        font-family: "JetBrains Mono", "Google Sans Code", MiSans, Consolas, "Noto Sans SC", 微软雅黑, sans-serif;
+        font-family:
+          "BitstromWera Nerd Font", "JetBrainsMono Nerd Font", "JetBrains Mono", "Google Sans Code", ui-monospace,
+          SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Roboto Mono", "MiSans", "Noto Sans SC", 微软雅黑,
+          sans-serif;
       }
       #canvas {
         display: block;
@@ -48,10 +51,12 @@
         padding: 12px 14px 14px;
         overflow: auto;
         background: var(--panel-bg);
-        border: 1px solid var(--border);
+        /*border: 1px solid var(--border);*/
         border-radius: 12px;
         backdrop-filter: blur(10px);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        box-shadow:
+          0 8px 24px rgba(0, 0, 0, 0.4),
+          inset 0 1px 1px 0 #333;
         transition: box-shadow 100ms ease;
       }
       #panel.is-padding-drag-active {
@@ -163,6 +168,10 @@
         border-color: var(--accent);
         color: var(--accent);
         background: #222a30;
+      }
+      /* 鼠标点击后仍需保留焦点以响应左右键，故去掉默认 outline */
+      .switch-btn:focus {
+        outline: none;
       }
       /* 字重滑块较短（仅 5 个值），字号滑块较长 */
       .dual-row {
@@ -469,10 +478,12 @@
         left: 40px;
         z-index: 10;
         background: var(--panel-bg);
-        border: 1px solid var(--border);
+        /*border: 1px solid var(--border);*/
         border-radius: 12px;
         backdrop-filter: blur(10px);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        box-shadow:
+          0 8px 24px rgba(0, 0, 0, 0.4),
+          inset 0 1px 1px 0 #333;
         overflow: hidden;
       }
       #copyBtn {
@@ -519,6 +530,48 @@
       #codeOut::-webkit-scrollbar-thumb {
         background: #3a3a3c;
         border-radius: 4px;
+      }
+
+      #codeOut code {
+        display: block;
+        font-family:
+          "BitstromWera Nerd Font", "JetBrainsMono Nerd Font", "JetBrains Mono", "Google Sans Code", ui-monospace,
+          SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Roboto Mono", "MiSans", "Noto Sans SC", 微软雅黑,
+          sans-serif;
+      }
+
+      .code-line {
+        position: relative;
+        display: block;
+      }
+
+      .indent-guide {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 1px;
+        opacity: 0.5;
+        pointer-events: none;
+      }
+
+      .indent-guide[data-level="0"] {
+        background: #48c;
+      }
+
+      .indent-guide[data-level="1"] {
+        background: #c48;
+      }
+
+      .indent-guide[data-level="2"] {
+        background: #8c4;
+      }
+
+      .indent-guide[data-level="3"] {
+        background: #c84;
+      }
+
+      .indent-guide[data-level="4"] {
+        background: #84c;
       }
 
       /* ---- 代码高亮 ---- */
@@ -587,8 +640,25 @@
             </div>
           </div>
         </div>
-        <button type="button" class="switch-btn" id="swapFontOrder" title="更换顺序" aria-label="更换顺序" aria-pressed="false">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button
+          type="button"
+          class="switch-btn"
+          id="swapFontOrder"
+          title="更换顺序"
+          aria-label="更换顺序"
+          aria-pressed="false"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
             <path d="M6.5 20V4m-4 4 4-4 4 4" />
             <path d="M17.5 4v16m-4-4 4 4 4-4" />
           </svg>
@@ -730,20 +800,39 @@
       function bindSwitchGroup(groupId, key, options) {
         const group = $(groupId);
         group.innerHTML = "";
+        const buttons = [];
+        const activate = (index, focus = false) => {
+          const opt = options[index];
+          const value = typeof opt === "string" ? opt : opt.value;
+          buttons.forEach((b, i) => b.classList.toggle("active", i === index));
+          if (focus) buttons[index].focus({ preventScroll: true });
+          if (state[key] === value) return;
+          state[key] = value;
+          render();
+        };
         options.forEach((opt) => {
           const label = typeof opt === "string" ? opt : opt.label;
           const value = typeof opt === "string" ? opt : opt.value;
+          const index = buttons.length;
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "switch-btn" + (state[key] === value ? " active" : "");
           btn.textContent = label;
           btn.addEventListener("click", () => {
-            if (state[key] === value) return;
-            state[key] = value;
-            group.querySelectorAll(".switch-btn").forEach((b) => b.classList.toggle("active", b === btn));
-            render();
+            // 鼠标点击后接管焦点，使左右方向键可在本组内切换
+            btn.focus({ preventScroll: true });
+            activate(index);
           });
           group.appendChild(btn);
+          buttons.push(btn);
+        });
+        group.addEventListener("keydown", (e) => {
+          if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+          const current = buttons.indexOf(document.activeElement);
+          if (current === -1) return;
+          e.preventDefault();
+          const step = e.key === "ArrowLeft" ? -1 : 1;
+          activate((current + step + buttons.length) % buttons.length, true);
         });
       }
       // 按当前顺序重建两个字体按钮组（每组仍控制各自的 state 字段）
@@ -876,9 +965,84 @@
           "</svg>",
         ].join("\n");
       }
+      const INDENT_GUIDE_LEVELS = 5;
+
+      function createHighlightedLineNodes(html) {
+        const container = document.createElement("div");
+        container.innerHTML = html;
+        const lines = [[]];
+        const appendWithClasses = (node, classes) => {
+          let wrapped = node;
+          for (let index = classes.length - 1; index >= 0; index--) {
+            const span = document.createElement("span");
+            span.className = classes[index];
+            span.append(wrapped);
+            wrapped = span;
+          }
+          lines[lines.length - 1].push(wrapped);
+        };
+        const walk = (node, classes) => {
+          if (node.nodeType === Node.TEXT_NODE) {
+            node.nodeValue.split("\n").forEach((part, index) => {
+              if (index > 0) lines.push([]);
+              if (part) appendWithClasses(document.createTextNode(part), classes);
+            });
+          } else {
+            const nextClasses = node.tagName === "SPAN" ? [...classes, node.className] : classes;
+            Array.from(node.childNodes).forEach((child) => walk(child, nextClasses));
+          }
+        };
+        walk(container, []);
+        return lines;
+      }
+
+      function collectIndentBlocks(lines) {
+        const blocks = [];
+        const stack = [];
+        lines.forEach((text, index) => {
+          const trimmed = text.trimStart();
+          const level = Math.floor((text.length - trimmed.length) / 2);
+          const closeBlock = () => {
+            const block = stack.pop();
+            if (block) blocks.push({ level: block.level, start: block.start, end: index });
+          };
+          if (/^<\//.test(trimmed)) {
+            closeBlock();
+          } else if (/^<[a-zA-Z]/.test(trimmed)) {
+            if (trimmed.endsWith("/>") || /<\/[a-zA-Z][\w-]*>\s*$/.test(trimmed)) return;
+            stack.push({ level, start: index });
+          } else if (trimmed.endsWith("/>") || /<\/[a-zA-Z][\w-]*>\s*$/.test(trimmed)) {
+            closeBlock();
+          }
+        });
+        return blocks;
+      }
+
       function updateCode() {
-        codeOut.innerHTML = highlight(escapeHtml(buildSVGCode()));
-        wrapCodeNumbers(codeOut);
+        const codeElement = codeOut.querySelector("code");
+        const code = buildSVGCode();
+        const lines = code.split("\n");
+        const lineNodes = createHighlightedLineNodes(highlight(escapeHtml(code)));
+        const guidesByLine = lines.map(() => []);
+        collectIndentBlocks(lines).forEach(({ level, start, end }) => {
+          for (let index = start + 1; index < end; index++) guidesByLine[index].push(level);
+        });
+        const fragment = document.createDocumentFragment();
+        lines.forEach((_, index) => {
+          const line = document.createElement("span");
+          line.className = "code-line";
+          guidesByLine[index].forEach((level) => {
+            const guide = document.createElement("span");
+            guide.className = "indent-guide";
+            guide.dataset.level = String(level % INDENT_GUIDE_LEVELS);
+            guide.style.left = `${level * 2}ch`;
+            line.append(guide);
+          });
+          (lineNodes[index] || []).forEach((node) => line.append(node));
+          fragment.append(line);
+        });
+        codeElement.replaceChildren(fragment);
+        wrapCodeNumbers(codeElement);
       }
       function copyCode(text) {
         const done = () => {

@@ -463,7 +463,7 @@ function 转换路径并设置(元素, 属性名, 原路径, 专题目录URL) {
 
   try {
     const 绝对URL = new URL(原路径, 专题目录URL);
-    元素.setAttribute(属性名, 绝对URL.pathname);
+    元素.setAttribute(属性名, 绝对URL.pathname + 绝对URL.search + 绝对URL.hash);
   } catch (e) {
     // 路径无效，忽略
   }

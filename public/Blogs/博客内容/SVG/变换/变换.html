@@ -45,6 +45,11 @@
         outline-offset: 3px;
       }
 
+      /* 页面切换按钮组：点击后仍需保留焦点以响应左右键，故去掉默认 outline */
+      .page-button:focus {
+        outline: none;
+      }
+
       #pageContainer {
         position: relative;
         width: 100vw;
@@ -162,10 +167,12 @@
         padding: 12px 14px 14px;
         overflow: auto;
         background: var(--panel-bg);
-        border: 1px solid var(--border);
+        /*border: 1px solid var(--border);*/
         border-radius: 12px;
         backdrop-filter: blur(10px);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        box-shadow:
+          0 8px 24px rgba(0, 0, 0, 0.4),
+          inset 0 1px 1px 0 #333;
         transition: box-shadow 100ms ease;
       }
 
@@ -210,9 +217,10 @@
       }
 
       #controls {
-        display: grid;
-        gap: 13px;
-        margin: 14px 0 0;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin: 15px 0 0;
         padding: 0;
         border: 0;
       }
@@ -221,11 +229,43 @@
         opacity: 0.42;
       }
 
+      .controls-title {
+        flex-shrink: 0;
+        font-size: 13px;
+        color: #d8b57d;
+      }
+
+      .controls-brace {
+        width: 12px;
+        height: 56px;
+        flex: 0 0 12px;
+        overflow: visible;
+        color: #796039;
+      }
+
+      .controls-brace path {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        vector-effect: non-scaling-stroke;
+      }
+
+      .control-list {
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+        flex: 1;
+        min-width: 0;
+      }
+
       .control-head {
         display: flex;
         align-items: center;
         justify-content: space-between;
         font-size: 12px;
+        padding: 0 3px;
       }
 
       .control-head label {
@@ -234,6 +274,7 @@
 
       .control-label-key {
         color: #e5c07b;
+        margin-right: 5px;
       }
 
       .control-value {
@@ -242,7 +283,8 @@
         font-size: 12px;
       }
 
-      .control-value .unit {
+      .control-value .unit,
+      .control-head > .unit {
         color: var(--muted);
         margin-left: 2px;
       }
@@ -299,6 +341,126 @@
         cursor: pointer;
       }
 
+      /* ---- 数字输入框（平移页面） ---- */
+      .control:has(.num-field) > .control-head {
+        display: none;
+      }
+
+      .num-field {
+        position: relative;
+        display: flex;
+        gap: 3px;
+        min-width: 117px;
+      }
+
+      .num-field .axis-label {
+        position: absolute;
+        left: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 12px;
+        color: var(--muted);
+        pointer-events: none;
+      }
+
+      .num-field input[type="number"] {
+        -moz-appearance: textfield;
+        appearance: textfield;
+        font-family: inherit;
+        width: 0;
+        flex: 1;
+        min-width: 0;
+        padding: 7px 8px 7px 44px;
+        background: #1c1c1e;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        color: transparent;
+        caret-color: var(--text);
+        font-size: 13px;
+        outline: none;
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+        line-height: 18px;
+      }
+
+      .num-field input[type="number"]::-webkit-inner-spin-button,
+      .num-field input[type="number"]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        appearance: none;
+        margin: 0;
+      }
+
+      .num-field input[type="number"]:focus {
+        border-color: var(--accent);
+      }
+
+      /* 覆盖层与 input 采用完全相同的盒模型，保证文本基线一致 */
+      .num-display {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        right: 23px;
+        padding: 7px 8px 7px 44px;
+        border: 1px solid transparent;
+        text-align: right;
+        pointer-events: none;
+        overflow: hidden;
+        white-space: nowrap;
+        color: #fff;
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+        line-height: 18px;
+      }
+
+      .num-display .minus {
+        color: #aaa;
+        margin-right: 2px;
+      }
+
+      .num-display .digits {
+        color: #fff;
+      }
+
+      .stepper {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        width: 20px;
+        flex: 0 0 20px;
+      }
+
+      .step-btn {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        background: #242428;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        color: var(--muted);
+        cursor: pointer;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: none;
+      }
+
+      .step-btn:hover:not(:disabled) {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      .step-btn:active,
+      .step-btn.pressing {
+        background: #343439;
+        color: var(--accent);
+      }
+
+      .step-btn svg {
+        display: block;
+      }
+
       #panelOrb,
       #codeBoxOrb {
         position: fixed;
@@ -336,11 +498,13 @@
         z-index: 10;
         max-width: calc(100vw - 80px);
         background: var(--panel-bg);
-        border: 1px solid var(--border);
+        /*border: 1px solid var(--border);*/
         border-radius: 12px;
         backdrop-filter: blur(10px);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-        overflow: visible;
+        box-shadow:
+          0 8px 24px rgba(0, 0, 0, 0.4),
+          inset 0 1px 1px 0 #333;
+        overflow: hidden;
       }
 
       #codeOut {
@@ -438,6 +602,44 @@
         border-radius: 4px;
       }
 
+      #codeOut code {
+        display: block;
+      }
+
+      .code-line {
+        position: relative;
+        display: block;
+      }
+
+      .indent-guide {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 1px;
+        opacity: 0.5;
+        pointer-events: none;
+      }
+
+      .indent-guide[data-level="0"] {
+        background: #48c;
+      }
+
+      .indent-guide[data-level="1"] {
+        background: #c48;
+      }
+
+      .indent-guide[data-level="2"] {
+        background: #8c4;
+      }
+
+      .indent-guide[data-level="3"] {
+        background: #c84;
+      }
+
+      .indent-guide[data-level="4"] {
+        background: #84c;
+      }
+
       code {
         font-family:
           "BitstromWera Nerd Font", "JetBrainsMono Nerd Font", "JetBrains Mono", "Google Sans Code", ui-monospace,
@@ -504,6 +706,10 @@
         border-radius: 10px;
         box-shadow: 0 8px 24px #0006;
         backdrop-filter: blur(10px);
+      }
+
+      #pageNav[hidden] {
+        display: none;
       }
 
       #pageNav::before {
@@ -606,6 +812,8 @@
     <script>
       const SVG_NS = "http://www.w3.org/2000/svg";
       const SNAP_TOLERANCE = 5;
+      const SPIN_DELAY = 400;
+      const SPIN_INTERVAL = 33;
       const panel = document.getElementById("panel");
       const codeBox = document.getElementById("codeBox");
       const codeOut = document.getElementById("codeOut");
@@ -652,11 +860,7 @@
           name: "旋转",
           syntax: "rotate(angle, cx, cy)",
           defaults: { angle: 0, cx: 0, cy: 0 },
-          controls: [
-            { key: "angle", label: "旋转角度", min: -180, max: 180, step: 1, unit: "°" },
-            { key: "cx", label: "锚点 x", min: -500, max: 500, step: 1, unit: "px" },
-            { key: "cy", label: "锚点 y", min: -350, max: 350, step: 1, unit: "px" },
-          ],
+          controls: [{ key: "angle", label: "旋转角度", min: -180, max: 180, step: 1, unit: "°" }],
         },
         matrix: {
           name: "矩阵",
@@ -674,7 +878,9 @@
       };
 
       const pages = new Map();
-      let currentType = "translate";
+      const initialPage = new URLSearchParams(window.location.search).get("page");
+      const requestedType = Object.hasOwn(PAGE_CONFIGS, initialPage) ? initialPage : null;
+      let currentType = requestedType ?? "translate";
 
       function createElement(tag, attributes = {}, text = "") {
         const element = document.createElementNS(SVG_NS, tag);
@@ -776,8 +982,7 @@
         const polygon = createElement("polygon", {
           class: "shape",
           "data-shape": "polygon",
-          points:
-            "42,-275 74.33,-189.5 165.64,-185.16 94.31,-128 118.39,-39.84 42,-90 -34.39,-39.84 -10.31,-128 -81.64,-185.16 9.67,-189.5",
+          points: "42,-275 74,-189 166,-185 94,-128 118,-40 42,-90 -34,-40 -10,-128 -82,-185 10,-189",
           fill: "#ffb74d",
           "fill-opacity": 0.15,
           stroke: "#ffd54f",
@@ -871,6 +1076,25 @@
 
       function formatNumber(value) {
         return String(Number(Number(value).toFixed(2)));
+      }
+
+      function renderNumDisplay(input, display) {
+        const raw = String(input.value);
+        display.replaceChildren();
+        if (raw.charAt(0) === "-") {
+          const minus = document.createElement("span");
+          minus.className = "minus";
+          minus.textContent = "-";
+          const digits = document.createElement("span");
+          digits.className = "digits";
+          digits.textContent = raw.slice(1);
+          display.append(minus, digits);
+        } else {
+          const digits = document.createElement("span");
+          digits.className = "digits";
+          digits.textContent = raw;
+          display.append(digits);
+        }
       }
 
       function cancelResetAnimation(state) {
@@ -1231,16 +1455,15 @@
           x: center.x + position.x - previousPosition.x,
           y: center.y + position.y - previousPosition.y,
         };
-        return {
-          x:
-            Math.abs(projected.x - originalCenter.x) <= SNAP_TOLERANCE
-              ? position.x + originalCenter.x - projected.x
-              : position.x,
-          y:
-            Math.abs(projected.y - originalCenter.y) <= SNAP_TOLERANCE
-              ? position.y + originalCenter.y - projected.y
-              : position.y,
-        };
+        const snappedX =
+          Math.abs(projected.x - originalCenter.x) <= SNAP_TOLERANCE
+            ? position.x + originalCenter.x - projected.x
+            : position.x;
+        const snappedY =
+          Math.abs(projected.y - originalCenter.y) <= SNAP_TOLERANCE
+            ? position.y + originalCenter.y - projected.y
+            : position.y;
+        return { x: Math.round(snappedX), y: Math.round(snappedY) };
       }
 
       function bindShapeDrag(state, shape) {
@@ -1321,10 +1544,126 @@
         return Math.abs(value) <= tolerance ? 0 : value;
       }
 
+      function createStepButton(dir, ariaLabel) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "step-btn";
+        button.dataset.dir = String(dir);
+        button.setAttribute("aria-label", ariaLabel);
+        const svg = createElement("svg", { viewBox: "0 0 10 6", width: 9, height: 6 });
+        svg.append(
+          createElement("path", {
+            d: dir > 0 ? "M1 5 L5 1 L9 5" : "M1 1 L5 5 L9 1",
+            fill: "none",
+            stroke: "currentColor",
+            "stroke-width": 1.6,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round",
+          }),
+        );
+        button.append(svg);
+        return button;
+      }
+
+      function buildNumberField(state, control) {
+        const field = document.createElement("div");
+        field.className = "num-field";
+        const axis = document.createElement("span");
+        axis.className = "axis-label";
+        axis.textContent = control.key === "x" ? "水平" : "垂直";
+        const input = document.createElement("input");
+        input.type = "number";
+        input.id = `${currentType}-${control.key}`;
+        input.step = control.step;
+        input.placeholder = "0";
+        input.dataset.key = control.key;
+        input.setAttribute("aria-label", control.label);
+        const display = document.createElement("span");
+        display.className = "num-display";
+        input._display = display;
+        const stepper = document.createElement("div");
+        stepper.className = "stepper";
+        stepper.append(createStepButton(1, `${control.label}增加`), createStepButton(-1, `${control.label}减少`));
+        const clamp = (value) => Math.max(control.min, Math.min(control.max, value));
+        const commit = (raw) => {
+          renderNumDisplay(input, display);
+          if (!state.selected) return;
+          cancelResetAnimation(state);
+          const parsed = parseInt(raw, 10);
+          if (!isFinite(parsed)) return;
+          const value = clamp(parsed);
+          state.values[state.selected][control.key] = value;
+          input.value = value;
+          renderNumDisplay(input, display);
+          renderTransforms(state);
+          updateCode();
+        };
+        input.addEventListener("input", () => commit(input.value));
+        input.addEventListener("blur", () => syncControls());
+        const applyStep = (dir) => {
+          if (!state.selected) return;
+          const parsed = Number(input.value);
+          const base =
+            input.value.trim() !== "" && isFinite(parsed) ? parsed : state.values[state.selected][control.key];
+          commit(String(clamp(base + dir * control.step)));
+        };
+        stepper.querySelectorAll(".step-btn").forEach((button) => {
+          const dir = +button.dataset.dir;
+          let delayTimer = null;
+          let repeatTimer = null;
+          const stop = () => {
+            clearTimeout(delayTimer);
+            clearInterval(repeatTimer);
+            delayTimer = repeatTimer = null;
+            button.classList.remove("pressing");
+          };
+          button.addEventListener("pointerdown", (event) => {
+            if (event.pointerType === "mouse" && event.button !== 0) return;
+            event.preventDefault();
+            input.focus();
+            button.classList.add("pressing");
+            applyStep(dir);
+            window.addEventListener("pointerup", stop, { once: true });
+            window.addEventListener("pointercancel", stop, { once: true });
+            delayTimer = setTimeout(() => {
+              repeatTimer = setInterval(() => applyStep(dir), SPIN_INTERVAL);
+            }, SPIN_DELAY);
+          });
+          button.addEventListener("pointerleave", stop);
+          button.addEventListener("pointerup", stop);
+          button.addEventListener("pointercancel", stop);
+          button.addEventListener("contextmenu", (event) => event.preventDefault());
+        });
+        field.append(axis, input, display, stepper);
+        return field;
+      }
+
       function buildControls() {
         const state = pages.get(currentType);
         const controls = document.getElementById("controls");
-        controls.replaceChildren();
+        const list = document.createElement("div");
+        list.className = "control-list";
+        const numeric = currentType === "translate";
+        const children = [];
+        if (numeric) {
+          const title = document.createElement("div");
+          title.className = "controls-title";
+          title.textContent = state.config.name;
+          const brace = createElement("svg", {
+            class: "controls-brace",
+            viewBox: "0 0 12 56",
+            preserveAspectRatio: "none",
+            "aria-hidden": "true",
+          });
+          brace.append(
+            createElement("path", {
+              d: "M 11 0 C 5 0, 5 10, 5 22 C 5 26, 3 28, 1 28 C 3 28, 5 30, 5 34 C 5 46, 5 56, 11 56",
+            }),
+          );
+          children.push(title, brace);
+        }
+        children.push(list);
+        controls.replaceChildren(...children);
         state.config.controls.forEach((control) => {
           const wrapper = document.createElement("div");
           wrapper.className = "control";
@@ -1332,44 +1671,55 @@
           head.className = "control-head";
           const label = document.createElement("label");
           label.htmlFor = `${currentType}-${control.key}`;
-          if (currentType === "matrix") {
+          if (control.label.includes(" ")) {
             const [key, text] = control.label.split(" ");
             const keyElement = document.createElement("span");
             keyElement.className = "control-label-key";
             keyElement.textContent = key;
-            label.append(keyElement, document.createTextNode(` ${text}`));
+            label.append(keyElement, document.createTextNode(text));
           } else {
             label.textContent = control.label;
           }
-          const output = document.createElement("output");
-          output.className = "control-value";
-          const number = document.createElement("span");
-          const unit = document.createElement("span");
-          unit.className = "unit";
-          unit.textContent = control.unit;
-          output.append(number, unit);
-          output._number = number;
-          const range = document.createElement("input");
-          range.type = "range";
-          range.id = `${currentType}-${control.key}`;
-          range.min = control.min;
-          range.max = control.max;
-          range.step = control.step;
-          range.dataset.key = control.key;
-          range.addEventListener("input", () => {
-            if (!state.selected) return;
-            cancelResetAnimation(state);
-            const value = snapSliderValue(control, Number(range.value));
-            state.values[state.selected][control.key] = value;
-            syncRange(range, output, control, value);
-            renderTransforms(state);
-            updateCode();
-          });
-          head.append(label, output);
-          wrapper.append(head, range);
-          controls.appendChild(wrapper);
-          range._output = output;
-          range._control = control;
+          if (numeric) {
+            label.textContent = control.label.replace("平移", "");
+            const unit = document.createElement("span");
+            unit.className = "unit";
+            unit.textContent = control.unit;
+            head.append(label, unit);
+            wrapper.append(head, buildNumberField(state, control));
+          } else {
+            const output = document.createElement("output");
+            output.className = "control-value";
+            const number = document.createElement("span");
+            const unit = document.createElement("span");
+            unit.className = "unit";
+            unit.textContent = control.unit;
+            output.append(number, unit);
+            output._number = number;
+            const range = document.createElement("input");
+            range.type = "range";
+            range.id = `${currentType}-${control.key}`;
+            range.min = control.min;
+            range.max = control.max;
+            range.step = control.step;
+            range.dataset.key = control.key;
+            range.addEventListener("input", () => {
+              if (!state.selected) return;
+              cancelResetAnimation(state);
+              const value = snapSliderValue(control, Number(range.value));
+              state.values[state.selected][control.key] = value;
+              syncRange(range, output, control, value);
+              renderTransforms(state);
+              updateCode();
+            });
+            head.append(label, output);
+            wrapper.append(head, range);
+            list.appendChild(wrapper);
+            range._output = output;
+            range._control = control;
+            return;
+          }
+          list.appendChild(wrapper);
         });
         syncControls();
       }
@@ -1390,6 +1740,12 @@
           const value = state.selected ? state.values[state.selected][key] : state.config.defaults[key];
           syncRange(range, range._output, range._control, value);
         });
+        controls.querySelectorAll('input[type="number"]').forEach((input) => {
+          const key = input.dataset.key;
+          const value = state.selected ? state.values[state.selected][key] : state.config.defaults[key];
+          input.value = Math.round(Number(value));
+          renderNumDisplay(input, input._display);
+        });
       }
 
       function updatePanel() {
@@ -1406,12 +1762,39 @@
         return ` transform="${functions.join(`\n${alignment}`)}\n${indent}`;
       }
 
+      function getShapeCoordinates(state, target, indent) {
+        if (state.section.dataset.page !== "translate") return "";
+        const shape = state.shapeLayer.querySelector(`[data-shape="${target}"]`);
+        if (!shape) return "";
+        const attributeIndent = `${indent}  `;
+        if (target === "polygon") {
+          const points = shape.getAttribute("points").trim().split(/\s+/);
+          const lines = [];
+          for (let index = 0; index < points.length; index += 2) {
+            lines.push(points.slice(index, index + 2).join(" "));
+          }
+          const alignment = " ".repeat(`${attributeIndent}points="`.length);
+          return `${indent}<polygon\n${attributeIndent}points="${lines.join(`\n${alignment}`)}"`;
+        }
+        return `${indent}<${target} x="${shape.getAttribute("x")}" y="${shape.getAttribute("y")}"`;
+      }
+
       function getShapeCode(state, shape, indent) {
         const target = shape.dataset.shape;
         const showTransform = (!state.grouped && state.selected === target) || hasTransform(state, target);
         const transformValue = getTargetTransform(state, target, true);
         const transformCount = (transformValue.match(/[a-zA-Z]+\([^)]*\)/g) || []).length;
         const multiline = transformCount > 1;
+        const coordinates = getShapeCoordinates(state, target, indent);
+        if (coordinates) {
+          const hasTransform = showTransform && Boolean(transformValue);
+          if (!hasTransform && !coordinates.includes("\n")) {
+            return target === "text" ? `${coordinates}>变换</text>` : `${coordinates} />`;
+          }
+          const closing = target === "text" ? `${indent}>变换</text>` : `${indent}/>`;
+          const transform = hasTransform ? `\n${indent}  transform="${transformValue}"` : "";
+          return `${coordinates}${transform}\n${closing}`;
+        }
         const transform =
           showTransform && transformValue
             ? multiline
@@ -1661,9 +2044,83 @@
       transformOrder.addEventListener("pointerup", finishTransformOrderDrag);
       transformOrder.addEventListener("pointercancel", finishTransformOrderDrag);
 
+      const INDENT_GUIDE_LEVELS = 5;
+
+      function createHighlightedLineNodes(html) {
+        const container = document.createElement("div");
+        container.innerHTML = html;
+        const lines = [[]];
+        const appendWithClasses = (node, classes) => {
+          let wrapped = node;
+          for (let index = classes.length - 1; index >= 0; index--) {
+            const span = document.createElement("span");
+            span.className = classes[index];
+            span.append(wrapped);
+            wrapped = span;
+          }
+          lines[lines.length - 1].push(wrapped);
+        };
+        const walk = (node, classes) => {
+          if (node.nodeType === Node.TEXT_NODE) {
+            node.nodeValue.split("\n").forEach((part, index) => {
+              if (index > 0) lines.push([]);
+              if (part) appendWithClasses(document.createTextNode(part), classes);
+            });
+          } else {
+            const nextClasses = node.tagName === "SPAN" ? [...classes, node.className] : classes;
+            Array.from(node.childNodes).forEach((child) => walk(child, nextClasses));
+          }
+        };
+        walk(container, []);
+        return lines;
+      }
+
+      function collectIndentBlocks(lines) {
+        const blocks = [];
+        const stack = [];
+        lines.forEach((text, index) => {
+          const trimmed = text.trimStart();
+          const level = Math.floor((text.length - trimmed.length) / 2);
+          const closeBlock = () => {
+            const block = stack.pop();
+            if (block) blocks.push({ level: block.level, start: block.start, end: index });
+          };
+          if (/^<\//.test(trimmed)) {
+            closeBlock();
+          } else if (/^<[a-zA-Z]/.test(trimmed)) {
+            if (trimmed.endsWith("/>") || /^<text[^>]*>变换<\/text>$/.test(trimmed)) return;
+            stack.push({ level, start: index });
+          } else if (trimmed.endsWith("/>") || /">变换<\/text>$/.test(trimmed)) {
+            closeBlock();
+          }
+        });
+        return blocks;
+      }
+
       function updateCode() {
         const codeElement = document.querySelector("#codeOut code");
-        codeElement.innerHTML = highlight(escapeHtml(buildCode(pages.get(currentType))));
+        const code = buildCode(pages.get(currentType));
+        const lines = code.split("\n");
+        const lineNodes = createHighlightedLineNodes(highlight(escapeHtml(code)));
+        const guidesByLine = lines.map(() => []);
+        collectIndentBlocks(lines).forEach(({ level, start, end }) => {
+          for (let index = start + 1; index < end; index++) guidesByLine[index].push(level);
+        });
+        const fragment = document.createDocumentFragment();
+        lines.forEach((_, index) => {
+          const line = document.createElement("span");
+          line.className = "code-line";
+          guidesByLine[index].forEach((level) => {
+            const guide = document.createElement("span");
+            guide.className = "indent-guide";
+            guide.dataset.level = String(level % INDENT_GUIDE_LEVELS);
+            guide.style.left = `${level * 2}ch`;
+            line.append(guide);
+          });
+          (lineNodes[index] || []).forEach((node) => line.append(node));
+          fragment.append(line);
+        });
+        codeElement.replaceChildren(fragment);
         wrapCodeNumbers(codeElement);
         syncTransformOrder();
       }
@@ -1696,10 +2153,37 @@
         updateCode();
       }
 
+      if (requestedType) {
+        document.querySelectorAll(".transform-page").forEach((section) => {
+          if (section.dataset.page === requestedType) {
+            section.classList.add("active");
+            section.removeAttribute("aria-hidden");
+          } else {
+            section.remove();
+          }
+        });
+        document.getElementById("pageNav").hidden = true;
+      }
       document.querySelectorAll(".transform-page").forEach(initializePage);
 
-      document.querySelectorAll(".page-button").forEach((button) => {
-        button.addEventListener("click", () => switchPage(button.dataset.target));
+      const pageNav = document.getElementById("pageNav");
+      const pageButtons = Array.from(pageNav.querySelectorAll(".page-button"));
+      pageButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          // 鼠标点击后接管焦点，使左右方向键可在页面切换按钮组内切换
+          button.focus({ preventScroll: true });
+          switchPage(button.dataset.target);
+        });
+      });
+      pageNav.addEventListener("keydown", (event) => {
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        const current = pageButtons.indexOf(document.activeElement);
+        if (current === -1) return;
+        event.preventDefault();
+        const step = event.key === "ArrowLeft" ? -1 : 1;
+        const next = pageButtons[(current + step + pageButtons.length) % pageButtons.length];
+        next.focus({ preventScroll: true });
+        switchPage(next.dataset.target);
       });
 
       document.getElementById("groupBtn").addEventListener("click", () => {
@@ -2060,9 +2544,7 @@
         syncGroup(state);
         renderTransforms(state);
       });
-      buildControls();
-      updatePanel();
-      updateCode();
+      switchPage(currentType);
       syncViewport();
     </script>
   </body>
