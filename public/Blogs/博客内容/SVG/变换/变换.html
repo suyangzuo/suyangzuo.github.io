@@ -1538,7 +1538,7 @@
         }
         textNodes.forEach((textNode) => {
           const fragment = document.createDocumentFragment();
-          textNode.nodeValue.split(/(-?\d+(?:\.\d+)?(?:%|px|em|rem|vh|vw|deg|rad|ms)?)/).forEach((text) => {
+          textNode.nodeValue.split(/(-?\d+(?:\.\d+)?(?:%|px|em|rem|vh|vw|deg|rad|ms)?|,)/).forEach((text) => {
             if (!text) return;
             const unitMatch = /^(-?\d+(?:\.\d+)?)(%|px|em|rem|vh|vw|deg|rad|ms)$/.exec(text);
             if (unitMatch) {
@@ -1555,6 +1555,11 @@
               number.className = "code-number";
               number.textContent = text;
               fragment.append(number);
+            } else if (text === ",") {
+              const comma = document.createElement("span");
+              comma.className = "tok-coord-comma";
+              comma.textContent = text;
+              fragment.append(comma);
             } else {
               fragment.append(text);
             }
