@@ -339,6 +339,9 @@
   font-variant-numeric: tabular-nums;
   color: var(--accent);
   font-size: 12px;
+  font-family:
+    "BitstromWera Nerd Font", "Google Sans Code", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono",
+    "Roboto Mono", "JetBrainsMono Nerd Font", "JetBrains Mono", MiSans, "Noto Sans SC", 微软雅黑, sans-serif;
 }
 
 .slider-head {
