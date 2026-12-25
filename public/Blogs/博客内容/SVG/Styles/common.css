@@ -15,16 +15,17 @@
     SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Roboto Mono", MiSans, "Noto Sans SC", 微软雅黑, sans-serif;
 }
 
-*,
-*::before,
-*::after {
+/* 全局重置仅作用于内嵌配置器页面，避免影响博客正文页 */
+:where(body:has(#panel)) *,
+:where(body:has(#panel)) *::before,
+:where(body:has(#panel)) *::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
-html,
-body {
+:where(html:has(#panel)),
+:where(body:has(#panel)) {
   margin: 0;
   padding: 0;
   width: 100%;
@@ -271,6 +272,30 @@ body {
     "Google Sans Code", "JetBrainsMono Nerd Font", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
     "Liberation Mono", "Roboto Mono", "BitstromWera Nerd Font", MiSans, "Noto Sans SC", 微软雅黑, sans-serif;
   color: #62d1ab;
+}
+
+.token.svg-paren {
+  color: #d23a3a;
+}
+
+.token.svg-number {
+  color: #d29452;
+}
+
+.token.svg-quote {
+  color: gold;
+}
+
+.token.svg-equals {
+  color: lightblue;
+}
+
+.token.punctuation {
+  color: #9f9f9f;
+}
+
+.token.attr-name {
+  color: steelblue;
 }
 
 /* ---- 表单行与标签 ---- */

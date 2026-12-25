@@ -1,3 +1,4 @@
+<link rel="stylesheet" href="../Styles/common.css" />
 <article class="专题简介">
   <h1 class="简介标题"><span>变换</span><span class="原创">原创</span></h1>
   <div class="简介信息">
@@ -69,7 +70,7 @@
 <div class="专题正文区">
   <article class="正文分区">
     <section class="提醒">
-      <h3 class="提醒标题">小知识</h3>
+      <h3 class="提醒标题">提醒</h3>
       <p class="分区普通文本">
         空间变换具有<span class="行内专业名词">顺序性</span>和<span class="行内专业名词">累积性</span
         >，不同的变换顺序，会产生不同的变换结果，且后面的变换是基于前一次变换的结果而来。代码中的变换顺序，事实上来自于线性代数，因此是<span
@@ -139,3 +140,18 @@
     </figure>
   </article>
 </div>
+<script>
+  // 仅扩展 SVG 系列展示代码的语法：属性值中的等号、引号、数字与括号单独着色
+  if (!window.__SVG语法已扩展) {
+    const SVG语法 = Prism.languages.extend("markup", {});
+    SVG语法.tag.inside["attr-value"].inside = {
+      "svg-equals": /^=/,
+      "svg-quote": { pattern: /^(\s*)["']|["']$/, lookbehind: true },
+      "svg-number": /-?\d+(?:\.\d+)?/,
+      "svg-paren": /[()]/,
+      ...SVG语法.tag.inside["attr-value"].inside,
+    };
+    Prism.languages.svg = SVG语法;
+    window.__SVG语法已扩展 = true;
+  }
+</script>

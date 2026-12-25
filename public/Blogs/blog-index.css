@@ -2319,19 +2319,20 @@ div.code-toolbar > .toolbar > .toolbar-item > button[data-copy-state="copy"] {
 }
 
 .提醒 pre[class*="language-"] {
-  outline: solid 1px #fff3;
+  box-shadow: none;
 }
 
-code[class*="language-"],
-pre[class*="language-"] {
-  font-family: "Jetbrains Mono", Monaco, "Andale Mono", "Ubuntu Mono", "Noto Sans SC", monospace !important;
-  font-size: 0.9rem !important; /*修改字号会导致行号高度无法匹配*/
+.正文分区 code[class*="language-"],
+.正文分区 pre[class*="language-"] {
+  font-family:
+    "BitstromWera Nerd Font", "JetBrainsMono Nerd Font", "JetBrains Mono", "Google Sans Code", ui-monospace,
+    SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Roboto Mono", MiSans, "Noto Sans SC", 微软雅黑, sans-serif; /*修改字号会导致行号高度无法匹配*/
 }
 
 /*此样式是修正因修改代码字体导致行号高度无法匹配的问题*/
 .line-numbers .line-numbers-rows {
   /*font-size: calc(100% * (100 / 92.5)) !important;*/
-  /*translate: 0 -0.075em;*/
+  translate: 0 -0.175ch;
 }
 
 div.code-toolbar > .toolbar > .toolbar-item > a,
