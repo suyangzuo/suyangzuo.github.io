@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SVG 变换</title>
+    <link rel="stylesheet" href="./index.css" />
     <link rel="stylesheet" href="../Styles/common.css" />
     <style>
       :root {
@@ -343,10 +344,6 @@
 
       code {
         font-family: "BitstromWera Nerd Font", "JetBrainsMono Nerd Font", "JetBrains Mono", "Google Sans Code", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Roboto Mono", "MiSans", "Noto Sans SC", 微软雅黑, sans-serif;
-      }
-
-      .code-number {
-        color: #f78c6c;
       }
 
       #copyBtn {
@@ -1538,7 +1535,7 @@
         }
         textNodes.forEach((textNode) => {
           const fragment = document.createDocumentFragment();
-          textNode.nodeValue.split(/(-?\d+(?:\.\d+)?(?:%|px|em|rem|vh|vw|deg|rad|ms)?|,)/).forEach((text) => {
+          textNode.nodeValue.split(/(-?\d+(?:\.\d+)?(?:%|px|em|rem|vh|vw|deg|rad|ms)?|,|[()])/).forEach((text) => {
             if (!text) return;
             const unitMatch = /^(-?\d+(?:\.\d+)?)(%|px|em|rem|vh|vw|deg|rad|ms)$/.exec(text);
             if (unitMatch) {
@@ -1560,6 +1557,11 @@
               comma.className = "tok-coord-comma";
               comma.textContent = text;
               fragment.append(comma);
+            } else if (text === "(" || text === ")") {
+              const paren = document.createElement("span");
+              paren.className = "tok-paren";
+              paren.textContent = text;
+              fragment.append(paren);
             } else {
               fragment.append(text);
             }

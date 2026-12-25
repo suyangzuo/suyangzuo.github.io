@@ -53,13 +53,6 @@
   font-family: inherit;
 }
 
-.画布SVG代码 .code-number,
-#codeBox .code-number {
-  font-family:
-    "Google Sans Code", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono",
-    "Roboto Mono", monospace;
-}
-
 .画布SVG代码 .token.tag {
   color: #ff7b72;
 }

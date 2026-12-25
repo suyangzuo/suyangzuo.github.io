@@ -246,6 +246,23 @@
   color: #c3e88d;
 }
 
+.tok-hex {
+  font-family:
+    "BitstromWera Nerd Font", "Google Sans Code", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono",
+    "Roboto Mono", "JetBrainsMono Nerd Font", "JetBrains Mono", MiSans, "Noto Sans SC", 微软雅黑, sans-serif;
+}
+
+.code-number {
+  color: #f78c6c;
+  font-family:
+    "BitstromWera Nerd Font", "Google Sans Code", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono",
+    "Roboto Mono", "JetBrainsMono Nerd Font", "JetBrains Mono", MiSans, "Noto Sans SC", 微软雅黑, sans-serif;
+}
+
+.code-line:has(.tok-hash) .code-number {
+  color: inherit;
+}
+
 .tok-quote {
   color: #c48;
 }
@@ -255,7 +272,7 @@
 }
 
 .tok-path-command {
-  color: #ffa657;
+  color: #5b93fd;
 }
 
 .tok-coord-comma {
@@ -280,6 +297,9 @@
 
 .token.svg-number {
   color: #d29452;
+  font-family:
+    "BitstromWera Nerd Font", "Google Sans Code", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono",
+    "Roboto Mono", "JetBrainsMono Nerd Font", "JetBrains Mono", MiSans, "Noto Sans SC", 微软雅黑, sans-serif;
 }
 
 .token.svg-quote {
@@ -333,6 +353,9 @@
   font-variant-numeric: tabular-nums;
   color: var(--accent);
   font-size: 12px;
+  font-family:
+    "BitstromWera Nerd Font", "Google Sans Code", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono",
+    "Roboto Mono", "JetBrainsMono Nerd Font", "JetBrains Mono", MiSans, "Noto Sans SC", 微软雅黑, sans-serif;
 }
 
 .slider-head .val .unit {
@@ -454,7 +477,9 @@
 input[type="number"] {
   -moz-appearance: textfield;
   appearance: textfield;
-  font-family: inherit;
+  font-family:
+    "BitstromWera Nerd Font", "Google Sans Code", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono",
+    "Roboto Mono", "JetBrainsMono Nerd Font", "JetBrains Mono", MiSans, "Noto Sans SC", 微软雅黑, sans-serif;
   width: 0;
   flex: 1;
   min-width: 0;
