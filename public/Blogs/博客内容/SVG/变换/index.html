@@ -11,7 +11,7 @@
         <span class="日期文本"
           ><span class="日期文本-数字 日期文本-年">2026</span>年<span class="日期文本-数字 日期文本-月">12</span>月<span
             class="日期文本-数字 日期文本-日"
-            >待定</span
+            >25</span
           >日</span
         >
       </p>
@@ -68,6 +68,34 @@
 </article>
 <div class="专题正文区">
   <article class="正文分区">
+    <section class="提醒">
+      <h3 class="提醒标题">小知识</h3>
+      <p class="分区普通文本">
+        空间变换具有<span class="行内专业名词">顺序性</span>和<span class="行内专业名词">累积性</span
+        >，不同的变换顺序，会产生不同的变换结果，且后面的变换是基于前一次变换的结果而来。代码中的变换顺序，事实上来自于线性代数，因此是<span
+          class="强调"
+          >从后往前依次应用</span
+        >。比如，有如下代码：
+      </p>
+      <pre class="line-numbers">
+        <code class="lang-svg">
+            &lt;!-- 代码顺序："平移 🡒 旋转 🡒 缩放" --&gt;
+            &lt;rect transform="translate(-12 36)
+                             rotate(90)
+                             scale(2 4)" /&gt;
+        </code>
+      </pre>
+      <p class="分区普通文本">
+        变换实际的应用顺序为<span class="专业名词"
+          ><span class="行内专业名词">缩放</span>🡒<span class="行内专业名词">旋转</span>🡒<span class="行内专业名词"
+            >平移</span
+          ></span
+        >。 在本专题后续的案例中，如果应用了多个变换，可在代码中拖拽变换按钮以改变顺序。
+      </p>
+    </section>
+  </article>
+
+  <article class="正文分区">
     <h2 class="分区标题 分区2级标题">变换</h2>
 
     <h3 class="分区标题 分区3级标题">平移</h3>
@@ -78,6 +106,13 @@
     <p class="分区普通文本">平移图形后，图形的坐标仍然在原本的位置。</p>
 
     <h3 class="分区标题 分区3级标题">倾斜</h3>
+    <p class="分区普通文本">
+      与<span class="行内专业名词">矩阵</span>的<span class="行内专业名词">倾斜</span
+      >不同，此处的水平倾斜和垂直倾斜是分开应用的，换言之，二者之间具有<span class="行内专业名词">顺序性</span>和<span
+        class="行内专业名词"
+        >累积性</span
+      >。
+    </p>
     <figure class="截图容器" data-desc="倾斜变换">
       <iframe class="内嵌倾斜变换 内嵌页面" src="./变换.html?page=skew" title="倾斜变换"></iframe>
     </figure>
@@ -93,6 +128,12 @@
     </figure>
 
     <h3 class="分区标题 分区3级标题">矩阵</h3>
+    <p class="分区普通文本">
+      矩阵中的变换是一次性应用，因此<span class="强调">没有</span><span class="行内专业名词">顺序性</span>和<span
+        class="行内专业名词"
+        >累积性</span
+      >，如果对同一个元素应用多次矩阵变换，只有代码顺序在最前面的会生效。
+    </p>
     <figure class="截图容器" data-desc="矩阵变换">
       <iframe class="内嵌矩阵变换 内嵌页面" src="./变换.html?page=matrix" title="矩阵变换"></iframe>
     </figure>

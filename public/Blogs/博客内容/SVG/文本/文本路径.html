@@ -4,534 +4,60 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SVG textPath 文本路径教程</title>
+    <link rel="stylesheet" href="../Styles/common.css" />
     <style>
       :root {
-        --bg: #121212;
         --panel-bg: rgba(28, 28, 30, 0.45);
-        --border: #3a3a3c;
-        --text: #e8e8ea;
-        --muted: #9a9a9e;
-        --accent: #4fc3f7;
-        --track: #2c2c30;
+        --code-font: "BitstromWera Nerd Font", "JetBrainsMono Nerd Font", "JetBrains Mono", "Google Sans Code", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Roboto Mono", "MiSans", "Noto Sans SC", 微软雅黑, sans-serif;
       }
-      * {
-        box-sizing: border-box;
-      }
-      html,
-      body {
-        margin: 0;
-        padding: 0;
-        width: 100%;
-        height: 100%;
-        overflow: hidden;
-        background: var(--bg);
-        color: var(--text);
-        font-family:
-          "BitstromWera Nerd Font", "JetBrainsMono Nerd Font", "JetBrains Mono", "Google Sans Code", ui-monospace,
-          SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Roboto Mono", "MiSans", "Noto Sans SC", 微软雅黑,
-          sans-serif;
-      }
-      #canvas {
-        display: block;
-        width: 100vw;
-        height: 100vh;
-      }
-      #ticksTop,
-      #ticksLeft {
-        user-select: none;
-      }
-      /* 曲线命中区域：悬停显示可移动光标 */
+
       #pathHit {
         cursor: move;
         pointer-events: stroke;
       }
-      /* 悬停到路径命中区时高亮曲线 */
+
       #guidePath.is-hover {
         stroke: #4fc3f7;
         stroke-opacity: 1;
         stroke-width: 1;
       }
-      /* 坐标手柄：控制点用黄色描边 */
-      #vertexHandles circle {
-        cursor: grab;
-      }
-      #vertexHandles circle.control-handle {
-        stroke: #f8da63;
-      }
-      /* 悬停或拖拽坐标点时高亮 */
-      #vertexHandles circle:hover,
-      #vertexHandles circle.is-hover {
+
+      #vertexHandles circle.is-hover,
+      #vertexHandles circle:hover {
         fill: #444;
         stroke: #4fa3d7;
         stroke-width: 2;
         r: 7px;
       }
-      /* 控制点描边为黄色，悬停时单独高亮，避免被通用蓝色覆盖 */
-      #vertexHandles circle.control-handle:hover,
-      #vertexHandles circle.control-handle.is-hover {
+
+      #vertexHandles circle.control-handle.is-hover,
+      #vertexHandles circle.control-handle:hover {
         fill: #444;
         stroke: #ffe483;
         stroke-width: 2;
         r: 7px;
       }
-      /* ---- 文本锚点切换按钮组 ---- */
-      .switch-field {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-      .switch-field > span {
-        flex-shrink: 0;
-        font-size: 12px;
-        color: lightskyblue;
-      }
-      .switch-group {
-        display: flex;
-        gap: 0;
-        flex-wrap: wrap;
-      }
+
       .switch-btn {
-        min-width: 30px;
         height: 27px;
         padding: 0 7px;
-        background: #1c1c1e;
-        border: 1px solid var(--border);
-        color: var(--muted);
-        font-family: inherit;
-        font-size: 12px;
-        cursor: pointer;
       }
-      .switch-btn:first-child {
-        border-radius: 5px 0 0 5px;
-      }
-      .switch-btn:last-child {
-        border-radius: 0 5px 5px 0;
-      }
-      .switch-btn:hover {
-        border-color: var(--accent);
-      }
-      .switch-btn.active {
-        border-color: var(--accent);
-        color: var(--accent);
-        background: #222a30;
-      }
-      /* 鼠标点击后仍需保留焦点以响应左右键，故去掉默认 outline */
-      .switch-btn:focus {
-        outline: none;
-      }
-      /* ---- 控制面板 ---- */
-      #panel {
-        position: absolute;
-        top: 30px;
-        left: 40px;
-        z-index: 10;
-        max-width: calc(100vw - 80px);
-        max-height: calc(100vh - 20px);
-        padding: 12px 14px 14px;
-        overflow: auto;
-        background: var(--panel-bg);
-        /*border: 1px solid var(--border);*/
-        border-radius: 12px;
-        backdrop-filter: blur(10px);
-        box-shadow:
-          0 8px 24px rgba(0, 0, 0, 0.4),
-          inset 0 1px 1px 0 #333;
-        transition: box-shadow 100ms ease;
-      }
-      #panel.is-padding-drag-active {
-        cursor: move;
-        box-shadow:
-          0 8px 24px rgba(0, 0, 0, 0.4),
-          inset 0 12px #fff1,
-          inset 0 -14px #fff1,
-          inset 14px 0 #fff1,
-          inset -14px 0 #fff1;
-      }
-      #panel::-webkit-scrollbar {
-        width: 8px;
-      }
-      #panel::-webkit-scrollbar-thumb {
-        background: #3a3a3c;
-        border-radius: 4px;
-      }
+
       .row {
         margin-bottom: 12px;
       }
-      .row:last-child {
-        margin-bottom: 0;
-      }
-      .slider-head {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        font-size: 12px;
-        margin-bottom: 2px;
-        padding-left: 2px;
-      }
-      .slider-head .val {
-        font-variant-numeric: tabular-nums;
-        color: var(--accent);
-        font-size: 12px;
-      }
-      .slider-head .val .unit {
-        color: var(--muted);
-        margin-left: 2px;
-      }
+
       #pointsList {
-        display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 12px;
       }
-      .point-row-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 6px;
-      }
-      .point-title {
-        font-size: 12px;
-        color: lightskyblue;
-      }
-      #pointsList .point-row .dual {
-        flex-direction: column;
-        gap: 6px;
-      }
-      /* ---- 数字输入：参照弧线命令.html ---- */
-      .num-field {
-        display: flex;
-        gap: 3px;
-        position: relative;
-      }
-      .num-field .axis-label {
-        position: absolute;
-        left: 8px;
-        top: 50%;
-        transform: translateY(-50%);
-        font-size: 12px;
-        color: var(--muted);
-        pointer-events: none;
-      }
+
       input[type="number"] {
-        -moz-appearance: textfield;
-        appearance: textfield;
-        font-family: inherit;
-        width: 0;
-        flex: 1;
         min-width: 86px;
-        padding: 7px 8px 7px 44px;
-        background: #1c1c1e;
-        border: 1px solid var(--border);
-        border-radius: 6px;
-        color: transparent;
-        caret-color: var(--text);
-        font-size: 13px;
-        outline: none;
-        font-variant-numeric: tabular-nums;
-        text-align: right;
-        line-height: 18px;
       }
-      .num-display {
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        left: 0;
-        right: 23px;
-        padding: 7px 8px 7px 44px;
-        border: 1px solid transparent;
-        text-align: right;
-        pointer-events: none;
-        overflow: hidden;
-        white-space: nowrap;
-        color: #fff;
-        font-size: 13px;
-        font-variant-numeric: tabular-nums;
-        line-height: 18px;
-      }
-      .num-display .minus {
-        color: #aaa;
-        margin-right: 2px;
-      }
-      .num-display .digits {
-        color: #fff;
-      }
-      input[type="number"]::-webkit-inner-spin-button,
-      input[type="number"]::-webkit-outer-spin-button {
-        -webkit-appearance: none;
-        appearance: none;
-        margin: 0;
-      }
-      input[type="number"]:focus {
-        border-color: var(--accent);
-      }
-      .stepper {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-        width: 20px;
-        flex: 0 0 20px;
-      }
-      .step-btn {
-        flex: 1;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 0;
-        background: #242428;
-        border: 1px solid var(--border);
-        border-radius: 4px;
-        color: var(--muted);
-        cursor: pointer;
-        user-select: none;
-        -webkit-user-select: none;
-        touch-action: none;
-      }
-      .step-btn:hover {
-        border-color: var(--accent);
-        color: var(--accent);
-      }
-      .step-btn:active,
-      .step-btn.pressing {
-        background: #343439;
-        color: var(--accent);
-      }
-      .step-btn svg {
-        display: block;
-      }
+
       .dual {
-        display: flex;
         gap: 20px;
       }
-      .dual .field {
-        flex: 1;
-        min-width: 0;
-      }
-      .field {
-        min-width: 0;
-      }
-      .field > span {
-        display: block;
-        font-size: 12px;
-        color: lightskyblue;
-        margin-bottom: 5px;
-      }
-      /* ---- 滑块：4px 轨道 + 整圈描边、拇指无描边、深色未填充 ---- */
-      input[type="range"] {
-        -webkit-appearance: none;
-        appearance: none;
-        width: 100%;
-        height: 4px;
-        background: transparent;
-        outline: none;
-        cursor: pointer;
-      }
-      input[type="range"]::-webkit-slider-runnable-track {
-        height: 4px;
-        box-sizing: border-box;
-        border: 1px solid #e8e8ea55;
-        border-radius: 2px;
-        background: linear-gradient(to right, var(--accent) 0 var(--fill, 0%), var(--track) var(--fill, 0%) 100%);
-      }
-      input[type="range"]::-webkit-slider-thumb {
-        -webkit-appearance: none;
-        appearance: none;
-        width: 18px;
-        height: 18px;
-        border-radius: 50%;
-        background: var(--accent);
-        border: none;
-        margin-top: -6px;
-        cursor: pointer;
-      }
-      input[type="range"]::-moz-range-track {
-        height: 4px;
-        box-sizing: border-box;
-        border: 1px solid #e8e8ea55;
-        border-radius: 2px;
-        background: var(--track);
-      }
-      input[type="range"]::-moz-range-progress {
-        height: 4px;
-        border-radius: 2px;
-        background: var(--accent);
-      }
-      input[type="range"]::-moz-range-thumb {
-        width: 18px;
-        height: 18px;
-        border-radius: 50%;
-        background: var(--accent);
-        border: none;
-        cursor: pointer;
-      }
-
-      /* ---- 面板移回视口的小球 ---- */
-      #panelOrb,
-      #codeBoxOrb {
-        position: fixed;
-        z-index: 40;
-        display: none;
-        cursor: pointer;
-        touch-action: none;
-        user-select: none;
-        filter: brightness(0.55) drop-shadow(0 3px 4px #0008);
-        transition: filter 150ms ease;
-      }
-      #panelOrb {
-        width: 40px;
-        height: 40px;
-      }
-      #codeBoxOrb {
-        width: 40px;
-        height: 40px;
-      }
-      #panelOrb:hover,
-      #panelOrb.is-dragging,
-      #codeBoxOrb:hover,
-      #codeBoxOrb.is-dragging {
-        filter: brightness(1) drop-shadow(0 3px 4px #0008);
-      }
-      #panelOrb.is-dragging,
-      #codeBoxOrb.is-dragging {
-        cursor: grabbing;
-      }
-
-      /* ---- 左下角：实时 SVG 代码面板 ---- */
-      #codeBox {
-        position: absolute;
-        bottom: 20px;
-        left: 40px;
-        z-index: 10;
-        background: var(--panel-bg);
-        /*border: 1px solid var(--border);*/
-        border-radius: 12px;
-        backdrop-filter: blur(10px);
-        box-shadow:
-          0 8px 24px rgba(0, 0, 0, 0.4),
-          inset 0 1px 1px 0 #333;
-        overflow: hidden;
-      }
-      #copyBtn {
-        position: absolute;
-        right: 10px;
-        bottom: 8px;
-        z-index: 1;
-        padding: 4px 10px;
-        background: #242428;
-        border: 1px solid var(--border);
-        border-radius: 6px;
-        color: var(--text);
-        font-size: 13px;
-        cursor: pointer;
-      }
-      #copyBtn:hover {
-        border-color: var(--accent);
-        color: var(--accent);
-      }
-      #codeOut {
-        margin: 0;
-        padding: 12px 14px;
-        overflow: auto;
-        font-family: inherit;
-        font-size: 14px;
-        line-height: 1.5;
-        color: var(--text);
-        white-space: pre;
-        tab-size: 2;
-        transition: box-shadow 100ms ease;
-      }
-      #codeOut.is-padding-drag-active {
-        cursor: move;
-        box-shadow:
-          inset 0 12px #fff1,
-          inset 0 -12px #fff1,
-          inset 14px 0 #fff1,
-          inset -14px 0 #fff1;
-      }
-      #codeOut::-webkit-scrollbar {
-        width: 8px;
-        height: 8px;
-      }
-      #codeOut::-webkit-scrollbar-thumb {
-        background: #3a3a3c;
-        border-radius: 4px;
-      }
-
-      #codeOut code {
-        display: block;
-        font-family:
-          "BitstromWera Nerd Font", "JetBrainsMono Nerd Font", "JetBrains Mono", "Google Sans Code", ui-monospace,
-          SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Roboto Mono", "MiSans", "Noto Sans SC", 微软雅黑,
-          sans-serif;
-      }
-
-      .code-line {
-        position: relative;
-        display: block;
-      }
-
-      .indent-guide {
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        width: 1px;
-        opacity: 0.5;
-        pointer-events: none;
-      }
-
-      .indent-guide[data-level="0"] {
-        background: #48c;
-      }
-
-      .indent-guide[data-level="1"] {
-        background: #c48;
-      }
-
-      .indent-guide[data-level="2"] {
-        background: #8c4;
-      }
-
-      .indent-guide[data-level="3"] {
-        background: #c84;
-      }
-
-      .indent-guide[data-level="4"] {
-        background: #84c;
-      }
-
-      /* ---- 代码高亮 ---- */
-      .tok-comment {
-        color: #7a7a7e;
-      }
-      .tok-tag {
-        color: #4fc3f7;
-      }
-      .tok-bracket {
-        color: #579;
-      }
-      .tok-attr {
-        color: #c792ea;
-      }
-      .tok-eq {
-        color: #789;
-      }
-      .tok-str {
-        color: #c3e88d;
-      }
-      .tok-hash {
-        color: #15ac15;
-      }
-      .tok-quote {
-        color: #c48;
-      }
-      /* 路径命令：字母、逗号分别着色，数字沿用 .tok-str 的颜色 */
-      .tok-path-command {
-        color: #ffa657;
-      }
-      .tok-path-comma {
-        color: #8c8c8c;
-      }
-      /* .code-number {
-        color: #f78c6c;
-      } */
     </style>
   </head>
   <body>
@@ -783,9 +309,9 @@
       function pointRowHtml(i) {
         return (
           '<div class="point-row">' +
-          '<div class="point-row-head"><span class="point-title">坐标' +
+          '<div class="point-row-head"><span class="point-title">坐标<span class="pt-num">' +
           (i + 1) +
-          "</span></div>" +
+          "</span></span></div>" +
           '<div class="dual">' +
           '<div class="field"><div class="num-field"><span class="axis-label">水平</span>' +
           '<input type="number" data-index="' +
@@ -1079,9 +605,19 @@
         }
         textNodes.forEach((textNode) => {
           const fragment = document.createDocumentFragment();
-          textNode.nodeValue.split(/(\d+)/).forEach((text) => {
+          textNode.nodeValue.split(/(\d+(?:%|px|em|rem|vh|vw|deg|rad|ms)?)/).forEach((text) => {
             if (!text) return;
-            if (/^\d+$/.test(text)) {
+            const unitMatch = /^(\d+)(%|px|em|rem|vh|vw|deg|rad|ms)$/.exec(text);
+            if (unitMatch) {
+              const number = document.createElement("span");
+              number.className = "code-number";
+              number.textContent = unitMatch[1];
+              fragment.append(number);
+              const unit = document.createElement("span");
+              unit.className = "tok-unit";
+              unit.textContent = unitMatch[2];
+              fragment.append(unit);
+            } else if (/^\d+$/.test(text)) {
               const number = document.createElement("span");
               number.className = "code-number";
               number.textContent = text;

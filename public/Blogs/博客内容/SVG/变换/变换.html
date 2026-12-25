@@ -4,33 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SVG 变换</title>
+    <link rel="stylesheet" href="../Styles/common.css" />
     <style>
       :root {
-        --bg: #121212;
         --panel-bg: rgba(28, 28, 30, 0.45);
-        --border: #3a3a3c;
-        --text: #e8e8ea;
-        --muted: #9a9a9e;
-        --accent: #4fc3f7;
-        --track: #2c2c30;
-      }
-
-      * {
-        box-sizing: border-box;
-      }
-
-      html,
-      body {
-        width: 100%;
-        height: 100%;
-        margin: 0;
-        overflow: hidden;
-        background: var(--bg);
-        color: var(--text);
-        font-family:
-          "BitstromWera Nerd Font", "JetBrainsMono Nerd Font", "JetBrains Mono", "Google Sans Code", ui-monospace,
-          SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Roboto Mono", "MiSans", "Noto Sans SC", 微软雅黑,
-          sans-serif;
+        --code-font: "BitstromWera Nerd Font", "JetBrainsMono Nerd Font", "JetBrains Mono", "Google Sans Code", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Roboto Mono", "MiSans", "Noto Sans SC", 微软雅黑, sans-serif;
       }
 
       button,
@@ -38,14 +16,13 @@
         font: inherit;
       }
 
+      .shape:focus-visible,
       button:focus-visible,
-      input:focus-visible,
-      .shape:focus-visible {
+      input:focus-visible {
         outline: 2px solid var(--accent);
         outline-offset: 3px;
       }
 
-      /* 页面切换按钮组：点击后仍需保留焦点以响应左右键，故去掉默认 outline */
       .page-button:focus {
         outline: none;
       }
@@ -53,7 +30,6 @@
       #pageContainer {
         position: relative;
         width: 100vw;
-        height: 100vh;
         height: 100dvh;
         overflow: hidden;
       }
@@ -81,9 +57,7 @@
       .shape {
         cursor: grab;
         touch-action: none;
-        transition:
-          filter 120ms ease,
-          fill-opacity 120ms ease;
+        transition: filter 120ms ease, fill-opacity 120ms ease;
       }
 
       .shape.is-dragging {
@@ -114,20 +88,20 @@
         transition: opacity 120ms ease;
       }
 
-      .anchor-guide:hover + .anchor-hover-ring,
-      .anchor-guide.is-dragging + .anchor-hover-ring {
+      .anchor-guide.is-dragging + .anchor-hover-ring,
+      .anchor-guide:hover + .anchor-hover-ring {
         opacity: 1;
       }
 
-      .shape:hover,
-      .shape.is-selected {
+      .shape.is-selected,
+      .shape:hover {
         stroke-width: 2;
       }
 
-      .shape[data-shape="rect"]:hover,
-      .shape[data-shape="rect"].is-selected,
+      .shape[data-shape="polygon"].is-selected,
       .shape[data-shape="polygon"]:hover,
-      .shape[data-shape="polygon"].is-selected {
+      .shape[data-shape="rect"].is-selected,
+      .shape[data-shape="rect"]:hover {
         fill-opacity: 0.35;
       }
 
@@ -155,34 +129,6 @@
         stroke-dasharray: var(--selection-dash-length) var(--selection-gap-length);
         shape-rendering: crispEdges;
         vector-effect: non-scaling-stroke;
-      }
-
-      #panel {
-        position: absolute;
-        top: 30px;
-        left: 40px;
-        z-index: 10;
-        max-width: calc(100vw - 80px);
-        max-height: calc(100vh - 20px);
-        padding: 12px 14px 14px;
-        overflow: auto;
-        background: var(--panel-bg);
-        /*border: 1px solid var(--border);*/
-        border-radius: 12px;
-        backdrop-filter: blur(10px);
-        box-shadow:
-          0 8px 24px rgba(0, 0, 0, 0.4),
-          inset 0 1px 1px 0 #333;
-        transition: box-shadow 100ms ease;
-      }
-
-      #panel::-webkit-scrollbar {
-        width: 8px;
-      }
-
-      #panel::-webkit-scrollbar-thumb {
-        background: #3a3a3c;
-        border-radius: 4px;
       }
 
       .toolbar {
@@ -283,84 +229,22 @@
         font-size: 12px;
       }
 
-      .control-value .unit,
-      .control-head > .unit {
+      .control-head > .unit,
+      .control-value .unit {
         color: var(--muted);
         margin-left: 2px;
       }
 
       input[type="range"] {
-        appearance: none;
-        width: 100%;
-        height: 4px;
         margin: 0;
-        background: transparent;
-        outline: none;
-        cursor: pointer;
       }
 
-      input[type="range"]::-webkit-slider-runnable-track {
-        height: 4px;
-        box-sizing: border-box;
-        border: 1px solid #e8e8ea55;
-        border-radius: 2px;
-        background: linear-gradient(to right, var(--accent) 0 var(--fill, 0%), var(--track) var(--fill, 0%) 100%);
-      }
-
-      input[type="range"]::-webkit-slider-thumb {
-        appearance: none;
-        width: 18px;
-        height: 18px;
-        border-radius: 50%;
-        background: var(--accent);
-        border: none;
-        margin-top: -6px;
-        cursor: pointer;
-      }
-
-      input[type="range"]::-moz-range-track {
-        height: 4px;
-        box-sizing: border-box;
-        border: 1px solid #e8e8ea55;
-        border-radius: 2px;
-        background: var(--track);
-      }
-
-      input[type="range"]::-moz-range-progress {
-        height: 4px;
-        border-radius: 2px;
-        background: var(--accent);
-      }
-
-      input[type="range"]::-moz-range-thumb {
-        width: 18px;
-        height: 18px;
-        border-radius: 50%;
-        background: var(--accent);
-        border: none;
-        cursor: pointer;
-      }
-
-      /* ---- 数字输入框（平移页面） ---- */
       .control:has(.num-field) > .control-head {
         display: none;
       }
 
       .num-field {
-        position: relative;
-        display: flex;
-        gap: 3px;
         min-width: 117px;
-      }
-
-      .num-field .axis-label {
-        position: absolute;
-        left: 8px;
-        top: 50%;
-        transform: translateY(-50%);
-        font-size: 12px;
-        color: var(--muted);
-        pointer-events: none;
       }
 
       .num-field input[type="number"] {
@@ -394,153 +278,18 @@
         border-color: var(--accent);
       }
 
-      /* 覆盖层与 input 采用完全相同的盒模型，保证文本基线一致 */
-      .num-display {
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        left: 0;
-        right: 23px;
-        padding: 7px 8px 7px 44px;
-        border: 1px solid transparent;
-        text-align: right;
-        pointer-events: none;
-        overflow: hidden;
-        white-space: nowrap;
-        color: #fff;
-        font-size: 13px;
-        font-variant-numeric: tabular-nums;
-        line-height: 18px;
-      }
-
-      .num-display .minus {
-        color: #aaa;
-        margin-right: 2px;
-      }
-
-      .num-display .digits {
-        color: #fff;
-      }
-
-      .stepper {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-        width: 20px;
-        flex: 0 0 20px;
-      }
-
-      .step-btn {
-        flex: 1;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 0;
-        background: #242428;
-        border: 1px solid var(--border);
-        border-radius: 4px;
-        color: var(--muted);
-        cursor: pointer;
-        user-select: none;
-        -webkit-user-select: none;
-        touch-action: none;
-      }
-
       .step-btn:hover:not(:disabled) {
         border-color: var(--accent);
         color: var(--accent);
       }
 
-      .step-btn:active,
-      .step-btn.pressing {
-        background: #343439;
-        color: var(--accent);
-      }
-
-      .step-btn svg {
-        display: block;
-      }
-
-      #panelOrb,
-      #codeBoxOrb {
-        position: fixed;
-        z-index: 40;
-        display: none;
-        cursor: pointer;
-        touch-action: none;
-        user-select: none;
-        filter: brightness(0.55) drop-shadow(0 3px 4px #0008);
-        transition: filter 150ms ease;
-      }
-
-      #panelOrb,
-      #codeBoxOrb {
-        width: 40px;
-        height: 40px;
-      }
-
-      #panelOrb:hover,
-      #panelOrb.is-dragging,
-      #codeBoxOrb:hover,
-      #codeBoxOrb.is-dragging {
-        filter: brightness(1) drop-shadow(0 3px 4px #0008);
-      }
-
-      #panelOrb.is-dragging,
-      #codeBoxOrb.is-dragging {
-        cursor: grabbing;
-      }
-
       #codeBox {
-        position: absolute;
-        bottom: 20px;
-        left: 40px;
-        z-index: 10;
         max-width: calc(100vw - 80px);
-        background: var(--panel-bg);
-        /*border: 1px solid var(--border);*/
-        border-radius: 12px;
-        backdrop-filter: blur(10px);
-        box-shadow:
-          0 8px 24px rgba(0, 0, 0, 0.4),
-          inset 0 1px 1px 0 #333;
-        overflow: hidden;
-      }
-
-      #codeOut {
-        margin: 0;
-        padding: 12px 14px;
-        overflow: auto;
-        font-family: inherit;
-        font-size: 14px;
-        line-height: 1.5;
-        color: var(--text);
-        white-space: pre;
-        tab-size: 2;
-        transition: box-shadow 100ms ease;
-      }
-
-      #panel.is-padding-drag-active {
-        cursor: move;
-        box-shadow:
-          0 8px 24px rgba(0, 0, 0, 0.4),
-          inset 0 12px #fff1,
-          inset 0 -14px #fff1,
-          inset 14px 0 #fff1,
-          inset -14px 0 #fff1;
-      }
-
-      #codeOut.is-padding-drag-active {
-        cursor: move;
-        box-shadow:
-          inset 0 12px #fff1,
-          inset 0 -12px #fff1,
-          inset 14px 0 #fff1,
-          inset -14px 0 #fff1;
       }
 
       #transformOrder {
         position: absolute;
+        z-index: 2;
         right: 0;
         top: 0;
         display: flex;
@@ -592,83 +341,8 @@
         transition: none;
       }
 
-      #codeOut::-webkit-scrollbar {
-        width: 8px;
-        height: 8px;
-      }
-
-      #codeOut::-webkit-scrollbar-thumb {
-        background: #3a3a3c;
-        border-radius: 4px;
-      }
-
-      #codeOut code {
-        display: block;
-      }
-
-      .code-line {
-        position: relative;
-        display: block;
-      }
-
-      .indent-guide {
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        width: 1px;
-        opacity: 0.5;
-        pointer-events: none;
-      }
-
-      .indent-guide[data-level="0"] {
-        background: #48c;
-      }
-
-      .indent-guide[data-level="1"] {
-        background: #c48;
-      }
-
-      .indent-guide[data-level="2"] {
-        background: #8c4;
-      }
-
-      .indent-guide[data-level="3"] {
-        background: #c84;
-      }
-
-      .indent-guide[data-level="4"] {
-        background: #84c;
-      }
-
       code {
-        font-family:
-          "BitstromWera Nerd Font", "JetBrainsMono Nerd Font", "JetBrains Mono", "Google Sans Code", ui-monospace,
-          SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Roboto Mono", "MiSans", "Noto Sans SC", 微软雅黑,
-          sans-serif;
-      }
-
-      .tok-tag {
-        color: #4fc3f7;
-      }
-
-      .tok-bracket {
-        color: #579;
-      }
-
-      .tok-attr {
-        color: #c792ea;
-      }
-
-      .tok-eq {
-        color: #789;
-      }
-
-      .tok-str {
-        color: #c3e88d;
-      }
-
-      .tok-quote {
-        color: #c48;
+        font-family: "BitstromWera Nerd Font", "JetBrainsMono Nerd Font", "JetBrains Mono", "Google Sans Code", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Roboto Mono", "MiSans", "Noto Sans SC", 微软雅黑, sans-serif;
       }
 
       .code-number {
@@ -676,22 +350,8 @@
       }
 
       #copyBtn {
-        position: absolute;
         right: 6px;
         bottom: 6px;
-        z-index: 1;
-        padding: 4px 10px;
-        background: #242428;
-        border: 1px solid var(--border);
-        border-radius: 6px;
-        color: var(--text);
-        font-size: 13px;
-        cursor: pointer;
-      }
-
-      #copyBtn:hover {
-        border-color: var(--accent);
-        color: var(--accent);
       }
 
       #pageNav {
@@ -724,9 +384,7 @@
         border: 1.5px solid var(--accent);
         border-radius: 6px;
         transform: translateY(var(--indicator-y, 0px));
-        transition:
-          transform 250ms ease-out,
-          height 250ms ease-out;
+        transition: transform 250ms ease-out, height 250ms ease-out;
         pointer-events: none;
       }
 
@@ -871,8 +529,8 @@
             { key: "b", label: "b 水平倾斜", min: -2, max: 2, step: 0.1, unit: "" },
             { key: "c", label: "c 垂直倾斜", min: -2, max: 2, step: 0.1, unit: "" },
             { key: "d", label: "d 垂直缩放", min: -2, max: 2, step: 0.1, unit: "" },
-            { key: "e", label: "e 水平平移", min: -250, max: 250, step: 1, unit: "px" },
-            { key: "f", label: "f 垂直平移", min: -250, max: 250, step: 1, unit: "px" },
+            { key: "e", label: "e 水平平移", min: -1000, max: 1000, step: 1, unit: "px" },
+            { key: "f", label: "f 垂直平移", min: -1000, max: 1000, step: 1, unit: "px" },
           ],
         },
       };
@@ -1479,7 +1137,9 @@
           const startPosition =
             type === "translate"
               ? { x: state.values[target].x, y: state.values[target].y }
-              : { ...state.positions[target] };
+              : type === "matrix"
+                ? { x: state.values[target].e, y: state.values[target].f }
+                : { ...state.positions[target] };
           state.drag = {
             pointerId: event.pointerId,
             target,
@@ -1502,7 +1162,9 @@
           const previousPosition =
             type === "translate"
               ? { x: state.values[drag.target].x, y: state.values[drag.target].y }
-              : { ...state.positions[drag.target] };
+              : type === "matrix"
+                ? { x: state.values[drag.target].e, y: state.values[drag.target].f }
+                : { ...state.positions[drag.target] };
           let position = {
             x: Math.round(drag.startPosition.x + current.x - drag.start.x),
             y: Math.round(drag.startPosition.y + current.y - drag.start.y),
@@ -1511,6 +1173,11 @@
           if (type === "translate") {
             state.values[drag.target].x = position.x;
             state.values[drag.target].y = position.y;
+            if (state === pages.get(currentType)) syncControls();
+          } else if (type === "matrix") {
+            const limits = Object.fromEntries(state.config.controls.map((control) => [control.key, control]));
+            state.values[drag.target].e = Math.max(limits.e.min, Math.min(limits.e.max, position.x));
+            state.values[drag.target].f = Math.max(limits.f.min, Math.min(limits.f.max, position.y));
             if (state === pages.get(currentType)) syncControls();
           } else {
             state.positions[drag.target].x = position.x;
@@ -1540,7 +1207,10 @@
       }
 
       function snapSliderValue(control, value) {
-        const tolerance = Math.max(Number(control.step), (control.max - control.min) * 0.01);
+        const tolerance = Math.min(
+          Math.max(Number(control.step), (control.max - control.min) * 0.01),
+          SNAP_TOLERANCE,
+        );
         return Math.abs(value) <= tolerance ? 0 : value;
       }
 
@@ -1868,9 +1538,19 @@
         }
         textNodes.forEach((textNode) => {
           const fragment = document.createDocumentFragment();
-          textNode.nodeValue.split(/(-?\d+(?:\.\d+)?)/).forEach((text) => {
+          textNode.nodeValue.split(/(-?\d+(?:\.\d+)?(?:%|px|em|rem|vh|vw|deg|rad|ms)?)/).forEach((text) => {
             if (!text) return;
-            if (/^-?\d+(?:\.\d+)?$/.test(text)) {
+            const unitMatch = /^(-?\d+(?:\.\d+)?)(%|px|em|rem|vh|vw|deg|rad|ms)$/.exec(text);
+            if (unitMatch) {
+              const number = document.createElement("span");
+              number.className = "code-number";
+              number.textContent = unitMatch[1];
+              fragment.append(number);
+              const unit = document.createElement("span");
+              unit.className = "tok-unit";
+              unit.textContent = unitMatch[2];
+              fragment.append(unit);
+            } else if (/^-?\d+(?:\.\d+)?$/.test(text)) {
               const number = document.createElement("span");
               number.className = "code-number";
               number.textContent = text;
