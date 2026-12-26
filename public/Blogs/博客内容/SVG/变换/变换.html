@@ -9,7 +9,10 @@
     <style>
       :root {
         --panel-bg: rgba(28, 28, 30, 0.45);
-        --code-font: "BitstromWera Nerd Font", "JetBrainsMono Nerd Font", "JetBrains Mono", "Google Sans Code", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Roboto Mono", "MiSans", "Noto Sans SC", 微软雅黑, sans-serif;
+        --code-font:
+          "BitstromWera Nerd Font", "JetBrainsMono Nerd Font", "JetBrains Mono", "Google Sans Code", ui-monospace,
+          SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Roboto Mono", "MiSans", "Noto Sans SC", 微软雅黑,
+          sans-serif;
       }
 
       button,
@@ -22,6 +25,88 @@
       input:focus-visible {
         outline: 2px solid var(--accent);
         outline-offset: 3px;
+      }
+
+      .polyline-visual {
+        fill: none;
+        stroke: #68a;
+        stroke-width: 1;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+        pointer-events: none;
+        transition: 240ms ease;
+      }
+
+      .polyline-group:has(.polyline-hit:hover) .polyline-visual {
+        stroke-width: 2;
+        stroke: #8ac;
+      }
+
+      .polyline-visual.is-selected {
+        stroke-width: 2;
+      }
+
+      .polyline-hit {
+        fill: none;
+        stroke: transparent;
+        stroke-width: 24;
+        pointer-events: stroke;
+        cursor: grab;
+        touch-action: none;
+      }
+
+      .polyline-hit.is-dragging {
+        cursor: grabbing;
+      }
+
+      .point-handle {
+        cursor: grab;
+        touch-action: none;
+      }
+
+      .point-handle.is-dragging {
+        cursor: grabbing;
+      }
+
+      .point-handle circle {
+        fill: #1c1c1e;
+        stroke: #68a;
+        stroke-width: 1;
+        transition:
+          fill 120ms ease-out,
+          stroke 120ms ease-out,
+          r 200ms ease-out;
+      }
+
+      .point-handle:hover circle {
+        fill: #68a;
+        stroke: #fff;
+        stroke-width: 2;
+        r: 7px;
+      }
+
+      .point-handle text,
+      .original-point text {
+        fill: #fff;
+        font-size: 14px;
+        font-family: var(--code-font);
+        text-anchor: middle;
+        pointer-events: none;
+        user-select: none;
+      }
+
+      .original-polyline {
+        fill: none;
+        stroke: #8cddff;
+        stroke-width: 1.5;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+      }
+
+      .original-point circle {
+        fill: #8cddff;
+        stroke: #fff;
+        stroke-width: 2;
       }
 
       .page-button:focus {
@@ -58,7 +143,9 @@
       .shape {
         cursor: grab;
         touch-action: none;
-        transition: filter 120ms ease, fill-opacity 120ms ease;
+        transition:
+          filter 120ms ease,
+          fill-opacity 120ms ease;
       }
 
       .shape.is-dragging {
@@ -94,8 +181,8 @@
         opacity: 1;
       }
 
-      .shape.is-selected,
-      .shape:hover {
+      .shape:not(.polyline-hit).is-selected,
+      .shape:not(.polyline-hit):hover {
         stroke-width: 2;
       }
 
@@ -161,6 +248,10 @@
       .tool-button:disabled {
         opacity: 0.4;
         cursor: not-allowed;
+      }
+
+      #groupBtn[hidden] {
+        display: none;
       }
 
       #controls {
@@ -343,7 +434,10 @@
       }
 
       code {
-        font-family: "BitstromWera Nerd Font", "JetBrainsMono Nerd Font", "JetBrains Mono", "Google Sans Code", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Roboto Mono", "MiSans", "Noto Sans SC", 微软雅黑, sans-serif;
+        font-family:
+          "BitstromWera Nerd Font", "JetBrainsMono Nerd Font", "JetBrains Mono", "Google Sans Code", ui-monospace,
+          SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Roboto Mono", "MiSans", "Noto Sans SC", 微软雅黑,
+          sans-serif;
       }
 
       #copyBtn {
@@ -381,7 +475,9 @@
         border: 1.5px solid var(--accent);
         border-radius: 6px;
         transform: translateY(var(--indicator-y, 0px));
-        transition: transform 250ms ease-out, height 250ms ease-out;
+        transition:
+          transform 250ms ease-out,
+          height 250ms ease-out;
         pointer-events: none;
       }
 
@@ -481,6 +577,11 @@
       const CODE_BOX_ORB_RADIUS = 20;
       const CODE_BOX_ORB_VIEWPORT_MARGIN = 10;
       const SHAPE_NAMES = { rect: "矩形", polygon: "正五角星", text: "文本", group: "编组" };
+      const INITIAL_POINTS = [
+        { x: -180, y: 80 },
+        { x: 20, y: -120 },
+        { x: 220, y: 60 },
+      ];
       const TRANSFORM_NAMES = { translate: "平移", skew: "倾斜", scale: "缩放", rotate: "旋转" };
       const ANCHOR_COLORS = { rect: "#4fc3f7", polygon: "#ffd54f", text: "#fff", group: "#ffd54f" };
       const PAGE_CONFIGS = {
@@ -489,8 +590,8 @@
           syntax: "translate(x, y)",
           defaults: { x: 0, y: 0 },
           controls: [
-            { key: "x", label: "水平平移", min: -250, max: 250, step: 1, unit: "px" },
-            { key: "y", label: "垂直平移", min: -250, max: 250, step: 1, unit: "px" },
+            { key: "x", label: "水平平移", min: -1500, max: 1500, step: 1, unit: "px" },
+            { key: "y", label: "垂直平移", min: -1500, max: 1500, step: 1, unit: "px" },
           ],
         },
         skew: {
@@ -619,51 +720,115 @@
                 visibility: "hidden",
               });
         const shapeLayer = createElement("g", { class: "shape-layer" });
-        const rect = createElement("rect", {
-          class: "shape",
-          "data-shape": "rect",
-          x: 64,
-          y: 23,
-          width: 190,
-          height: 130,
-          fill: "#4fc3f7",
-          "fill-opacity": 0.15,
-          stroke: "#8cddff",
-          "stroke-width": 1,
-          role: "button",
-          tabindex: 0,
-          "aria-label": "选择矩形",
-        });
-        const polygon = createElement("polygon", {
-          class: "shape",
-          "data-shape": "polygon",
-          points: "42,-275 74,-189 166,-185 94,-128 118,-40 42,-90 -34,-40 -10,-128 -82,-185 10,-189",
-          fill: "#ffb74d",
-          "fill-opacity": 0.15,
-          stroke: "#ffd54f",
-          "stroke-width": 1,
-          role: "button",
-          tabindex: 0,
-          "aria-label": "选择正五角星",
-        });
-        const text = createElement(
-          "text",
-          {
-            class: "shape",
-            "data-shape": "text",
-            x: -250,
-            y: 106,
-            fill: "#aaa",
-            "font-size": 76,
-            "font-family": "Consolas, 微软雅黑, sans-serif",
+        const ghostLayer = createElement("g", { class: "drag-ghost-layer", "aria-hidden": "true" });
+        const isTranslate = type === "translate";
+        let shapes;
+        let polylineElements = {};
+        if (isTranslate) {
+          const polylineGroup = createElement("g", { class: "polyline-group" });
+          const polylineVisual = createElement("polyline", { class: "polyline-visual", "aria-hidden": "true" });
+          const polylineHit = createElement("polyline", {
+            class: "shape polyline-hit",
+            "data-shape": "line",
             role: "button",
             tabindex: 0,
-            "aria-label": "选择文本",
-          },
-          "变换",
-        );
-        shapeLayer.append(rect, polygon, text);
-        const ghostLayer = createElement("g", { class: "drag-ghost-layer", "aria-hidden": "true" });
+            "aria-label": "选择折线",
+          });
+          const pointHandles = INITIAL_POINTS.map((point, index) => {
+            const handle = createElement("g", {
+              class: "shape point-handle",
+              "data-shape": String(index),
+              transform: `translate(${point.x} ${point.y})`,
+              role: "button",
+              tabindex: 0,
+              "aria-label": `拖拽第${index + 1}个点`,
+            });
+            handle.append(
+              createElement("circle", { cx: 0, cy: 0, r: 5 }),
+              createElement("text", { x: 0, y: -16 }, String(index + 1)),
+            );
+            return handle;
+          });
+          polylineGroup.append(polylineVisual, polylineHit, ...pointHandles);
+          shapeLayer.append(polylineGroup);
+          const ghostPolyline = createElement("polyline", { class: "original-polyline", visibility: "hidden" });
+          polylineElements = { polylineGroup, polylineVisual, polylineHit, pointHandles, ghostPolyline };
+          ghostLayer.append(
+            ghostPolyline,
+            ...INITIAL_POINTS.map((point, index) => {
+              const ghost = createElement("g", {
+                class: "original-point",
+                "data-ghost-point": String(index),
+                transform: `translate(${point.x} ${point.y})`,
+                visibility: "hidden",
+              });
+              ghost.append(
+                createElement("circle", { cx: 0, cy: 0, r: 7 }),
+                createElement("text", { x: 0, y: -16 }, String(index + 1)),
+              );
+              return ghost;
+            }),
+          );
+          shapes = [polylineHit, ...pointHandles];
+        } else {
+          const rect = createElement("rect", {
+            class: "shape",
+            "data-shape": "rect",
+            x: 64,
+            y: 23,
+            width: 190,
+            height: 130,
+            fill: "#4fc3f7",
+            "fill-opacity": 0.15,
+            stroke: "#8cddff",
+            "stroke-width": 1,
+            role: "button",
+            tabindex: 0,
+            "aria-label": "选择矩形",
+          });
+          const polygon = createElement("polygon", {
+            class: "shape",
+            "data-shape": "polygon",
+            points: "42,-275 74,-189 166,-185 94,-128 118,-40 42,-90 -34,-40 -10,-128 -82,-185 10,-189",
+            fill: "#ffb74d",
+            "fill-opacity": 0.15,
+            stroke: "#ffd54f",
+            "stroke-width": 1,
+            role: "button",
+            tabindex: 0,
+            "aria-label": "选择正五角星",
+          });
+          const text = createElement(
+            "text",
+            {
+              class: "shape",
+              "data-shape": "text",
+              x: -250,
+              y: 106,
+              fill: "#aaa",
+              "font-size": 76,
+              "font-family": "Consolas, 微软雅黑, sans-serif",
+              role: "button",
+              tabindex: 0,
+              "aria-label": "选择文本",
+            },
+            "变换",
+          );
+          shapes = [rect, polygon, text];
+          shapeLayer.append(...shapes);
+          shapes.forEach((shape) => {
+            const originalShape = shape.cloneNode(true);
+            originalShape.classList.add("original-shape");
+            originalShape.setAttribute("data-ghost-shape", shape.dataset.shape);
+            originalShape.setAttribute("transform", getTransform(type, config.defaults, { x: 0, y: 0 }));
+            originalShape.setAttribute("visibility", "hidden");
+            originalShape.removeAttribute("data-shape");
+            originalShape.removeAttribute("tabindex");
+            originalShape.removeAttribute("role");
+            originalShape.removeAttribute("aria-label");
+            ghostLayer.append(originalShape);
+          });
+        }
         svg.append(defs, background, axes, ghostLayer, shapeLayer);
         if (anchorGuide) svg.append(anchorGuide, anchorHoverRing);
         const selectionFrame = document.createElement("div");
@@ -683,12 +848,14 @@
           anchorHoverRing,
           selectionFrame,
           config,
+          ...polylineElements,
           grouped: false,
           selected: null,
-          values: createValues(config.defaults),
+          values: isTranslate ? { line: { ...config.defaults } } : createValues(config.defaults),
           positions: createPositions(),
           anchors: createPositions(),
           transformOrders: createTransformOrders(type),
+          points: isTranslate ? INITIAL_POINTS.map((point) => ({ ...point })) : null,
           drag: null,
           anchorDrag: null,
           resetAnimation: null,
@@ -698,18 +865,9 @@
         pages.set(type, state);
         if (anchorGuide) bindAnchorDrag(state);
 
-        [rect, polygon, text].forEach((shape) => {
-          const originalShape = shape.cloneNode(true);
-          originalShape.classList.add("original-shape");
-          originalShape.setAttribute("data-ghost-shape", shape.dataset.shape);
-          originalShape.setAttribute("transform", getTransform(type, config.defaults, { x: 0, y: 0 }));
-          originalShape.setAttribute("visibility", "hidden");
-          originalShape.removeAttribute("data-shape");
-          originalShape.removeAttribute("tabindex");
-          originalShape.removeAttribute("role");
-          originalShape.removeAttribute("aria-label");
-          ghostLayer.append(originalShape);
+        shapes.forEach((shape) => {
           bindShapeDrag(state, shape);
+          if (isTranslate) return;
           shape.addEventListener("click", (event) => {
             event.stopPropagation();
             if (state.suppressClick) {
@@ -724,9 +882,11 @@
             selectShape(state, state.grouped ? "group" : shape.dataset.shape);
           });
         });
-        svg.addEventListener("click", (event) => {
-          if (!event.target.closest(".shape")) selectShape(state, null);
-        });
+        if (!isTranslate) {
+          svg.addEventListener("click", (event) => {
+            if (!event.target.closest(".shape")) selectShape(state, null);
+          });
+        }
       }
 
       function formatNumber(value) {
@@ -760,6 +920,30 @@
       function resetPage(state) {
         cancelResetAnimation(state);
         const type = state.section.dataset.page;
+        if (type === "translate") {
+          const startLine = { ...state.values.line };
+          const startPoints = state.points.map((point) => ({ ...point }));
+          const startedAt = performance.now();
+          const animate = (now) => {
+            const progress = Math.min((now - startedAt) / 500, 1);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            state.values.line.x = Math.round(startLine.x * (1 - eased));
+            state.values.line.y = Math.round(startLine.y * (1 - eased));
+            state.points.forEach((point, index) => {
+              point.x = Math.round(startPoints[index].x + (INITIAL_POINTS[index].x - startPoints[index].x) * eased);
+              point.y = Math.round(startPoints[index].y + (INITIAL_POINTS[index].y - startPoints[index].y) * eased);
+            });
+            renderTransforms(state);
+            if (state === pages.get(currentType)) {
+              syncControls();
+              updateCode();
+            }
+            if (progress < 1) state.resetAnimation = requestAnimationFrame(animate);
+            else state.resetAnimation = null;
+          };
+          state.resetAnimation = requestAnimationFrame(animate);
+          return;
+        }
         const startValues = Object.fromEntries(
           Object.entries(state.values).map(([target, values]) => [target, { ...values }]),
         );
@@ -846,6 +1030,16 @@
 
       function getTargetTransform(state, target, forCode = false) {
         const type = state.section.dataset.page;
+        if (type === "translate") {
+          if (target === "line") {
+            const { x, y } = state.values.line;
+            return Number(formatNumber(x)) === 0 && Number(formatNumber(y)) === 0
+              ? ""
+              : `translate(${formatNumber(x)} ${formatNumber(y)})`;
+          }
+          const point = state.points[Number(target)];
+          return point ? `translate(${formatNumber(point.x)} ${formatNumber(point.y)})` : "";
+        }
         const order = state.transformOrders?.[target];
         if (["skew", "scale", "rotate"].includes(type) && order?.[0] === type) {
           const primary = getTransform(type, state.values[target], getAnchor(state, target), { x: 0, y: 0 }, forCode);
@@ -861,6 +1055,7 @@
 
       function hasTransform(state, target) {
         const type = state.section.dataset.page;
+        if (type === "translate") return false;
         const position = state.positions[target];
         return !isIdentity(type, state.values[target]) || position.x !== 0 || position.y !== 0;
       }
@@ -875,6 +1070,7 @@
       }
 
       function syncGroup(state) {
+        if (state.section.dataset.page === "translate") return;
         const shapes = getShapes(state);
         let group = state.shapeLayer.querySelector(".transform-group");
         if (state.grouped && !group) {
@@ -912,11 +1108,17 @@
             ].map(([px, py]) => new DOMPoint(px, py).matrixTransform(matrix)),
           );
         }
-        if (shape.tagName === "polygon") {
+        if (shape.tagName === "polygon" || shape.classList.contains("polyline-hit")) {
+          const radius = shape.classList.contains("polyline-hit") ? 7 * Math.hypot(matrix.a, matrix.b) : 0;
           const points = Array.from({ length: shape.points.numberOfItems }, (_, index) => {
             const point = shape.points.getItem(index);
-            return new DOMPoint(point.x, point.y).matrixTransform(matrix);
-          });
+            const center = new DOMPoint(point.x, point.y).matrixTransform(matrix);
+            if (!radius) return center;
+            return [
+              { x: center.x - radius, y: center.y - radius },
+              { x: center.x + radius, y: center.y + radius },
+            ];
+          }).flat();
           return boundsFromPoints(points);
         }
         const rect = shape.getBoundingClientRect();
@@ -967,6 +1169,23 @@
       }
 
       function renderTransforms(state) {
+        if (state.section.dataset.page === "translate") {
+          const lineTransform = getTargetTransform(state, "line");
+          if (lineTransform) state.polylineGroup.setAttribute("transform", lineTransform);
+          else state.polylineGroup.removeAttribute("transform");
+          const pointsText = state.points.map((point) => `${formatNumber(point.x)},${formatNumber(point.y)}`).join(" ");
+          state.polylineVisual.setAttribute("points", pointsText);
+          state.polylineHit.setAttribute("points", pointsText);
+          state.ghostPolyline.setAttribute("points", pointsText);
+          state.pointHandles.forEach((handle, index) => {
+            const transform = getTargetTransform(state, String(index));
+            handle.setAttribute("transform", transform);
+            state.ghostLayer.querySelector(`[data-ghost-point="${index}"]`).setAttribute("transform", transform);
+          });
+          syncOriginalShapes(state);
+          state.selectionFrame.hidden = true;
+          return;
+        }
         getShapes(state).forEach((shape) => {
           const target = shape.dataset.shape;
           shape.setAttribute("transform", getTargetTransform(state, target));
@@ -1082,6 +1301,16 @@
       }
 
       function syncOriginalShapes(state) {
+        if (state.section.dataset.page === "translate") {
+          const active = state.section.classList.contains("active");
+          const lineMoved = state.values.line.x !== 0 || state.values.line.y !== 0;
+          const visible = active && lineMoved;
+          state.ghostPolyline.setAttribute("visibility", visible ? "visible" : "hidden");
+          state.ghostLayer.querySelectorAll("[data-ghost-point]").forEach((ghost) => {
+            ghost.setAttribute("visibility", visible ? "visible" : "hidden");
+          });
+          return;
+        }
         const selectedTargets =
           state.selected === "group" ? ["rect", "polygon", "text"] : state.selected ? [state.selected] : [];
         const active = state.section.classList.contains("active");
@@ -1133,7 +1362,9 @@
           const start = toSvgPoint(state.svg, event);
           const startPosition =
             type === "translate"
-              ? { x: state.values[target].x, y: state.values[target].y }
+              ? target === "line"
+                ? { ...state.values.line }
+                : { ...state.points[Number(target)] }
               : type === "matrix"
                 ? { x: state.values[target].e, y: state.values[target].f }
                 : { ...state.positions[target] };
@@ -1156,29 +1387,41 @@
           if (event.clientX !== drag.clientStart.x || event.clientY !== drag.clientStart.y) drag.moved = true;
           const current = toSvgPoint(state.svg, event);
           const type = state.section.dataset.page;
-          const previousPosition =
-            type === "translate"
-              ? { x: state.values[drag.target].x, y: state.values[drag.target].y }
-              : type === "matrix"
-                ? { x: state.values[drag.target].e, y: state.values[drag.target].f }
-                : { ...state.positions[drag.target] };
           let position = {
             x: Math.round(drag.startPosition.x + current.x - drag.start.x),
             y: Math.round(drag.startPosition.y + current.y - drag.start.y),
           };
-          position = snapShapeToInitial(state, shape, position, previousPosition);
           if (type === "translate") {
-            state.values[drag.target].x = position.x;
-            state.values[drag.target].y = position.y;
-            if (state === pages.get(currentType)) syncControls();
-          } else if (type === "matrix") {
-            const limits = Object.fromEntries(state.config.controls.map((control) => [control.key, control]));
-            state.values[drag.target].e = Math.max(limits.e.min, Math.min(limits.e.max, position.x));
-            state.values[drag.target].f = Math.max(limits.f.min, Math.min(limits.f.max, position.y));
-            if (state === pages.get(currentType)) syncControls();
+            if (drag.target === "line") {
+              if (Math.abs(position.x) <= SNAP_TOLERANCE) position.x = 0;
+              if (Math.abs(position.y) <= SNAP_TOLERANCE) position.y = 0;
+              state.values.line.x = position.x;
+              state.values.line.y = position.y;
+              if (state === pages.get(currentType)) syncControls();
+            } else {
+              const index = Number(drag.target);
+              const initial = INITIAL_POINTS[index];
+              const offset = state.values.line;
+              if (Math.abs(offset.x + position.x - initial.x) <= SNAP_TOLERANCE) position.x = initial.x - offset.x;
+              if (Math.abs(offset.y + position.y - initial.y) <= SNAP_TOLERANCE) position.y = initial.y - offset.y;
+              state.points[index].x = position.x;
+              state.points[index].y = position.y;
+            }
           } else {
-            state.positions[drag.target].x = position.x;
-            state.positions[drag.target].y = position.y;
+            const previousPosition =
+              type === "matrix"
+                ? { x: state.values[drag.target].e, y: state.values[drag.target].f }
+                : { ...state.positions[drag.target] };
+            position = snapShapeToInitial(state, shape, position, previousPosition);
+            if (type === "matrix") {
+              const limits = Object.fromEntries(state.config.controls.map((control) => [control.key, control]));
+              state.values[drag.target].e = Math.max(limits.e.min, Math.min(limits.e.max, position.x));
+              state.values[drag.target].f = Math.max(limits.f.min, Math.min(limits.f.max, position.y));
+              if (state === pages.get(currentType)) syncControls();
+            } else {
+              state.positions[drag.target].x = position.x;
+              state.positions[drag.target].y = position.y;
+            }
           }
           renderTransforms(state);
           updateCode();
@@ -1194,6 +1437,7 @@
       }
 
       function selectShape(state, target) {
+        if (state.section.dataset.page === "translate") return;
         state.selected = target;
         renderTransforms(state);
         if (state === pages.get(currentType)) {
@@ -1204,10 +1448,7 @@
       }
 
       function snapSliderValue(control, value) {
-        const tolerance = Math.min(
-          Math.max(Number(control.step), (control.max - control.min) * 0.01),
-          SNAP_TOLERANCE,
-        );
+        const tolerance = Math.min(Math.max(Number(control.step), (control.max - control.min) * 0.01), SNAP_TOLERANCE);
         return Math.abs(value) <= tolerance ? 0 : value;
       }
 
@@ -1232,6 +1473,14 @@
         return button;
       }
 
+      function hasActiveTarget(state) {
+        return state.section.dataset.page === "translate" || Boolean(state.selected);
+      }
+
+      function getActiveValues(state) {
+        return state.section.dataset.page === "translate" ? state.values.line : state.values[state.selected];
+      }
+
       function buildNumberField(state, control) {
         const field = document.createElement("div");
         field.className = "num-field";
@@ -1254,12 +1503,12 @@
         const clamp = (value) => Math.max(control.min, Math.min(control.max, value));
         const commit = (raw) => {
           renderNumDisplay(input, display);
-          if (!state.selected) return;
+          if (!hasActiveTarget(state)) return;
           cancelResetAnimation(state);
           const parsed = parseInt(raw, 10);
           if (!isFinite(parsed)) return;
           const value = clamp(parsed);
-          state.values[state.selected][control.key] = value;
+          getActiveValues(state)[control.key] = value;
           input.value = value;
           renderNumDisplay(input, display);
           renderTransforms(state);
@@ -1268,10 +1517,9 @@
         input.addEventListener("input", () => commit(input.value));
         input.addEventListener("blur", () => syncControls());
         const applyStep = (dir) => {
-          if (!state.selected) return;
+          if (!hasActiveTarget(state)) return;
           const parsed = Number(input.value);
-          const base =
-            input.value.trim() !== "" && isFinite(parsed) ? parsed : state.values[state.selected][control.key];
+          const base = input.value.trim() !== "" && isFinite(parsed) ? parsed : getActiveValues(state)[control.key];
           commit(String(clamp(base + dir * control.step)));
         };
         stepper.querySelectorAll(".step-btn").forEach((button) => {
@@ -1371,10 +1619,10 @@
             range.step = control.step;
             range.dataset.key = control.key;
             range.addEventListener("input", () => {
-              if (!state.selected) return;
+              if (!hasActiveTarget(state)) return;
               cancelResetAnimation(state);
               const value = snapSliderValue(control, Number(range.value));
-              state.values[state.selected][control.key] = value;
+              getActiveValues(state)[control.key] = value;
               syncRange(range, output, control, value);
               renderTransforms(state);
               updateCode();
@@ -1401,16 +1649,15 @@
       function syncControls() {
         const state = pages.get(currentType);
         const controls = document.getElementById("controls");
-        controls.disabled = !state.selected;
+        controls.disabled = !hasActiveTarget(state);
+        const activeValues = hasActiveTarget(state) ? getActiveValues(state) : state.config.defaults;
         controls.querySelectorAll('input[type="range"]').forEach((range) => {
           const key = range.dataset.key;
-          const value = state.selected ? state.values[state.selected][key] : state.config.defaults[key];
-          syncRange(range, range._output, range._control, value);
+          syncRange(range, range._output, range._control, activeValues[key]);
         });
         controls.querySelectorAll('input[type="number"]').forEach((input) => {
           const key = input.dataset.key;
-          const value = state.selected ? state.values[state.selected][key] : state.config.defaults[key];
-          input.value = Math.round(Number(value));
+          input.value = Math.round(Number(activeValues[key]));
           renderNumDisplay(input, input._display);
         });
       }
@@ -1418,6 +1665,7 @@
       function updatePanel() {
         const state = pages.get(currentType);
         const groupBtn = document.getElementById("groupBtn");
+        groupBtn.hidden = currentType === "translate";
         groupBtn.classList.toggle("active", state.grouped);
         groupBtn.setAttribute("aria-pressed", String(state.grouped));
         syncControls();
@@ -1480,7 +1728,27 @@
         return multiline ? `${indent}<text${transform}">变换</text>` : `${indent}<text${transform}>变换</text>`;
       }
 
+      function buildPolylineCode(state) {
+        const [first, second, third] = state.points;
+        const tagIndent = "  ";
+        const prefix = `${tagIndent}<path `;
+        const alignment = " ".repeat(`${prefix}d="`.length);
+        const d = [
+          `M ${formatNumber(first.x)} ${formatNumber(first.y)}`,
+          `l ${formatNumber(second.x - first.x)} ${formatNumber(second.y - first.y)}`,
+          `l ${formatNumber(third.x - second.x)} ${formatNumber(third.y - second.y)}`,
+        ].join(`\n${alignment}`);
+        const { x, y } = state.values.line;
+        const closing = `\n${tagIndent}/>`;
+        if (Number(formatNumber(x)) === 0 && Number(formatNumber(y)) === 0) {
+          return `<svg>\n${prefix}d="${d}"${closing}\n</svg>`;
+        }
+        const transform = `transform="translate(${formatNumber(x)} ${formatNumber(y)})"`;
+        return `<svg>\n${prefix}d="${d}"\n${" ".repeat(prefix.length)}${transform}${closing}\n</svg>`;
+      }
+
       function buildCode(state) {
+        if (state.section.dataset.page === "translate") return buildPolylineCode(state);
         const lines = ["<svg>"];
         const shapes = getShapes(state);
         if (state.grouped) {
@@ -1573,6 +1841,7 @@
       let transformOrderDrag = null;
 
       function getActiveTransformOrder(state) {
+        if (state.section.dataset.page === "translate") return [];
         if (!state.selected || !state.transformOrders[state.selected]?.length) return [];
         const type = state.section.dataset.page;
         const values = state.values[state.selected];
@@ -1765,6 +2034,7 @@
       function collectIndentBlocks(lines) {
         const blocks = [];
         const stack = [];
+        let inAttribute = false;
         lines.forEach((text, index) => {
           const trimmed = text.trimStart();
           const level = Math.floor((text.length - trimmed.length) / 2);
@@ -1772,6 +2042,13 @@
             const block = stack.pop();
             if (block) blocks.push({ level: block.level, start: block.start, end: index });
           };
+          const quotes = (text.match(/"/g) || []).length;
+          const wasInAttribute = inAttribute;
+          inAttribute = (inAttribute + quotes) % 2 === 1;
+          if (wasInAttribute) {
+            if (!inAttribute && (trimmed.endsWith("/>") || /">变换<\/text>$/.test(trimmed))) closeBlock();
+            return;
+          }
           if (/^<\//.test(trimmed)) {
             closeBlock();
           } else if (/^<[a-zA-Z]/.test(trimmed)) {
@@ -1874,6 +2151,7 @@
       });
 
       document.getElementById("groupBtn").addEventListener("click", () => {
+        if (currentType === "translate") return;
         const state = pages.get(currentType);
         state.grouped = !state.grouped;
         state.selected = state.grouped ? "group" : null;
