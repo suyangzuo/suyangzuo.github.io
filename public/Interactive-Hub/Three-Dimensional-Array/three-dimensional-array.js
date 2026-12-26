@@ -9,8 +9,7 @@ const 平面 = document.getElementById("平面");
 const 三维 = document.getElementById("三维");
 const 过渡时长 = 500;
 let 当前三维视角展示索引 = 0;
-let 平面过渡延时函数 = null;
-let 三维过渡延时函数 = null;
+let 过渡延时函数 = null;
 
 const 数组容器组 = document.getElementsByClassName("数组容器");
 const 索引容器组 = document.getElementsByClassName("二维数组索引容器");
@@ -238,44 +237,29 @@ function 获取当前行列(单元格) {
   };
 }
 
-平面.addEventListener("change", () => {
-  Array.from(数组容器组, (数组容器) => {
-    数组容器.classList.remove("三维展示");
-    数组容器.classList.remove("已屏蔽");
-  });
-
-  const 全部数组格 = document.getElementsByClassName("数组格");
-  Array.from(全部数组格, (数组格) => {
-    数组格.classList.add("有过渡");
-    clearTimeout(三维过渡延时函数);
-    平面过渡延时函数 = setTimeout(() => {
-      数组格.classList.remove("有过渡");
-    }, 过渡时长);
-  });
-});
-
-三维.addEventListener("change", () => {
-  Array.from(数组容器组, (数组容器) => {
-    数组容器.classList.add("三维展示");
-  });
-
+function 更新展示风格(启用过渡 = true) {
   Array.from(数组容器组, (数组容器, index) => {
-    if (当前三维视角展示索引 === index) {
-      数组容器.classList.remove("已屏蔽");
-    } else {
-      数组容器.classList.add("已屏蔽");
-    }
+    数组容器.classList.toggle("三维展示", 三维.checked);
+    数组容器.classList.toggle("已屏蔽", 三维.checked && 当前三维视角展示索引 !== index);
   });
+
+  clearTimeout(过渡延时函数);
+  if (!启用过渡) return;
 
   const 全部数组格 = document.getElementsByClassName("数组格");
   Array.from(全部数组格, (数组格) => {
     数组格.classList.add("有过渡");
-    clearTimeout(平面过渡延时函数);
-    三维过渡延时函数 = setTimeout(() => {
-      数组格.classList.remove("有过渡");
-    }, 过渡时长);
   });
-});
+  过渡延时函数 = setTimeout(() => {
+    Array.from(全部数组格, (数组格) => {
+      数组格.classList.remove("有过渡");
+    });
+  }, 过渡时长);
+}
+
+平面.addEventListener("change", () => 更新展示风格());
+三维.addEventListener("change", () => 更新展示风格());
+更新展示风格(false);
 
 Array.from(索引容器组, (索引容器, 索引) => {
   索引容器.addEventListener("mouseenter", () => {

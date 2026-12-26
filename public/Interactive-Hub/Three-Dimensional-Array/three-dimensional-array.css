@@ -93,6 +93,11 @@ body {
   width: 100%;
   height: 500px;
   perspective: var(--透视距离);
+  transition: 250ms ease-out;
+}
+
+.透视容器:has(.数组容器.三维展示) {
+  translate: 0 75px;
 }
 
 .旋转容器 {
@@ -100,6 +105,7 @@ body {
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
+  pointer-events: none;
 }
 
 .数组容器 {
@@ -109,10 +115,13 @@ body {
   width: var(--数组容器尺寸);
   height: var(--数组容器尺寸);
   transition: 500ms;
+  pointer-events: auto;
 }
 
 .数组容器 :where(.数组行, .序号容器, .二维数组索引容器) {
-  transition: opacity 500ms, filter 125ms;
+  transition:
+    opacity 500ms,
+    filter 125ms;
 }
 
 .数组容器.三维展示.已屏蔽 {
@@ -225,7 +234,10 @@ body {
   position: relative;
   text-align: center;
   align-content: center;
-  transition: color 75ms, filter 75ms, font-size 75ms;
+  transition:
+    color 75ms,
+    filter 75ms,
+    font-size 75ms;
 }
 
 .序号:hover {
@@ -341,6 +353,11 @@ body {
   width: 100%;
   display: flex;
   justify-content: center;
+  transition: 250ms ease-out;
+}
+
+.透视容器:has(.数组容器.三维展示) + .控制区 {
+  translate: 0 75px;
 }
 
 .控件区 {
