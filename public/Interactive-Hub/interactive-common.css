@@ -40,7 +40,7 @@ body {
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  padding-top: 165px;
+  padding-top: 135px;
   gap: 50px;
   scrollbar-gutter: stable;
 }
@@ -51,7 +51,7 @@ body {
   padding: 15px 25px;
   border-radius: 10px;
   backdrop-filter: blur(10px);
-  top: calc(50px + 1.5%);
+  top: calc(50px + 5px);
   left: 50%;
   transform: translateX(-50%);
   font-size: 2.1rem;

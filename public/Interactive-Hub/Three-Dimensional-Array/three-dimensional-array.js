@@ -5,6 +5,45 @@ const rootStyle = window.getComputedStyle(root);
 const 数据区 = document.querySelector(".数据区");
 const 索引数据容器组 = document.querySelectorAll(".索引数据容器");
 
+const 总区 = document.querySelector(".总区");
+const 切换按钮组 = document.querySelectorAll(".切换按钮");
+const 展示模式存储键 = "三维数组-展示模式";
+const 三维数组内容节点组 = Array.from(总区.childNodes);
+let 日期iframe = null;
+let 模式切换延时函数 = null;
+
+function 切换展示模式(模式, 立即 = false) {
+  clearTimeout(模式切换延时函数);
+  切换按钮组.forEach((按钮) => 按钮.classList.toggle("选中", 按钮.dataset.模式 === 模式));
+  localStorage.setItem(展示模式存储键, 模式);
+
+  模式切换延时函数 = setTimeout(
+    () => {
+      if (模式 === "日期") {
+        if (日期iframe === null) {
+          日期iframe = document.createElement("iframe");
+          日期iframe.className = "日期iframe";
+          日期iframe.src = "./三层嵌套循环.html";
+          日期iframe.title = "日期";
+        }
+        if (总区.contains(日期iframe)) return;
+        总区.classList.add("日期模式");
+        总区.replaceChildren(日期iframe);
+      } else {
+        总区.classList.remove("日期模式");
+        总区.replaceChildren(...三维数组内容节点组);
+        root.style.setProperty("--数据区坐标-top", `${数组容器组[0].getBoundingClientRect().top}px`);
+        root.style.setProperty("--数据区坐标-left", `${数组容器组[0].getBoundingClientRect().left}px`);
+      }
+    },
+    立即 ? 0 : 200,
+  );
+}
+
+切换按钮组.forEach((按钮) => {
+  按钮.addEventListener("click", () => 切换展示模式(按钮.dataset.模式));
+});
+
 const 平面 = document.getElementById("平面");
 const 三维 = document.getElementById("三维");
 const 过渡时长 = 500;
@@ -330,3 +369,7 @@ const resizeObserver = new ResizeObserver(() => {
 });
 
 resizeObserver.observe(document.body);
+
+if (localStorage.getItem(展示模式存储键) === "日期") {
+  切换展示模式("日期", true);
+}
